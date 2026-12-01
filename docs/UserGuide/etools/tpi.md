@@ -19,5 +19,23 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Number of the element calculation band. Start with 1.</p>
 <p style="margin-left: 2em;"><b>**kwargs</b>: </p>
 <p style="margin-left: 4em;">Other parameters passed to translate.</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+\mathrm{TPI}=z_0-\frac{1}{8}\sum_{i\in\mathcal{N}}z_i,
+\qquad
+\mathcal{N}=\{nw,n,ne,w,e,sw,s,se\}
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>z<sub>0</sub></b>: elevation of the center cell.</p>
+<p style="margin-left: 2em;"><b>z<sub>i</sub></b>: elevation of each surrounding cell in the
+3&times;3 window.</p>
+<p style="margin-left: 2em;"><b>TPI</b>: topographic position index, the center elevation
+minus the mean of the eight neighbors.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">DataSet</code>. </p>

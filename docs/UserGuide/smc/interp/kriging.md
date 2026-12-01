@@ -33,6 +33,84 @@ date: 2026-08-15
 <p style="margin-left: 4em;">The mean number of bins for the semivariogram.</p>
 <p style="margin-left: 2em;"><b>weight </b> = <code style="text-indent: 0em;">bool</code>. <span style="color:#48566B;"> Default False</span>. </p>
 <p style="margin-left: 4em;">Specifies whether the semivariance for smaller lags should be weighted.</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+\hat\gamma(h)=\frac{1}{2\,|N(h)|}
+\sum_{(i,j)\in N(h)}(z_i-z_j)^2
+$$
+
+$$
+\begin{aligned}
+\gamma_{\mathrm{Linear}}(h)&=s h+n\\
+\gamma_{\mathrm{Power}}(h)&=s h^{e}+n\\
+\gamma_{\mathrm{Gaussian}}(h)&=p\left[1-\exp\!\left(-\frac{h^{2}}{(4r/7)^{2}}\right)\right]+n\\
+\gamma_{\mathrm{Exponential}}(h)&=p\left[1-\exp\!\left(-\frac{h}{r/3}\right)\right]+n\\
+\gamma_{\mathrm{Spherical}}(h)&=
+\begin{cases}
+p\left(\dfrac{3h}{2r}-\dfrac{h^{3}}{2r^{3}}\right)+n,&h\le r\\[3pt]
+p+n,&h>r
+\end{cases}\\
+\gamma_{\mathrm{HoleEffect}}(h)&=p\left[1-\left(1-\frac{h}{r/3}\right)\exp\!\left(-\frac{h}{r/3}\right)\right]+n
+\end{aligned}
+$$
+
+$$
+\mathbf A=
+\begin{bmatrix}
+-\gamma(h_{ij})&1\\
+\mathbf 1^{\top}&0
+\end{bmatrix},
+\qquad
+\mathbf b_0=
+\begin{bmatrix}
+-\gamma(h_{i0})\\
+1
+\end{bmatrix},
+\qquad
+\mathbf x=\mathbf A^{-1}\mathbf b_0
+$$
+
+$$
+\hat z(s_0)=\sum_{i=1}^{k}x_i z_i,
+\qquad
+\sigma^{2}(s_0)=-\mathbf x^{\top}\mathbf b_0
+$$
+
+$$
+\mathbf u=\mathbf b\,\mathbf A^{-1},
+\qquad
+w_i=\frac{u_i}{\displaystyle\sum_{j\in\mathcal N}u_j},
+\qquad
+\hat z(s_0)=\sum_{i\in\mathcal N}w_i z_i
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>h</b>: separation distance.</p>
+<p style="margin-left: 2em;"><b>N(h)</b>: set of sample pairs in the lag bin h.</p>
+<p style="margin-left: 2em;"><b>z<sub>i</sub></b>: sample value.</p>
+<p style="margin-left: 2em;">The experimental semivariance is fitted with one of the
+configured semivariogram models, then used in the kriging system.</p>
+
+<p style="margin-left: 2em;"><b>s</b>: slope (Slope); <b>e</b>: exponent (Exponent).</p>
+<p style="margin-left: 2em;"><b>p</b>: partial sill (PSill); <b>r</b>: range (Range);
+<b>n</b>: nugget (Nugget).</p>
+<p style="margin-left: 2em;">For ordinary kriging, the constrained system is:</p>
+
+<p style="margin-left: 2em;"><b>h<sub>ij</sub></b>: distance between samples i and j;
+<b>h<sub>i0</sub></b>: distance from sample i to the prediction location.</p>
+<p style="margin-left: 2em;"><b>x</b>: solution vector. The estimate and variance are:</p>
+
+<p style="margin-left: 2em;">For universal kriging, the normalized nearest-neighbor weights
+are used:</p>
+
+<p style="margin-left: 2em;"><b>N</b>: set of the k nearest samples (search_radius).</p>
+<p style="margin-left: 2em;"><b>w<sub>i</sub></b>: normalized weight;
+<b>&sigma;<sup>2</sup></b>: kriging variance returned as sigma_sq.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">namedtuple</code>. </p>
 <p style="margin-left: 4em;">Contains data (data),  variance at specified grid points or at the specified set of points (sigma_sq) and affine transformation (geo_transform).</p>

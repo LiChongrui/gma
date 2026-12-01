@@ -90,7 +90,7 @@ module.exports = {
             ]
         },
         {
-            text: 'astropy',
+            text: 'astronomy',
             collapsable: false,
             children: [
                 "astronomy/day_light_hours", 

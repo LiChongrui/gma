@@ -21,5 +21,29 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Axis used for data interpolation. By default (None), if the data is less than 3 dimensions, the first dimension is the axis; if the data is higher than 3 dimensions, the penultimate dimension is the axis.</p>
 <p style="margin-left: 2em;"><b>**kwargs. Additional arguments to pass to the interpolation function.</b></p>
 <p style="margin-left: 4em;">For example: method is 'polynomial' or 'spline', you need to set order (order), the default order is 3.</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+x_i^{\mathrm{fill}}=x_a+\frac{i-a}{b-a}\left(x_b-x_a\right)
+$$
+
+$$
+x_i^{\mathrm{fill}}=
+\begin{cases}
+x_{\mathrm{first\;valid}}, & i<i_{\mathrm{first\;valid}} \\[4pt]
+x_{\mathrm{last\;valid}}, & i>i_{\mathrm{last\;valid}}
+\end{cases}
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>x<sub>i</sub></b>: value at position i on the interpolation axis.</p>
+<p style="margin-left: 2em;"><b>a</b>, <b>b</b>: nearest valid positions before and after i.</p>
+<p style="margin-left: 2em;"><b>x<sub>a</sub></b>, <b>x<sub>b</sub></b>: values at those positions.</p>
+<p style="margin-left: 2em;">At the ends of the axis, missing values are filled with the
+first or last valid value:</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Series||DataFrame returns the input type; list||tuple||array returns an array</code>. </p>

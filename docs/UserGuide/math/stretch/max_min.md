@@ -20,5 +20,23 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Minimum value. Default(None) is the minimum value of the input data.</p>
 <p style="margin-left: 2em;"><b>MaxV </b> = <code style="text-indent: 0em;">float||None</code>. <span style="color:#48566B;"> Default None</span>. </p>
 <p style="margin-left: 4em;">Maximum value. Default(None) is the minimum value of the input data.</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+y=\operatorname{clip}\!\left(
+\frac{x-a}{b-a}(L_{\max}-L_{\min})+L_{\min},\;L_{\min},\;L_{\max}
+\right)
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>x</b>: input value; <b>y</b>: stretched output value.</p>
+<p style="margin-left: 2em;"><b>a</b>: lower input endpoint (MinV), default nanmin of valid data.</p>
+<p style="margin-left: 2em;"><b>b</b>: upper input endpoint (MaxV), default nanmax of valid data.</p>
+<p style="margin-left: 2em;"><b>L<sub>min</sub></b>, <b>L<sub>max</sub></b>: output endpoints
+(min_label, max_label).</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>

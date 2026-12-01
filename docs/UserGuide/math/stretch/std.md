@@ -18,5 +18,27 @@ date: 2026-08-15
 <p style="margin-left: 4em;">The value that is not involved in the calculation.</p>
 <p style="margin-left: 2em;"><b>NUMofSTD </b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 2</span>. </p>
 <p style="margin-left: 4em;">Number of standard deviation.</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+y=\operatorname{clip}\!\left(
+\frac{x-(\mu-k\sigma)}{2k\sigma}(L_{\max}-L_{\min})+L_{\min},\;
+L_{\min},\;L_{\max}
+\right)
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>x</b>: input value; <b>y</b>: stretched output value.</p>
+<p style="margin-left: 2em;"><b>&mu;</b>: mean of the valid input values.</p>
+<p style="margin-left: 2em;"><b>&sigma;</b>: population standard deviation of the valid input values
+(ddof = 0).</p>
+<p style="margin-left: 2em;"><b>k</b>: number of standard deviations defining the endpoints
+(NUMofSTD, default 2).</p>
+<p style="margin-left: 2em;"><b>L<sub>min</sub></b>, <b>L<sub>max</sub></b>: output endpoints
+(min_label, max_label).</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>

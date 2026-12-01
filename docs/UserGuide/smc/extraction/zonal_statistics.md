@@ -22,5 +22,25 @@ agg_fun = func
 ```
 
 <p style="margin-left: 4em;">in_ar: Input NumPy arrays with region shape and a masked use in_ds nodata.</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+S_j=f\!\left(A_j\right)
+$$
+
+$$
+S_j^{(\mathrm{default})}=\sum_{p\in A_j}v_p
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>A<sub>j</sub></b>: masked array of raster pixels clipped to
+feature j, with input nodata masked out.</p>
+<p style="margin-left: 2em;"><b>f</b>: aggregation callable (agg_fun).</p>
+<p style="margin-left: 2em;"><b>S<sub>j</sub></b>: statistic for feature j.</p>
+<p style="margin-left: 2em;">The default aggregation is the sum of the valid pixel values:</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">DataFrame</code>. </p>

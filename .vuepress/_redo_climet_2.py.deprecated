@@ -1,0 +1,755 @@
+# -*- coding: utf-8 -*-
+"""climet 文档重设计 —— 第 2 部分：et0（3）+ index（7）。"""
+import sys
+sys.path.insert(0, r'D:\github\gma\.vuepress')
+from _climet_doc_common import build, capture
+
+DATA_LINK_D = ('<p style="font-size: 110%;color:#616AE5;">示例数据：'
+               '<a href="/data/daily_ERA5_1991-2020.csv">daily_ERA5_1991-2020.csv</a>'
+               '（ERA5 再分析数据，乌鲁木齐 43.83°N / 87.55°E / 836 m，1991–2020 年，共 10958 天）</p>')
+DATA_LINK_M = ('<p style="font-size: 110%;color:#616AE5;">示例数据：'
+               '<a href="/data/monthly_ERA5_1991-2020.csv">monthly_ERA5_1991-2020.csv</a>'
+               '（ERA5 再分析数据，乌鲁木齐 43.83°N / 87.55°E / 836 m，1991–2020 年，共 360 个月）</p>')
+DATA_LINK_BOTH = (DATA_LINK_D + '<br/>' + DATA_LINK_M)
+
+# ---------------------------------------------------------------- 文献
+R_FAO56 = ('Allen, Richard et al (1998) Crop evapotranspiration - Guidelines for computing '
+           'crop water requirements - FAO Irrigation and drainage paper 56 ISBN 92-5-104219-5')
+R_PENMAN = ('Penman, H.L. 1948. The evaporation of water from soil and plant surfaces. '
+            'Journal of the Royal Meteorological Society 74: 97-122.')
+R_MONTEITH = ('Monteith, J.L. 1965. Evaporation from soil and plant surfaces. '
+               'Journal of Applied Meteorology 4: 245-254.')
+R_HARGREAVES = ('Hargreaves, G.H., Samani, Z.A. 1985. Reference crop evapotranspiration from '
+                'temperature. Applied Engineering in Agriculture 1(2): 96-99.')
+R_LU2009GRL = ('Lu, E. 2009. Determining the start, duration, and strength of flood and drought '
+               'with daily precipitation: Rationale. Geophysical Research Letters 36(19): L19403. '
+               'DOI: 10.1029/2009GL038817')
+R_LU2014 = ('Lu, E., Cai, W., Jiang, Z., Zhang, Q., Zhang, C., Higgins, R.W. & Halpert, M.S. 2014. '
+            'The day-to-day monitoring of the 2011 severe drought in China. '
+            'Climate Dynamics 43(1): 1-9.')
+R_LU2009 = ('Lu, E. 2009. Drought monitoring with the weighted average of precipitation (WAP). '
+            'Ph.D. Dissertation, Department of Civil and Environmental Engineering, '
+            'University of Illinois at Urbana-Champaign.')
+R_LU2015 = ('Lu, E., Cai, W., Jiang, Z., Zhang, Q. 2015. The SWAP, a day-to-day monitoring tool '
+            'for drought (as well as flood). 95th AMS Annual Meeting, Phoenix, AZ, '
+            'January 4-8, 2015.')
+R_HUANG2016 = ('黄强, 吴雷, 赵青. 有效降水干旱指数的标准化改进研究. 人民珠江, 2016, 37(2).')
+R_LIU2021 = ('Liu, B., Liu, Y., Wang, W., Li, C. 2021. Meteorological drought events and their '
+             'evolution from 1960 to 2015 using the daily SWAP index in Chongqing, China. '
+             'Water 13(14): 1887.')
+R_MCKEE = ('McKee T B, Doesken N J, Kleis J. The relationship of drought frequency and duration '
+           'to time scales[R]. Eighth Conf. on Applied Climatology, Anaheim, CA: '
+           'American Meteor Society, 1993.')
+R_OLIVER = ('Oliver, J.E. 1980. Monthly precipitation distribution: a comparative index. '
+            'Professional Geographer 32: 300-309.')
+R_DELUIS = ('De Luis, M., González-Hidalgo, J.C., Raventós, J. et al. 1997. Distribucion espacial '
+            'de la concentracion y agresividad de la lluvia en el territorio de la Comunidad '
+            'Valenciana. Cuaternario y Geomorfologia 11: 33-44.')
+R_VICENTE = ('Vicente-Serrano, S.M., Beguería, S., López-Moreno, J.I. 2010. A multiscalar drought '
+             'index sensitive to global warming: the Standardized Precipitation '
+             'Evapotranspiration Index. Journal of Climate 23(7): 1696-1718.')
+R_LI2019 = ('Li Chongrui, You Songcai, Wu Yongfeng, Wang Yihao. 2019. Improved crop water deficit '
+            'index for monitoring drought disaster change process of spring maize in the Northeast '
+            'China. Transactions of the Chinese Society of Agricultural Engineering 35(21): 175-185. '
+            'DOI: 10.11975/j.issn.1002-6819.2019.21.021')
+R_GBT20481 = ('GB/T 20481-2017 气象干旱等级 Grades of meteorological drought. '
+              '国家质量监督检验检疫总局、中国国家标准化管理委员会发布, 2017-09-07 发布, '
+              '2018-04-01 实施.')
+R_THORNTHWAITE = ('Thornthwaite, C.W. 1948. An approach toward a rational classification of climate. '
+                  'Geographical Review 38: 55-94.')
+R_THORNTHWAITE57 = ('Thornthwaite, C.W. & Mather, J.J. 1957. Problems in the climatological '
+                    'interpretation of moisture balance. In: The Theory and Practice of Water '
+                    'Resources Planning (WMO Bulletin No. 9), World Meteorological Organization, '
+                    'Geneva, pp. 57-63.')
+
+LOAD_DAILY = """
+with open('data/daily_ERA5_1991-2020.csv', newline='', encoding='utf-8') as f:
+    rows = list(csv.DictReader(f))
+dates = [r['date'] for r in rows]
+tmax = np.array([float(r['tmax']) for r in rows])
+tmin = np.array([float(r['tmin']) for r in rows])
+pr = np.array([float(r['pr']) for r in rows])
+"""
+
+# =====================================================================
+# et0
+# =====================================================================
+
+EX_HARG = '''
+from gma import climet
+import numpy as np
+import csv
+
+with open('data/daily_ERA5_1991-2020.csv', newline='', encoding='utf-8') as f:
+    rows = list(csv.DictReader(f))
+tmax = np.array([float(r['tmax']) for r in rows])
+tmin = np.array([float(r['tmin']) for r in rows])
+
+et0 = np.asarray(climet.et0.Hargreaves(tmax, tmin, lat=43.8256, axis=0,
+                                        start_year=1991, start_day_of_year=1)).ravel()
+print('shape      :', et0.shape)
+print('first 5 days:', et0[:5].round(4))
+print('annual mean : %.4f mm/day' % et0.mean())
+print('annual sum  : %.1f mm' % et0.sum())
+
+# Compare with the FAO-56 Eq.52 form  0.0023 (Tm+17.8) (Tmax-Tmin)^0.408 Ra
+import pandas as pd
+doys = pd.date_range(pd.to_datetime('19911', format='%Y%j'),
+                     periods=len(rows)).dayofyear.values
+dec = 0.409 * np.sin(2 * np.pi * doys / 365 - 1.39)
+dr = 1 + 0.033 * np.cos(2 * np.pi * doys / 365)
+rad = np.deg2rad(43.8256)
+ws = np.arccos(-np.tan(rad) * np.tan(dec))
+ra = 24 * 60 / np.pi * 0.082 * dr * (ws * np.sin(rad) * np.sin(dec)
+                                     + np.cos(rad) * np.cos(dec) * np.sin(ws))
+tm = (tmax + tmin) * 0.5
+dT = tmax - tmin
+fao = 0.0023 * (tm + 17.8) * dT ** 0.408 * ra
+ok = np.isfinite(fao) & (dT > 0) & (fao != 0)
+print('days excluded by the ratio check :', len(fao) - int(ok.sum()))
+ratio = et0[ok] / fao[ok]
+print('gma / FAO-56 Eq.52 : min %.6f  max %.6f' % (ratio.min(), ratio.max()))
+norm = ratio / dT[ok] ** 0.092
+print('ratio / dT^0.092    : mean %.8f  (relative range %.3e)'
+      % (norm.mean(), np.ptp(norm) / norm.mean()))
+'''
+
+EX_PM = '''
+from gma import climet
+import numpy as np
+import csv
+import datetime
+
+with open('data/daily_ERA5_1991-2020.csv', newline='', encoding='utf-8') as f:
+    rows = list(csv.DictReader(f))
+dates = [r['date'] for r in rows]
+prs = np.array([float(r['pres']) for r in rows])
+win = np.array([float(r['wind']) for r in rows])
+tmax = np.array([float(r['tmax']) for r in rows])
+tmin = np.array([float(r['tmin']) for r in rows])
+rhu = np.array([float(r['rh']) for r in rows])
+ssh = np.array([float(r['ssh']) for r in rows])
+
+doy = np.array([datetime.date(int(d[:4]), int(d[5:7]), int(d[8:10])).timetuple().tm_yday
+                for d in dates])
+
+et0 = np.asarray(climet.et0.PenmanMonteith(prs, win, tmax, tmin, rhu, ssh,
+                                           43.8256, doy, 836.0)).ravel()
+print('shape       :', et0.shape)
+print('first 5 days:', et0[:5].round(4))
+print('annual mean : %.4f mm/day' % et0.mean())
+print('annual sum  : %.1f mm' % et0.sum())
+
+# gma uses 273.15 where FAO-56 uses 273.16 -> quantify the difference
+def pm_with_T0(T0):
+    dec = 0.409 * np.sin(2 * np.pi * doy / 365 - 1.39)
+    dr = 1 + 0.033 * np.cos(2 * np.pi * doy / 365)
+    rad = np.deg2rad(43.8256)
+    ws = np.arccos(-np.tan(rad) * np.tan(dec))
+    ra = 24 * 60 / np.pi * 0.082 * dr * (ws * np.sin(rad) * np.sin(dec)
+                                         + np.cos(rad) * np.cos(dec) * np.sin(ws))
+    nd = 24 * ws / np.pi
+    e0_tmax = 0.6108 * np.exp((17.27 * tmax) / (tmax + 237.3))
+    e0_tmin = 0.6108 * np.exp((17.27 * tmin) / (tmin + 237.3))
+    es = 0.5 * (e0_tmax + e0_tmin)
+    u = 4.87 * win / np.log(67.8 * 10 - 5.42)
+    ea = (rhu / 100) * es
+    rso = (0.75 + 2 * 836.0 / 100000) * ra
+    rs = (0.25 + 0.5 * ssh / nd) * ra
+    rn = (1 - 0.23) * rs - (4.903 / (10 ** 9) * 0.5 * ((tmax + T0) ** 4 + (tmin + T0) ** 4)
+                            * (0.34 - 0.14 * (ea ** 0.5)) * (1.35 * rs / rso - 0.35))
+    rc = 0.00163 * prs * 0.1 / 2.45
+    t_mean = (tmax + tmin) * 0.5
+    dt = 4098 * 0.6108 * np.exp((17.27 * t_mean) / (t_mean + 237.3)) / (t_mean + 237.3) ** 2
+    return (rc * 900 * u * (es - ea) / (t_mean + T0) / (dt + rc * (1 + 0.34 * u))
+            + 0.408 * dt * rn / (dt + rc * (1 + 0.34 * u)))
+
+p315 = pm_with_T0(273.15)
+p316 = pm_with_T0(273.16)
+rel = np.abs(p316 - p315) / np.abs(p315)
+print('max|gma - 复刻(273.15)| = %.3e' % np.max(np.abs(et0 - p315)))
+print('273.16 vs 273.15 : max relative diff = %.6e   mean = %.6e'
+      % (rel.max(), rel.mean()))
+print('                    median = %.6e   max abs diff = %.6e mm/day'
+      % (np.median(rel), np.max(np.abs(p316 - p315))))
+'''
+
+EX_TW = '''
+from gma import climet
+import numpy as np
+import csv
+
+with open('data/monthly_ERA5_1991-2020.csv', newline='', encoding='utf-8') as f:
+    rows = list(csv.DictReader(f))
+tem = np.array([float(r['tmean']) for r in rows])
+et0 = np.array([float(r['et0_fao']) for r in rows])
+
+pet = np.asarray(climet.et0.Thornthwaite(tem, lat=43.8256, axis=0,
+                                          start_year=1991, start_month=1)).ravel()
+print('first 12 months (1991):', pet[:12].round(2))
+print('annual total 1991 : %.1f mm' % pet[:12].sum())
+print('annual total 2020 : %.1f mm' % pet[-12:].sum())
+print('mean annual PET  : %.1f mm' % pet.reshape(30, 12).sum(axis=1).mean())
+print('ERA5 FAO-56 ET0  : %.1f mm/yr' % et0.reshape(30, 12).sum(axis=1).mean())
+
+# The heat index I is built from the long-term mean monthly temperature
+t = tem.reshape(30, 12).copy()
+t[t < 0] = 0
+i_long = np.nansum((t.mean(axis=0) / 5.0) ** 1.514, axis=0)
+i_year = np.sum((t / 5.0) ** 1.514, axis=1)
+print('heat index I (long-term mean months) = %.4f' % i_long)
+print('heat index I (per year)               = %.4f ... %.4f' % (i_year.min(), i_year.max()))
+'''
+
+build('et0/Hargreaves', 'Hargreaves',
+      formula=r"""
+$$ ET_0 = 0.0023 \times 0.408\,\left(T_{mean} + 17.8\right)\left(T_{max} - T_{min}\right)^{0.5}\,R_a $$
+""",
+      notes=r"""
+<p style="margin-left: 2em;"><b>ET<sub>0</sub></b>: 参考作物蒸散量（mm·day<sup>-1</sup>）。</p>
+<p style="margin-left: 2em;"><b>T<sub>mean</sub></b>: 日平均气温（℃），缺省为 (T<sub>max</sub>+T<sub>min</sub>)/2。</p>
+<p style="margin-left: 2em;"><b>T<sub>max</sub> / T<sub>min</sub></b>: 日最高 / 最低气温（℃）。</p>
+<p style="margin-left: 2em;"><b>R<sub>a</sub></b>: 天外辐射（MJ·m<sup>-2</sup>·day<sup>-1</sup>），按纬度与日序内部计算
+（使用 FAO-56 Eq. 23 的原式 d<sub>r</sub>，不取倒数）。</p>
+<p style="margin-left: 2em;"><b>出处</b>：Hargreaves, G.H. &amp; Samani, Z.A. 1985, <i>Applied Engineering in
+Agriculture</i> 1(2): 96-99；FAO-56（Allen et al., 1998）Eq. 52 ——</p>
+<p style="margin-left: 6em;">$ET_0^{\text{FAO56}} = 0.0023\left(T_{mean}+17.8\right)\left(T_{max}-T_{min}\right)^{0.408}R_a$</p>
+<p style="margin-left: 2em;"><b>差异点（两处，不能用一个常数系数校正）</b>：</p>
+<p style="margin-left: 6em;">① <b>R<sub>a</sub> 前多乘了 0.408</b>——FAO-56 中这个 0.408 原本应出现在
+$\Delta/(\Delta+\gamma)$ 中；</p>
+<p style="margin-left: 6em;">② <b>温差指数由 0.408 改成 0.5</b>。</p>
+<p style="margin-left: 2em;">合并后的比值为 $\dfrac{ET_0^{gma}}{ET_0^{FAO56}} = 0.408\left(T_{max}-T_{min}\right)^{0.092}$，
+即比值<b>随日温差变化</b>，<b>不是</b>一个恒定系数（此前文档写的"0.504 倍"不成立，已更正）。</p>
+<p style="margin-left: 2em;"><b>验证</b>：乌鲁木齐 1991–2020 年逐日比值 0.417968 ~ 0.548010；
+比值 / $(T_{max}-T_{min})^{0.092}$ 恒为 <b>0.40800000</b>（相对极差 9.52e−16）；
+源码复刻与 3.0.4.1 二进制逐位吻合（max|Δ| = 0.00e+00）。</p>
+<p style="margin-left: 2em;"><b>边界情形</b>：温度项 $(T_{mean}+17.8)$ 为 0 或负时 ET<sub>0</sub> 为 0 或负值
+（FAO-56 Eq. 52 同样如此）。示例数据中有 1 天 $T_{mean} = -17.8$ ℃，两式同时为 0，
+计算比值时需剔除该点。</p>
+<p style="margin-left: 2em;"><b>另一处实现细节</b>：日序取自 <code style="text-indent: 0em;">start_year</code> /
+<code style="text-indent: 0em;">start_day_of_year</code> 起算的连续日期序列
+（<code style="text-indent: 0em;">pandas.date_range</code> 的 dayofyear，含闰年循环），
+与输入数据自身的日期无关。</p>
+""",
+      returns="""
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>.</p>
+<p style="margin-left: 4em;">逐日参考作物蒸散量 ET<sub>0</sub>（mm·day<sup>-1</sup>）。输入为等长的一维序列时返回 <code style="text-indent: 0em;">(n,)</code> 或 <code style="text-indent: 0em;">(n, 1)</code>；多维输入按 <code style="text-indent: 0em;">axis</code> 计算。</p>
+""",
+      examples=[(EX_HARG, capture(EX_HARG))],
+      images=[('/img/climet/et0_hargreaves.png', 'Hargreaves 与 Penman-Monteith、ERA5 官方 ET0 的对比')],
+      extra_top=DATA_LINK_D,
+      extra_refs=[R_HARGREAVES])
+
+build('et0/PenmanMonteith', 'PenmanMonteith',
+      formula=r"""
+$$ ET_0 = \frac{0.408\,\Delta\left(R_n - G\right) + \gamma\,\dfrac{900}{T+273}\,u_2\left(e_s - e_a\right)}{\Delta + \gamma\left(1 + 0.34\,u_2\right)} $$
+$$ \Delta = \frac{4098\,e_s}{(T+273)^{2}}, \qquad \gamma = 0.665\times10^{-3}\,P $$
+$$ e_s(T) = 0.6108\,\exp\!\left(\frac{17.27\,T}{T+237.3}\right), \qquad e_s = \frac{e_s(T_{max}) + e_s(T_{min})}{2} $$
+""",
+      notes=r"""
+<p style="margin-left: 2em;"><b>Δ</b>: 饱和水汽压曲线斜率（kPa·℃<sup>-1</sup>）；<b>γ</b>: 干湿表常数（kPa·℃<sup>-1</sup>）。</p>
+<p style="margin-left: 2em;"><b>R<sub>n</sub></b>: 净辐射（MJ·m<sup>-2</sup>·day<sup>-1</sup>），<b>G</b>: 土壤热通量（MJ·m<sup>-2</sup>·day<sup>-1</sup>，日尺度常取 0）。</p>
+<p style="margin-left: 2em;"><b>u<sub>2</sub></b>: 2 m 高度风速（m·s<sup>-1</sup>）；<b>e<sub>s</sub></b>、<b>e<sub>a</sub></b>: 饱和与实际水汽压（kPa）。</p>
+<p style="margin-left: 2em;">参数对应关系：<code style="text-indent: 0em;">prs</code> → P（hPa）、<code style="text-indent: 0em;">win</code> → u<sub>2</sub>（m/s）、
+<code style="text-indent: 0em;">rhu</code> → 相对湿度（%）、<code style="text-indent: 0em;">ssh</code> → 日照时数（h）、
+<code style="text-indent: 0em;">ele</code> → 海拔（m）。</p>
+<p style="margin-left: 2em;"><b>出处</b>：FAO-56（Allen et al., 1998）Eq. 6、Eq. 9–13、Eq. 38–39、Eq. 47、Eq. 50；
+Penman, H.L. 1948, <i>J. R. Meteorol. Soc.</i> 74: 97-122；Monteith, J.L. 1965,
+<i>J. Appl. Meteorol.</i> 4: 245-254。</p>
+<p style="margin-left: 2em;"><b>验证</b>：按源码逐行复刻后与 gma 3.0.4.1 的输出<b>逐位吻合</b>
+（max|Δ| = 0.00e+00）；干湿表常数 $\gamma = 0.00163\,P/2.45 = 6.653\times10^{-4}P$（P 以 kPa 计）
+与 FAO-56 的 $0.000665\,P$ 一致。</p>
+<p style="margin-left: 2em;"><b>差异点</b>：绝对温度取 <b>273.15</b>，而 FAO-56 原文用 <b>273.16</b>，
+涉及两处 —— R<sub>n</sub> 的黑体辐射项 $(T+273)^4$ 与净辐射分母中的 $T+273$。
+实测（乌鲁木齐 1991–2020 年 10958 天）：以 FAO-56 原文（273.16）复刻同一条计算链，
+与 gma 输出（273.15）的<b>最大相对差 7.61e−04</b>、平均 1.03e−04、中位数 6.96e−05，
+绝对差最大 5.69e−04 mm·day<sup>−1</sup>；全部 10958 天的相对差均 &gt; 1e−05，
+其中 3968 天 &gt; 1e−04。量级远小于 ET<sub>0</sub> 的业务精度要求。</p>
+<p style="margin-left: 2em;"><b>实测</b>：以 ERA5 再分析数据驱动，gma 3.0.4.1 的输出与 ERA5 官方 FAO-56 ET<sub>0</sub>
+逐日相关系数 0.989、平均偏差 −3.3%（1991–2020 年，乌鲁木齐）。</p>
+""",
+      returns="""
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>.</p>
+<p style="margin-left: 4em;">逐日参考作物蒸散量 ET<sub>0</sub>（mm·day<sup>-1</sup>）。</p>
+""",
+      examples=[(EX_PM, capture(EX_PM))],
+      images=[('/img/climet/et0_penmanmonteith.png', 'Penman-Monteith ET0 与 ERA5 官方 ET0 的逐日对比')],
+      extra_top=DATA_LINK_D,
+      extra_refs=[R_FAO56, R_PENMAN, R_MONTEITH])
+
+build('et0/Thornthwaite', 'Thornthwaite',
+      formula=r"""
+$$ PET_m = 16\left(\frac{10\,T_m}{I}\right)^{a}\frac{L_m}{12}\frac{N_m}{30} $$
+$$ I = \sum_{m=1}^{12}\left(\frac{\overline{T}_m}{5}\right)^{1.514}, \qquad
+a = 6.75\times10^{-7}I^{3} - 7.71\times10^{-5}I^{2} + 1.792\times10^{-2}I + 0.49239 $$
+""",
+      notes=r"""
+<p style="margin-left: 2em;"><b>PET<sub>m</sub></b>: 第 m 月潜在蒸散量（mm·month<sup>-1</sup>）。</p>
+<p style="margin-left: 2em;"><b>T<sub>m</sub></b>: 第 m 月平均气温（℃），≤ 0 ℃ 的月份取 0。</p>
+<p style="margin-left: 2em;"><b>T̄<sub>m</sub></b>: 记录期<b>多年同月平均</b>气温（℃）。</p>
+<p style="margin-left: 2em;"><b>I</b>: 年热量指数；<b>a</b>: 由 I 决定的指数。</p>
+<p style="margin-left: 2em;"><b>L<sub>m</sub></b>: 该月<b>平均昼长</b>（h，取该月逐日昼长的算术平均）；
+<b>N<sub>m</sub></b>: 该月天数（以 30 天为基准）。</p>
+<p style="margin-left: 2em;"><b>出处</b>：Thornthwaite, C.W. 1948, <i>Geographical Review</i> 38: 55-94；
+指数系数 a 取 <b>1957 年修订版</b>（Thornthwaite &amp; Mather 1957）—— 1948 原文还没有 a 系数式。</p>
+<p style="margin-left: 2em;"><b>差异点（三处）</b>：</p>
+<p style="margin-left: 6em;">① <b>热指数 I 的口径</b>：gma 先对各年<b>同月</b>气温取平均、再对 12 个月求和，
+即用记录期的多年平均月温计算 I；1948 原文的 I 是<b>逐年</b>计算的（1957 修订版允许在记录不完整时用长序列平均）。
+实测 I = 46.5222（多年平均口径），逐年口径为 37.0074 ~ 53.3581，对应 a = 1.227164（逐年 1.084181 ~ 1.331600）；
+逐月 PET 比值 0.4137 ~ 1.3525，30 年平均 666.9 vs 666.4 mm/yr（差 0.08%）。</p>
+<p style="margin-left: 6em;">② <b>昼长 L<sub>m</sub> 的取法</b>：取该月<b>内逐日昼长的算术平均</b>
+（按该年的真实日序切分，闰年 2 月 29 天），不是月中日、也不是固定 12 h。</p>
+<p style="margin-left: 6em;">③ <b>天数因子 N<sub>m</sub></b>：用<b>真实月天数</b> / 30（平年 2 月 28 天、闰年 29 天）。</p>
+<p style="margin-left: 2em;"><b>验证</b>：源码复刻与 3.0.4.1 二进制<b>逐位吻合</b>（max|Δ| = 0.00e+00）。</p>
+<p style="margin-left: 2em;"><b>适用性</b>：方法仅需气温，在干旱区系统性偏低——
+乌鲁木齐 30 年平均约 667 mm/yr，而同期 ERA5 的 FAO-56 ET<sub>0</sub> 约 1159 mm/yr。</p>
+""",
+      returns="""
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>.</p>
+<p style="margin-left: 4em;">逐月潜在蒸散量 PET（mm·month<sup>-1</sup>）。需要完整的 12 个月温度序列才能计算年热量指数 I，
+输入不足一年时结果为 NaN。</p>
+""",
+      examples=[(EX_TW, capture(EX_TW))],
+      images=[('/img/climet/et0_thornthwaite.png', 'Thornthwaite 月潜在蒸散量与 ERA5 ET0 的对比')],
+      extra_top=DATA_LINK_M,
+      extra_refs=[R_THORNTHWAITE, R_THORNTHWAITE57, R_FAO56],
+      drop_refs=['Geographical Review, Vol. 38'])
+
+# =====================================================================
+# index
+# =====================================================================
+
+EX_SPI = '''
+from gma import climet
+import numpy as np
+import csv
+
+with open('data/monthly_ERA5_1991-2020.csv', newline='', encoding='utf-8') as f:
+    rows = list(csv.DictReader(f))
+pre = np.array([float(r['pr']) for r in rows])
+
+spi = np.asarray(climet.index.SPI(pre, axis=0, scale=1, periodicity=12)).ravel()
+print('shape  :', spi.shape)
+print('mean %.4f  std %.4f' % (spi.mean(), spi.std()))
+print('first 12 months:', spi[:12].round(3))
+print('driest month  : %.3f at %s' % (spi.min(), rows[int(np.argmin(spi))]['date']))
+
+# Each calendar month gets its own set of Gamma parameters
+# (GB/T 20481-2017 Eq. (D.4) -> (D.2) -> (D.3), zero values set to NaN)
+blk = pre.reshape(30, 12)
+alpha = np.zeros(12)
+beta = np.zeros(12)
+for j in range(12):
+    col = blk[:, j].astype(float)
+    col[col == 0] = np.nan
+    vmean = np.nanmean(col)
+    A = np.log(vmean) - np.nanmean(np.log(col))
+    alpha[j] = (1 + np.sqrt(1 + 4 * A / 3)) / (4 * A)
+    beta[j] = vmean / alpha[j]
+print('Gamma shape per calendar month:', alpha.round(4))
+print('Gamma scale per calendar month:', beta.round(4))
+
+# The GB/T 20481-2017 form, worked out for January only
+col = blk[:, 0].astype(float)
+col[col == 0] = np.nan
+vmean_gbt = np.nanmean(col)
+A = np.log(vmean_gbt) - np.nanmean(np.log(col))
+g_gbt = (1 + np.sqrt(1 + 4 * A / 3)) / (4 * A)        # shape
+b_gbt = vmean_gbt / g_gbt                             # scale
+print('GB/T 20481-2017 Eq.(D.2)(D.3)(D.4), January:')
+print('  A = %.10f  shape = %.10f  scale = %.10f' % (A, g_gbt, b_gbt))
+print('  max|gma - GB/T| : shape %.3e   scale %.3e'
+      % (abs(alpha[0] - g_gbt), abs(beta[0] - b_gbt)))
+'''
+
+EX_SPEI = '''
+from gma import climet
+import numpy as np
+import csv
+
+with open('data/monthly_ERA5_1991-2020.csv', newline='', encoding='utf-8') as f:
+    rows = list(csv.DictReader(f))
+pre = np.array([float(r['pr']) for r in rows])
+etc = np.array([float(r['et0_fao']) for r in rows])
+
+spei = np.asarray(climet.index.SPEI(pre, etc, axis=0, scale=1, periodicity=12)).ravel()
+print('shape  :', spei.shape)
+print('mean %.4f  std %.4f' % (spei.mean(), spei.std()))
+print('first 12 months:', spei[:12].round(3))
+print('driest month  : %.3f at %s' % (spei.min(), rows[int(np.argmin(spei))]['date']))
+
+# The default 3-parameter log-logistic CDF used internally
+from scipy.stats import fisk
+alpha, beta, gamma1 = 1.7, 3.2, -0.4
+x = np.array([0.5, 1.0, 2.0, 5.0])
+print('max|gma form - scipy.stats.fisk| = %.3e'
+      % np.max(np.abs(1 / (1 + (alpha / (x - gamma1)) ** beta) - fisk.cdf(x, beta, loc=gamma1, scale=alpha))))
+'''
+
+EX_SWAP = '''
+from gma import climet
+import numpy as np
+import csv
+
+with open('data/daily_ERA5_1991-2020.csv', newline='', encoding='utf-8') as f:
+    rows = list(csv.DictReader(f))
+pre = np.array([float(r['pr']) for r in rows])
+
+swap = np.asarray(climet.index.SWAP(pre, axis=0)).ravel()
+print('shape :', swap.shape)
+print('NaN at the head (n = 44):', int(np.isnan(swap).sum()))
+print('first valid value : %.4f' % swap[44])
+print('annual mean of the valid part : %.4f' % np.nanmean(swap))
+print('min %.4f at %s' % (np.nanmin(swap), rows[int(np.nanargmin(swap))]['date']))
+
+# The weights of the weighted average (Lu 2009)
+a, n = 0.9, 44
+omega = (1 - a) * a ** np.arange(n + 1) / (1 - a ** (n + 1))
+print('number of weights : %d   sum = %.15f' % (len(omega), omega.sum()))
+print('w0 = %.10f (today)   w1 = %.10f   w2 = %.10f   w44 = %.6e'
+      % (omega[0], omega[1], omega[2], omega[44]))
+'''
+
+EX_CWDI = '''
+from gma import climet
+import numpy as np
+import csv
+
+with open('data/daily_ERA5_1991-2020.csv', newline='', encoding='utf-8') as f:
+    rows = list(csv.DictReader(f))
+pre = np.array([float(r['pr']) for r in rows])
+etc = np.array([float(r['et0_fao']) for r in rows])
+
+cwdi = np.asarray(climet.index.CWDI(pre, etc, axis=0)).ravel()
+valid = ~np.isnan(cwdi)
+print('shape :', cwdi.shape)
+print('NaN in the head (window = 5 x 10 days):', int((~valid).sum()))
+print('first valid value : %.4f' % cwdi[valid][0])
+print('mean %.4f  max %.4f' % (cwdi[valid].mean(), cwdi[valid].max()))
+print('worst date : %s' % rows[int(np.nanargmax(cwdi))]['date'])
+
+# NaN outside the head only appears when a 10-day window has both zero demand and zero rain
+print('NaN beyond the head : %d' % int((~valid)[49:].sum()))
+'''
+
+EX_PAP = '''
+from gma import climet
+import numpy as np
+import csv
+
+with open('data/monthly_ERA5_1991-2020.csv', newline='', encoding='utf-8') as f:
+    rows = list(csv.DictReader(f))
+pre = np.array([float(r['pr']) for r in rows])
+
+pap = np.asarray(climet.index.PAP(pre, axis=0)).ravel()
+print('shape :', pap.shape)
+print('first 12 months:', pap[:12].round(4))
+print('min %.4f at %s' % (pap.min(), rows[int(np.argmin(pap))]['date']))
+print('max %.4f at %s' % (pap.max(), rows[int(np.argmax(pap))]['date']))
+
+# GB/T 20481-2017 Eq.(A.1):  PA = (P - Pbar) / Pbar * 100   (in %)
+blk = pre.reshape(30, 12)
+pbar = blk.mean(axis=0)
+pa_gbt = (blk - pbar) / pbar * 100
+print('GB/T 20481-2017 Eq.(A.1) in percent:', pa_gbt[0].round(4))
+print('max|gma * 100 - GB/T (A.1)| = %.3e'
+      % np.max(np.abs(pap * 100 - pa_gbt.ravel())))
+print('-> gma returns the ratio form; multiply by 100 for the GB/T unit')
+'''
+
+EX_PCI = '''
+from gma import climet
+import numpy as np
+import csv
+
+with open('data/monthly_ERA5_1991-2020.csv', newline='', encoding='utf-8') as f:
+    rows = list(csv.DictReader(f))
+pre = np.array([float(r['pr']) for r in rows])
+
+pci = np.asarray(climet.index.PCI(pre, axis=0)).ravel()
+print('shape :', pci.shape)
+print('first 12 values (1991):', pci[:12].round(5))
+print('1991 annual PCI : %.5f  ->  %.2f %%' % (pci[0], pci[0] * 100))
+print('mean of 30 years: %.5f' % pci[:30].mean())
+'''
+
+EX_RMI = '''
+from gma import climet
+import numpy as np
+import csv
+
+with open('data/monthly_ERA5_1991-2020.csv', newline='', encoding='utf-8') as f:
+    rows = list(csv.DictReader(f))
+pre = np.array([float(r['pr']) for r in rows])
+etc = np.array([float(r['et0_fao']) for r in rows])
+
+rmi = np.asarray(climet.index.RMI(pre, etc, axis=0)).ravel()
+print('shape :', rmi.shape)
+print('first 12 months:', rmi[:12].round(4))
+print('min %.4f at %s' % (rmi.min(), rows[int(np.argmin(rmi))]['date']))
+print('max %.4f at %s' % (rmi.max(), rows[int(np.argmax(rmi))]['date']))
+
+# GB/T 20481-2017 Eq.(B.1):  MI = (P - PET) / PET
+mi_gbt = (pre - etc) / etc
+print('max|gma RMI - GB/T 20481-2017 Eq.(B.1)| = %.3e'
+      % np.max(np.abs(rmi - mi_gbt)))
+'''
+
+build('index/SPI', 'SPI',
+      formula=r"""
+$$ F(x) = P_0 + (1 - P_0)\,F_{\Gamma}\!\left(x;\ \alpha_j,\ \beta_j\right) $$
+$$ SPI = \Phi^{-1}\!\left(F(x)\right) $$
+$$ \alpha_j = \frac{1 + \sqrt{1 + \frac{4}{3}a_j}}{4a_j}, \qquad
+\beta_j = \frac{\overline{x}_j}{\alpha_j}, \qquad
+a_j = \ln\overline{x}_j - \frac{1}{M}\sum_{y=1}^{M}\ln x_{y,j} $$
+""",
+      notes=r"""
+<p style="margin-left: 2em;"><b>x<sub>y,j</sub></b>: 第 y 年第 j 个日历时段的降水量（mm）；
+<b>x̄<sub>j</sub></b>、<b>M</b>: 同一日历时段在基准期内的均值与年数；<b>j</b>: 日历时段序号（月）。</p>
+<p style="margin-left: 2em;"><b>F<sub>Γ</sub></b>: Gamma 分布的累积分布函数；
+<b>P<sub>0</sub></b>: 零降水的时段占比；<b>Φ<sup>-1</sup></b>: 标准正态分布的分位数函数。</p>
+<p style="margin-left: 2em;"><b>出处</b>：McKee, T.B., Doesken, N.J. &amp; Kleis, J. 1993,
+<i>Proceedings of the 8th Conference on Applied Climatology</i>, Anaheim, CA: American Meteorological Society；
+计算步骤另见 GB/T 20481-2017《气象干旱等级》附录 D（规范性附录）
+"标准化降水指数的计算方法"，式 (D.1)–(D.8)；
+SPI 的分级：≥2.0 极涝、1.5–2.0 中涝、1.0–1.5 偏涝、−1.0–1.0 正常、−1.5–(−1.0) 偏旱、
+−2.0–(−1.5) 中旱、≤−2.0 极旱。</p>
+<p style="margin-left: 2em;"><b>实现口径</b>：gma 3.0.4.1 走的是
+"<b>分布拟合 → 累积概率 → 正态分位</b>"的概率化路线，而不是简单的线性标准化
+$(P_i-\mu_i)/(\sigma_i\sqrt{D})$。两者在正态分布下等价，在偏态分布下不同。
+这一路线与 GB/T 20481-2017 附录 D 的思路<b>一致</b>。</p>
+<p style="margin-left: 2em;"><b>拟合方式</b>：每个<b>日历时段</b>单独拟合一套 Gamma 参数
+（实测 1 月 shape α = 2.3630 / scale β = 3.2318，7 月 α = 2.8792 / β = 14.7658 …）；
+参数用<b>矩估计近似的 MLE</b>（由 $a = \ln\bar{x} - \overline{\ln x}$ 反解 α，β = x̄/α），
+不是 <code style="text-indent: 0em;">scipy.stats.gamma.fit</code> 的完全 MLE。
+这套估计式与国标附录 D 的式 (D.4)、(D.2)、(D.3) <b>逐项对应</b>
+（gma 的 α = 国标的形状参数 γ，gma 的 β = 国标的尺度参数 β）。</p>
+<p style="margin-left: 2em;"><b>零降水处理</b>：先算出零值占比 P<sub>0</sub>，再把零值置为 NaN 参与拟合，
+最后按 $P_0 + (1-P_0)F$ 回填——对应国标式 (D.6) 的 $F(x=0)=m/n$。</p>
+<p style="margin-left: 2em;"><b>差异点（一处）</b>：正态标准化这一步，gma 用的是
+<b>标准正态分位函数的精确值</b> $\Phi^{-1}(F)$，而国标式 (D.8) 用的是
+Abramowitz-Stegun 有理近似式（c<sub>0</sub>…d<sub>3</sub> 六个系数）。
+实测（乌鲁木齐 1991–2020 年 360 个月）：两者最大绝对差 <b>4.44e−04</b>
+（|Z| &gt; 2 的 16 个点上最大 4.43e−04，|Z| &gt; 3 的 1 个点上 1.32e−04），
+<b>远小于 SPI 分级的最小间隔 0.5，不影响任何等级判定</b>。
+其余各步（Γ 分布、参数估计、零降水概率、正态化路线）与国标一致。</p>
+<p style="margin-left: 2em;"><b>时间尺度</b>：<code style="text-indent: 0em;">scale</code> 由滑动求和实现
+（先做 scale 期累积，再做上述变换），因此尺度因子 $\sqrt{D}$ 已隐含在分布拟合中，无需另乘。</p>
+<p style="margin-left: 2em;"><b>验证</b>：源码复刻与 3.0.4.1 二进制逐位吻合（max|Δ| = 0.00e+00）；
+1991–2020 年 360 个月的 SPI 均值 0.0027、标准差 1.0010，符合标准化正态的期望。</p>
+""",
+      returns="""
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>.</p>
+<p style="margin-left: 4em;">标准化降水指数（无量纲）。</p>
+""",
+      examples=[(EX_SPI, capture(EX_SPI))],
+      images=[('/img/climet/index_spi_spei.png', 'SPI 与 SPEI 标准化降水蒸散指数（1991–2020）')],
+      extra_top=DATA_LINK_M,
+      extra_refs=[R_MCKEE, R_GBT20481])
+
+build('index/SPEI', 'SPEI',
+      formula=r"""
+$$ D_i = P_i - PET_i $$
+$$ F(x) = \frac{1}{1 + \left(\frac{\alpha_j}{x - \gamma_j}\right)^{\beta_j}} $$
+$$ SPEI = \Phi^{-1}\!\left(F(x)\right) $$
+""",
+      notes=r"""
+<p style="margin-left: 2em;"><b>D<sub>i</sub></b>: 第 i 个时段的水分盈亏（mm），
+P 为降水量、PET 为该时段的潜在蒸散量；<b>j</b>: 日历时段序号。</p>
+<p style="margin-left: 2em;"><b>α<sub>j</sub></b>（尺度）、<b>β<sub>j</sub></b>（形状）、
+<b>γ<sub>j</sub></b>（位置）: 三参数 log-logistic 分布的参数；<b>Φ<sup>-1</sup></b>: 标准正态分位数函数。</p>
+<p style="margin-left: 2em;"><b>出处</b>：Vicente-Serrano, S.M., Beguería, S. &amp; López-Moreno, J.I. 2010,
+<i>Journal of Climate</i> 23(7): 1696-1718；计算步骤另见 GB/T 20481-2017《气象干旱等级》
+附录 E（规范性附录）"标准化降水蒸散指数的计算方法"，式 (E.1)–(E.6)；
+分级标准与 SPI 相同。</p>
+<p style="margin-left: 2em;"><b>实现口径</b>：与 SPI 一样走
+"<b>分布拟合 → 正态分位</b>"的概率化路线，<b>没有</b>经典 SPEI 公式中的 CC(D) 均值修正项
+（正态分位变换已天然保证均值为 0）；同样按<b>日历时段</b>分别拟合参数。</p>
+<p style="margin-left: 2em;"><b>分布与参数估计</b>：缺省分布为 <b>log-logistic</b>，
+缺省 <code style="text-indent: 0em;">fit_method='LMoment'</code>（概率加权矩 L-moments 估计）；
+CDF 与 <code style="text-indent: 0em;">scipy.stats.fisk</code> 完全等价（max|Δ| = 2.22e−16）。
+也可改用 Gamma 或 Pearson3 分布。
+这套选择与国标附录 E <b>完全吻合</b>——附录 E 明确要求"3 个参数的 log-logistic 概率分布"
+（式 E.2），且 α、β、γ <b>采用线性矩（概率加权矩）方法拟合</b>（式 E.3)–(E.5)；
+式 (E.6) 的概率加权矩 $w_i = F(x_i) - (i-1)/N$ 即 gma 的 <code style="text-indent: 0em;">_pwd_()</code>。</p>
+<p style="margin-left: 2em;"><b>验证</b>：源码复刻与 3.0.4.1 二进制逐位吻合（max|Δ| = 0.00e+00）；
+以 ERA5 降水与 ET<sub>0</sub> 驱动，1991–2020 年 360 个月的 SPEI 均值 −0.0079、标准差 1.0713。</p>
+""",
+      returns="""
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>.</p>
+<p style="margin-left: 4em;">标准化降水蒸散指数（无量纲）。</p>
+""",
+      examples=[(EX_SPEI, capture(EX_SPEI))],
+      images=[('/img/climet/index_spi_spei.png', 'SPI 与 SPEI 标准化降水蒸散指数（1991–2020）')],
+      extra_top=DATA_LINK_M,
+      extra_refs=[R_VICENTE, R_GBT20481],
+      drop_refs=['A Multiscalar Drought Index Sensitive'])
+
+build('index/SWAP', 'SWAP',
+      formula=r"""
+$$ \omega_j = \frac{(1-a)\,a^{j}}{1 - a^{N+1}}, \qquad j = 0,1,\dots,N $$
+$$ WAP_t = \sum_{j=0}^{N}\omega_j\,P_{t-j} $$
+$$ SWAP_t = \Phi^{-1}\!\left(F_{\Gamma}(WAP_t)\right) $$
+""",
+      notes=r"""
+<p style="margin-left: 2em;"><b>ω<sub>j</sub></b>: 权重（当天权重最大，向前逐日衰减）；<b>a</b>: 衰减参数（缺省 0.9）；
+<b>N</b>: 影响天数参数（缺省 44，实际权重个数为 N+1 = 45）。
+缺省值 N = 44 由 Lu (2009) 按截断精度 c = 1% 从 $N = \ln c/\ln a$ 定出（a = 0.9 时 $\ln 0.01/\ln 0.9 = 43.7$）。</p>
+<p style="margin-left: 2em;"><b>P<sub>t-j</sub></b>: 第 t−j 天的降水量（mm）；<b>WAP</b>: 加权平均降水量；
+<b>F<sub>Γ</sub></b>: Gamma 累积分布函数（按日历日序分别拟合）；<b>Φ<sup>-1</sup></b>: 标准正态分位数函数。</p>
+<p style="margin-left: 2em;"><b>出处</b>：权重式与 N = 44 出自 Lu, E. 2009, <i>Geophysical Research Letters</i>
+36(19): L19403（DOI: 10.1029/2009GL038817）—— 该文 Eq. (8) 给出
+$\omega_n = (1-a)a^{n}/(1-a^{N+1})$，并按截断精度 $c = 1\%$ 由 $a^N = c$ 定出
+$N = \ln c / \ln a = 44$，建议 $a = 0.9$（Eq. (9) 的形式是其在 $a^{N+1}\ll1$ 下的简化）；
+SWAP 本身见 Lu, E. et al. 2014, <i>Climate Dynamics</i> 43(1): 1-9；
+另见 Lu, E. 2009 博士论文、Lu et al. (2015) 会议论文、
+黄强, 吴雷, 赵青. 有效降水干旱指数的标准化改进研究. 人民珠江, 2016, 37(2)；
+Liu, B., Liu, Y., Wang, W. &amp; Li, C. 2021. <i>Water</i> 13(14): 1887；
+国标见 GB/T 20481-2017《气象干旱等级》附录 G（资料性附录）
+"标准化权重降水指数的计算方法"，式 (G.1)–(G.2)。</p>
+<p style="margin-left: 2em;"><b>权重</b>：与 Lu (2009) Eq. (8) <b>完全一致</b>——
+45 个权重（j = 0..N，N = 44），w<sub>0</sub> = 0.1008804812（当天），
+w<sub>j</sub>/w<sub>0</sub> = 0.9<sup>j</sup>，w<sub>44</sub> = 9.7831e−04，
+权重和 = 1.000000000000000。</p>
+<p style="margin-left: 2em;"><b>差异点（两处）</b>：</p>
+<p style="margin-left: 6em;">① gma 是"<b>先对原始降水量加权</b>得到 WAP，
+<b>再</b>对 WAP 做 Gamma 拟合 + 正态分位变换"，<b>不是</b>对已标准化的 SPI 值加权
+（此前文档写成 $\sum w_j Z_{t-j+1}$ 有误，已更正）；</p>
+<p style="margin-left: 6em;">② <b>参数取值来源不同</b>：GB/T 20481-2017 附录 G 式 (G.1) 用
+$WAP = \sum_{n=0}^{N} a^{n}P_n$，并规定 <b>N = 60 天时 a 取 0.85</b>；
+而 gma 的缺省值是 <b>a = 0.9、N = 44</b>（来自 Lu 2009 的 1% 截断精度）。
+两者<b>公式结构相同、参数不同</b>——用 gma 默认参数算出的 SWAP 与国标口径的 SPIW 不等值。</p>
+<p style="margin-left: 2em;"><b>影响窗口与 NaN</b>：窗口为 N+1 = 45 天（当天 + 前 44 天）；
+输出序列的前 <b>44</b> 个元素为 NaN（滑动卷积时前段补零，而 Gamma 拟合会把 0 值置为 NaN）。</p>
+<p style="margin-left: 2em;"><b>验证</b>：源码复刻与 3.0.4.1 二进制逐位吻合（max|Δ| = 0.00e+00）。</p>
+""",
+      returns="""
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>.</p>
+<p style="margin-left: 4em;">加权标准化降水距平（无量纲）。前 N 个元素为 NaN。</p>
+""",
+      examples=[(EX_SWAP, capture(EX_SWAP))],
+      images=[('/img/climet/index_swap.png', 'SWAP 加权标准化降水距平（1991–2020）')],
+      extra_top=DATA_LINK_D,
+      extra_refs=[R_LU2009GRL, R_LU2014, R_LU2009, R_LU2015, R_HUANG2016, R_LIU2021,
+                  R_GBT20481],
+      drop_refs=['J2009-Determining', 'J2014-The day-to-day'])
+
+build('index/CWDI', 'CWDI',
+      formula=r"""
+$$ P_k = \sum_{i=1}^{d} p_i, \qquad ETC_k = \sum_{i=1}^{d} e_i
+\qquad \left(d = \texttt{duration\_per\_weight}\right) $$
+$$ D_k = \max\!\left(1 - \frac{P_k}{ETC_k},\ 0\right) \times 100, \qquad k = 1,\dots,m $$
+$$ CWDI = \sum_{k=1}^{m} w_k\,D_k $$
+""",
+      notes=r"""
+<p style="margin-left: 2em;"><b>p<sub>i</sub></b>: 第 i 天降水量（mm）；<b>e<sub>i</sub></b>: 第 i 天作物需水量（mm）；
+<b>P<sub>k</sub></b>、<b>ETC<sub>k</sub></b>: 相应 d 天内的累积量。</p>
+<p style="margin-left: 2em;"><b>D<sub>k</sub></b>: 第 k 段（历时由短到长）的<b>亏缺率</b>（%）；
+<b>w<sub>k</sub></b>: 权重，缺省 [0.1, 0.15, 0.2, 0.25, 0.3]（按亏缺持续时间由短到长，权重之和为 1）。</p>
+<p style="margin-left: 2em;"><b>duration_per_weight</b>: 每段权重对应的天数（缺省 10），因此参与计算的数据长度为
+len(weights) × duration_per_weight = 50。</p>
+<p style="margin-left: 2em;"><b>出处</b>：Li Chongrui, You Songcai, Wu Yongfeng, Wang Yihao. 2019. Improved crop water
+deficit index for monitoring drought disaster change process of spring maize in the Northeast China.
+<i>Transactions of the Chinese Society of Agricultural Engineering</i>, 35(21): 175-185.
+DOI: 10.11975/j.issn.1002-6819.2019.21.021</p>
+<p style="margin-left: 2em;"><b>差异点（重要）</b>：gma 3.0.4.1 <b>不是</b>逐日亏缺量
+$D_i = \max(ETC_i - p_i, 0)$（mm 量纲），而是先按 duration_per_weight 天把降水与需水<b>分别求和</b>，
+再算<b>比率型</b>亏缺百分比 $(1 - P_k/ETC_k)\times 100$，把负值截断为 0，
+最后按权重加权求和 ⇒ 输出单位是 <b>%</b>（此前文档给出的 mm 量纲公式有误，已更正）。</p>
+<p style="margin-left: 2em;"><b>NaN 的来源</b>：序列头部 len(weights)×duration_per_weight−1 = <b>49</b> 个元素
+（窗口不足）。此外还有一种边界情形：某段的需水累计为 0（无蒸散）且降水也为 0 时会出现 0/0 ⇒ NaN
+（需水累计为 0 而降水 &gt; 0 时得 −∞，被截断为 0）。
+用 ERA5 的 <code style="text-indent: 0em;">et0_fao</code> 驱动时不会触发（实测头部之外无 NaN）。</p>
+<p style="margin-left: 2em;"><b>验证</b>：源码复刻与 3.0.4.1 二进制逐位吻合（max|Δ| = 0.00e+00）。</p>
+""",
+      returns="""
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>（单位 %）。</p>
+<p style="margin-left: 4em;">作物水分亏缺指数（%）。序列头部为 NaN。</p>
+""",
+      examples=[(EX_CWDI, capture(EX_CWDI))],
+      images=[('/img/climet/index_cwdi.png', 'CWDI 作物水分亏缺指数（1991–2020）')],
+      extra_top=DATA_LINK_D,
+      extra_refs=[R_LI2019],
+      drop_refs=['Transactions of the Chinese Society of Agricultural Engineering (Transactions of the CSAE)'])
+
+build('index/PAP', 'PAP',
+      formula=r"""
+$$ PAP_i = \frac{P_i - \bar{P}_i}{\bar{P}_i} $$
+""",
+      notes=r"""
+<p style="margin-left: 2em;"><b>P<sub>i</sub></b>: 第 i 个时段的降水量（mm）。</p>
+<p style="margin-left: 2em;"><b>P̄<sub>i</sub></b>: 同一日历时段在基准期内的多年平均降水量（mm）——
+gma 把序列按 <code style="text-indent: 0em;">periodicity</code> 分块后，沿"年"轴对<b>同一日历时段</b>求均值。</p>
+<p style="margin-left: 2em;">降水距平百分比（Precipitation Anomaly Percentage，简称 PAP 或 PA）刻画某时段降水相对多年平均的偏离，
+0 表示与常年持平，正值偏多、负值偏少。</p>
+<p style="margin-left: 2em;"><b>出处</b>：GB/T 20481-2017《气象干旱等级》附录 A（规范性附录）
+"降水距平百分率的计算方法"，式 (A.1)：$PA = \dfrac{P-\bar{P}}{\bar{P}}\times100$（%）；
+式 (A.2) 规定 $\bar{P}$ 取计算时段同期气候平均降水量。</p>
+<p style="margin-left: 2em;"><b>差异点（一处，单位口径）</b>：gma 3.0.4.1 返回的是
+$\dfrac{P-\bar{P}}{\bar{P}}$ 的<b>比值形式</b>，<b>少了国标式 (A.1) 末尾的 ×100</b>，
+即单位为"倍"而非"%"。例：−0.0179 表示比常年偏少 1.79%，换算成国标口径需乘 100 得 −1.79%。
+其余部分（同期平均降水量取同期多年均值、沿"年"轴对同一日历时段求均值）与国标一致。</p>
+<p style="margin-left: 2em;"><b>验证</b>：按源码逐行复刻后与 gma 3.0.4.1 的输出<b>逐位吻合</b>（max|Δ| = 0.00e+00）；
+与国标式 (A.1) 的<b>结构</b>完全相同，仅差 ×100 的比例因子。</p>
+""",
+      returns="""
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>.</p>
+<p style="margin-left: 4em;">降水距平（比值形式，×100 即百分数）。</p>
+""",
+      examples=[(EX_PAP, capture(EX_PAP))],
+      images=[('/img/climet/index_pap.png', 'PAP 降水距平百分比（1991–2020）')],
+      extra_top=DATA_LINK_M,
+      extra_refs=[R_GBT20481],
+      drop_refs=['image.data.cma.cn'])
+
+build('index/PCI', 'PCI',
+      formula=r"""
+$$ PCI = \frac{\displaystyle\sum_{i=1}^{n} P_i^{2}}{\left(\displaystyle\sum_{i=1}^{n} P_i\right)^{2}} $$
+""",
+      notes=r"""
+<p style="margin-left: 2em;"><b>P<sub>i</sub></b>: 时段内的降水量（mm），<b>n</b> 为时段个数
+（gma 按 <code style="text-indent: 0em;">periodicity</code> 分块，缺省 12 个月为一年，故 n = 12）。</p>
+<p style="margin-left: 2em;">降水集中指数（Precipitation Concentration Index）由 Oliver (1980) 提出，
+用来刻画降水量在年内（或时段内）的集中程度：值越大表示降水越集中于少数时段。
+出处另见 De Luis, M., González-Hidalgo, J.C., Raventós, J. et al. 1997,
+<i>Cuaternario y Geomorfología</i> 11: 33-44。</p>
+<p style="margin-left: 2em;"><b>验证</b>：按源码逐行复刻后与 gma 3.0.4.1 的输出<b>逐位吻合</b>（max|Δ| = 0.00e+00），
+与上式完全相同，<b>无差异</b>；返回值是<b>比值形式</b>（如 0.1096 对应 10.96%），乘 100 即常见的百分数口径。</p>
+""",
+      returns="""
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>.</p>
+<p style="margin-left: 4em;">降水集中指数（比值形式，×100 即百分数）。</p>
+""",
+      examples=[(EX_PCI, capture(EX_PCI))],
+      images=[('/img/climet/index_pci.png', 'PCI 降水集中指数（1991–2020）')],
+      extra_top=DATA_LINK_M,
+      extra_refs=[R_OLIVER, R_DELUIS],
+      drop_refs=['Cuaternario y Geomorfologia, 11: 33–44. Oliver'])
+
+build('index/RMI', 'RMI',
+      formula=r"""
+$$ RMI = \frac{P - ET_0}{ET_0} $$
+""",
+      notes=r"""
+<p style="margin-left: 2em;"><b>P</b>: 时段降水量（mm）；<b>ET<sub>0</sub></b>: 同时段的参考作物蒸散量（mm）。</p>
+<p style="margin-left: 2em;">相对湿度指数（Relative Moisture Index，相对湿润度指数 MI）把降水与蒸散之比作为水分盈亏的指标，
+取值 0 表示降水与蒸散持平，正值表示水分盈余、负值表示水分亏缺。</p>
+<p style="margin-left: 2em;"><b>出处</b>：GB/T 20481-2017《气象干旱等级》附录 B（规范性附录）
+"相对湿润度指数的计算方法"，式 (B.1)：$MI = \dfrac{P - PET}{PET}$，
+其中 PET 用 FAO Penman-Monteith 或 Thornthwaite 方法计算（见该标准附录 C）。</p>
+<p style="margin-left: 2em;"><b>与文献的关系</b>：gma 3.0.4.1 的实现与国标式 (B.1) <b>完全一致</b>，
+<b>无差异</b>（含符号约定与量纲）。</p>
+<p style="margin-left: 2em;"><b>验证</b>：按源码逐行复刻后与 gma 3.0.4.1 的输出<b>逐位吻合</b>（max|Δ| = 0.00e+00）。
+<code style="text-indent: 0em;">scale</code> ≠ 1 时，降水与 ET<sub>0</sub> 先做滑动求和再代入上式。</p>
+""",
+      returns="""
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>.</p>
+<p style="margin-left: 4em;">相对湿度指数（比值形式）。</p>
+""",
+      examples=[(EX_RMI, capture(EX_RMI))],
+      images=[('/img/climet/index_rmi.png', 'RMI 相对湿度指数（1991–2020）')],
+      extra_top=DATA_LINK_M,
+      extra_refs=[R_GBT20481],
+      drop_refs=['image.data.cma.cn'])
+
+print('part 2 done')

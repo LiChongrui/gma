@@ -23,5 +23,27 @@ date: 2026-08-15
 <p style="margin-left: 4em;">The sample spacing at which the filter will be applied.</p>
 <p style="margin-left: 2em;"><b>axis </b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 0</span>. </p>
 <p style="margin-left: 4em;">The axis to use for data smoothing.</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+\hat x_i=\sum_{k=-m_-}^{m_+}c_k\,x_{i+k},
+\qquad
+\mathbf{c}=(\mathbf{V}^{\top}\mathbf{V})^{-1}\mathbf{V}^{\top}\mathbf{e}_0,
+\qquad
+V_{k,j}=(k\delta)^j,\quad j=0,\ldots,p
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>x<sub>i+k</sub></b>: input samples in the window.</p>
+<p style="margin-left: 2em;"><b>m</b>: window length; m&#8339; = floor((m-1)/2),
+m&#8338; = m-1-m&#8339;.</p>
+<p style="margin-left: 2em;"><b>p</b>: polynomial degree (polyorder).</p>
+<p style="margin-left: 2em;"><b>&delta;</b>: sample spacing (delta).</p>
+<p style="margin-left: 2em;"><b>V</b>: least-squares design matrix; <b>e<sub>0</sub></b>: unit vector
+selecting the fitted value at the window center; <b>c</b>: filter coefficients.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>

@@ -14,5 +14,19 @@ date: 2026-08-15
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
 <p style="margin-left: 2em;"><b>axis </b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 0</span>. </p>
 <p style="margin-left: 4em;">The axis to use for calculations.</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+\mathrm{RMSE}=\sqrt{\frac{1}{n}\displaystyle\sum_{i=1}^{n}(P_i-O_i)^2}
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>O<sub>i</sub></b>: measured value (real).</p>
+<p style="margin-left: 2em;"><b>P<sub>i</sub></b>: simulated value (pred).</p>
+<p style="margin-left: 2em;"><b>n</b>: length of the data along axis.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>

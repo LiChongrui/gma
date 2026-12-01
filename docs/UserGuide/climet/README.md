@@ -1,7 +1,21 @@
 ---
 title: Contents
-date: 2026-08-15
+date: 2026-11-21
 ---
+
+`gma.climet` provides the computation of climatic elements, the diagnosis of time series and a set of drought and moisture indices. It is organised in four submodules:
+
+| submodule | contents |
+|---|---|
+| **astronomy** | astronomical quantities recommended by FAO-56: solar declination, Earth-Sun relative distance, extraterrestrial radiation, sunset hour angle, day light hours |
+| **diagnosis** | homogeneity tests and change-point detection: Mann-Kendall, Pettitt, Buishand, SNHT |
+| **et0** | potential evapotranspiration: Hargreaves, Penman-Monteith (FAO-56), Thornthwaite |
+| **index** | drought and moisture indices: SPI, SPEI, SWAP, CWDI, PAP, PCI, RMI |
+
+Every function page contains the **formula** (typeset with LaTeX), the **parameter and return descriptions**, the **explanation of the symbols** appearing in the formula, the **references**, and a **reproducible example**.
+
+<p style="font-size: 110%;color:#616AE5;">Example data: <a href="/data/daily_ERA5_1991-2020.csv">daily_ERA5_1991-2020.csv</a> (daily, 10958 days) and <a href="/data/monthly_ERA5_1991-2020.csv">monthly_ERA5_1991-2020.csv</a> (monthly, 360 months). Both are ERA5 reanalysis series for Urumqi (43.83&deg;N / 87.55&deg;E / 836 m), 1991&ndash;2020.</p>
+
 All items(functions/classes/consts) in this module are as follows:
 |No.|item|type|introduce|
 |---|---|---|---|

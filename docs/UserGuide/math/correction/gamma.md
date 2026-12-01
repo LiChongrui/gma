@@ -19,5 +19,28 @@ date: 2026-08-15
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Note:</p>
 <p style="margin-left: 2em;"><b>If the input data type is uint8, the data will be transformed between 0 ~ 255.</b></p>
 <p style="margin-left: 2em;"><b>Otherwise, it will transform between the maximum and vminimum values of the input array.</b></p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+\text{Out}=c\left(\frac{x-x_{\min}}{\Delta x}\right)^{\gamma}\Delta x+x_{\min},
+\qquad \Delta x=x_{\max}-x_{\min}
+$$
+
+$$
+\text{Out}_{\mathrm{uint8}}=\min\!\left(255,\;255\,c\left(\frac{x}{255}\right)^{\gamma}\right)
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>x</b>: input value.</p>
+<p style="margin-left: 2em;"><b>x<sub>min</sub></b>, <b>x<sub>max</sub></b>: minimum and
+maximum of the valid input values.</p>
+<p style="margin-left: 2em;"><b>&Delta;x</b>: value range of the valid input data.</p>
+<p style="margin-left: 2em;"><b>c</b>: correction factor (constant).</p>
+<p style="margin-left: 2em;"><b>&gamma;</b>: gamma exponent (gamma_v).</p>
+<p style="margin-left: 2em;">For uint8 input the lookup-table form is used:</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>

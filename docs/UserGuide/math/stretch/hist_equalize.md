@@ -18,5 +18,26 @@ date: 2026-08-15
 <p style="margin-left: 4em;">The value that is not involved in the calculation.</p>
 <p style="margin-left: 2em;"><b>bins </b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 256</span>. </p>
 <p style="margin-left: 4em;">Number of histogram bins.</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+y=C(x)\,(L_{\max}-L_{\min})+L_{\min},
+\qquad
+C_k=\frac{\displaystyle\sum_{j=0}^{k}H_j}{\displaystyle\sum_{j=0}^{B-1}H_j}
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>x</b>: valid input value; <b>y</b>: stretched output value.</p>
+<p style="margin-left: 2em;"><b>H<sub>j</sub></b>: histogram count in bin j.</p>
+<p style="margin-left: 2em;"><b>B</b>: number of bins (bins).</p>
+<p style="margin-left: 2em;"><b>C<sub>k</sub></b>: normalized cumulative histogram.</p>
+<p style="margin-left: 2em;"><b>C(x)</b>: piecewise-linear interpolation of the cumulative
+histogram at the bin centers.</p>
+<p style="margin-left: 2em;"><b>L<sub>min</sub></b>, <b>L<sub>max</sub></b>: output endpoints
+(min_label, max_label).</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>

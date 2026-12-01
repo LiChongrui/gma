@@ -18,6 +18,21 @@ date: 2026-08-15
 <p style="margin-left: 4em;">The resolution of the interpolation result. The default (None) is 1/10 of the minimum bounds X and Y difference.</p>
 <p style="margin-left: 2em;"><b>crs </b> = <code style="text-indent: 0em;">str||int||CoordinateReferenceSystem</code>. <span style="color:#48566B;"> Default None</span>. </p>
 <p style="margin-left: 4em;">Coordinate system. Can be EPSG, WKT, Proj4, and other types of coordinate characters or CoordinateReferenceSystem.</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+\hat z(s_0)=z_{i^*},\qquad i^*=\arg\min_i\,d(s_0,s_i)
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>z<sub>i</sub></b>: value of input sample i.</p>
+<p style="margin-left: 2em;"><b>d(s<sub>0</sub>, s<sub>i</sub>)</b>: distance from the prediction
+location to sample i.</p>
+<p style="margin-left: 2em;"><b>i&#42;</b>: index of the single nearest sample.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">namedtuple</code>. </p>
 <p style="margin-left: 4em;">Contains data (data) and affine transformation (geo_transform).</p>

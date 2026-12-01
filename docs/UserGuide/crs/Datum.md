@@ -19,3 +19,100 @@ date: 2026-11-20
 <p style="margin-left: 4em;">The inverse flattening of the ellipsoid.</p>
 
 <p>Inherits all properties from <a href="/docs/UserGuide/crs/Ellipsoid.html">Ellipsoid</a>.</p>
+
+## Example
+
+```python
+from gma import crs
+
+datum = crs.Datum()
+
+print(datum.datum_name)
+print(datum.ellipsoid_name)
+print(datum.semi_major, datum.inv_flattening)
+```
+
+```text
+GMA Datum
+GMA Ellipsoid
+6378137.0 298.2572236
+```
+
+
+
+## Property
+
+### datum_name
+
+<p style="margin-left: 2em;">Datum name. --> <code style="text-indent: 0em;">str</code></p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import crs
+
+print(crs.Datum().datum_name)
+print(crs.Datum('GDA94').datum_name)
+```
+
+```text
+GMA Datum
+GDA94
+```
+
+
+### ellipsoid_name
+
+<p style="margin-left: 2em;">Name of the ellipsoid. --> <code style="text-indent: 0em;">str</code></p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import crs
+
+print(crs.Datum().ellipsoid_name)
+print(crs.Datum('GDA94', 'GRS_1980').ellipsoid_name)
+```
+
+```text
+GMA Ellipsoid
+GRS_1980
+```
+
+
+### semi_major
+
+<p style="margin-left: 2em;">Semi-major axis. --> <code style="text-indent: 0em;">float</code></p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import crs
+
+print(crs.Datum().semi_major)
+print(crs.Datum('GDA94', 'GRS_1980').semi_major)
+```
+
+```text
+6378137.0
+6378137.0
+```
+
+
+### inv_flattening
+
+<p style="margin-left: 2em;">Inverse flattening. --> <code style="text-indent: 0em;">float</code></p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import crs
+
+print(crs.Datum().inv_flattening)
+print(crs.Datum('GDA94', 'GRS_1980').inv_flattening)
+```
+
+```text
+298.2572236
+298.257222101
+```

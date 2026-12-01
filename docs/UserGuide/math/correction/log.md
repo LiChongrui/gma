@@ -16,5 +16,25 @@ date: 2026-08-15
 <p style="margin-left: 4em;">The value that is not involved in the calculation.</p>
 <p style="margin-left: 2em;"><b>inverse </b> = <code style="text-indent: 0em;">bool</code>. <span style="color:#48566B;"> Default False</span>. </p>
 <p style="margin-left: 4em;">Whether to perform the inverse change.</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+\text{Out}=\log_2\!\left(1+\frac{x-x_{\min}}{\Delta x}\right)\Delta x\,c+x_{\min}
+$$
+
+$$
+\text{Out}=\left(2^{(x-x_{\min})/\Delta x}-1\right)\Delta x\,c+x_{\min}
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>x</b>: input value.</p>
+<p style="margin-left: 2em;"><b>x<sub>min</sub></b>: minimum of the valid input values.</p>
+<p style="margin-left: 2em;"><b>&Delta;x</b>: value range of the valid input data.</p>
+<p style="margin-left: 2em;"><b>c</b>: correction factor (constant).</p>
+<p style="margin-left: 2em;">When inverse is True, the exponential branch is used:</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>

@@ -1,0 +1,45 @@
+import sys, os, tempfile, shutil
+sys.path.insert(0, r'D:\github\gma\.vuepress\_gma341')
+from gma import crs
+
+print('=== ProjectedCoordinateSystem ===')
+p = crs.ProjectedCoordinateSystem()
+print('name:', p.name, '| type:', p.type, '| proj_method:', p.proj_method)
+print('get_proj_parms:', p.get_proj_parms())
+print('linear_units:', p.linear_units, '| central_longitude:', p.central_longitude)
+print('to_str head:', p.to_str()[:220])
+print()
+
+print('=== GeographicCoordinateSystem ===')
+g = crs.GeographicCoordinateSystem()
+print('name:', g.name, '| type:', g.type, '| primem:', g.primem, '| angular_units:', g.angular_units)
+print('gcs:', g.gcs, '| datum_name:', g.datum_name, '| area_of_use:', g.area_of_use)
+print('to_str head:', g.to_str()[:200])
+print()
+
+print('=== Ellipsoid / Datum ===')
+e = crs.Ellipsoid()
+print('ellipsoid_name:', e.ellipsoid_name, '| semi_major:', e.semi_major, '| inv_flattening:', e.inv_flattening)
+d = crs.Datum()
+print('datum_name:', d.datum_name, '| ellipsoid_name:', d.ellipsoid_name, '| semi_major:', d.semi_major)
+print('Ellips.WGS_84:', crs.Ellips.WGS_84)
+print('AngleUnits.DEGREE:', crs.AngleUnits.DEGREE, '| LinearUnits.METRE:', crs.LinearUnits.METRE)
+print('Primems.Greenwich:', crs.Primems.Greenwich)
+print()
+
+print('=== ProjMethods 单例行为 ===')
+m = crs.ProjMethods.Mercator()
+print('repr:', repr(m))
+print('attrs:', [a for a in dir(m) if not a.startswith('_')])
+print('name:', getattr(m, 'name', None))
+print('pars:', getattr(m, 'pars', None))
+for mm in ('Aitoff', 'AlbersConicEqualArea', 'Mercator', 'WebMercator' ):
+    if hasattr(crs.ProjMethods, mm):
+        o = getattr(crs.ProjMethods, mm)()
+        print(f'{mm}: name={getattr(o,"name",None)} pars={getattr(o,"pars",None)}')
+print()
+print('=== 构造 CRS 用 proj_method ===')
+p2 = crs.ProjectedCoordinateSystem(name='MyPCS', proj_method='Mercator', gcs='WGS84')
+print('proj_method attr:', p2.proj_method)
+print('parms:', p2.get_proj_parms())
+print('wkt:', p2.to_str()[:300])

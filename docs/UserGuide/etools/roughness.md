@@ -19,5 +19,23 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Number of the element calculation band. Start with 1.</p>
 <p style="margin-left: 2em;"><b>**kwargs</b>: </p>
 <p style="margin-left: 4em;">Other parameters passed to translate.</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+R=\max_{i\in\mathcal{N}}|z_i-z_0|,
+\qquad
+\mathcal{N}=\{nw,n,ne,w,e,sw,s,se\}
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>z<sub>0</sub></b>: elevation of the center cell.</p>
+<p style="margin-left: 2em;"><b>z<sub>i</sub></b>: elevation of one of the eight surrounding
+cells.</p>
+<p style="margin-left: 2em;"><b>R</b>: roughness, the largest absolute elevation difference
+between the center cell and its eight neighbors.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">DataSet</code>. </p>

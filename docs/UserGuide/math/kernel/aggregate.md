@@ -20,5 +20,28 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Aggregation method. Indicate how the value of each output cell is determined.</p>
 <p style="margin-left: 4em;">Supported methods include:</p>
 <p style="margin-left: 4em;">'Mean', 'Max', 'Min', 'Sum', 'Median'.</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+y_j=
+\begin{cases}
+\operatorname{op}\!\left(\left\{x_{js+k}\mid k=0,\ldots,s-1,\;x_{js+k}\ne v_n\right\}\right),
+& x_{j s+\lfloor s/2\rfloor}\ne v_n \\[4pt]
+v_n, & \text{otherwise}
+\end{cases}
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>x<sub>i</sub></b>: input element at index i.</p>
+<p style="margin-left: 2em;"><b>s</b>: block length (size).</p>
+<p style="margin-left: 2em;"><b>j</b>: output cell index; <b>k</b>: offset within the block.</p>
+<p style="margin-left: 2em;"><b>v<sub>n</sub></b>: invalid-value flag (nodata).</p>
+<p style="margin-left: 2em;"><b>op</b>: reduction function: Mean, Max, Min, Sum, or Median.</p>
+<p style="margin-left: 2em;">Blocks are non-overlapping with stride s. Masked values are
+excluded from the reduction; if the block center is masked, the output is set to v<sub>n</sub>.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>

@@ -8,12 +8,31 @@ date: 2026-11-20
 <p>Angle units object. Conversion factors relative to the radian.</p>
 <p>Attribute names are derived from the PROJ database and accessed directly as instance attributes:</p>
 
+## Example
+
 ```python
 from gma import crs
-crs.AngleUnits.DEGREE
+
+print(crs.AngleUnits.DEGREE)
+print(crs.AngleUnits.ARC_SECOND)
+print(crs.AngleUnits.GRAD)
+
+# The angular unit carried by a geographic coordinate system
+gcs = crs.GeographicCoordinateSystem()
+value, unit = gcs.angular_units
+
+print('angular unit:', value, unit)
 ```
 
-<p>crs.AngleUnits.DEGREE --> <code style="text-indent: 0em;">0.017453292519943278</code></p>
+```text
+0.017453292519943278
+4.848136811095355e-06
+0.01570796326794895
+angular unit: 0.017453292519943295 degree
+```
+
+<p>Angular units are conversion factors relative to the radian. They are what a geographic coordinate system uses to measure its coordinates.</p>
+
 
 ## Constants
 

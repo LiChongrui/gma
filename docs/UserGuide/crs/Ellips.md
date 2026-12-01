@@ -8,12 +8,32 @@ date: 2026-11-20
 <p>Default ellipsoids. Built from the PROJ database when created.</p>
 <p>Attribute names are derived from the PROJ database and accessed directly as instance attributes:</p>
 
+## Example
+
 ```python
 from gma import crs
-crs.Ellips.WGS_84
+
+print(crs.Ellips.WGS_84)
+print(crs.Ellips.GRS_1980)
+print(crs.Ellips.CGCS2000)
+
+# A geographic coordinate system on a different ellipsoid
+gcs = crs.GeographicCoordinateSystem(ellipsoid='GRS_1980')
+
+print('datum   :', gcs.datum_name)
+print('spheroid:', gcs.spheroid_name)
 ```
 
-<p>crs.Ellips.WGS_84 --> <code style="text-indent: 0em;">{'semi_major': 6378137.0, 'inv_flattening': 298.257223563}</code></p>
+```text
+{'semi_major': 6378137.0, 'inv_flattening': 298.257223563}
+{'semi_major': 6378137.0, 'inv_flattening': 298.257222101}
+{'semi_major': 6378137.0, 'inv_flattening': 298.257222101}
+datum   : GRS_1980
+spheroid: GRS_1980
+```
+
+<p>The default ellipsoids are built from the PROJ database. An ellipsoid is described by its semi-major axis and its inverse flattening.</p>
+
 
 ## Constants
 

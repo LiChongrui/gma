@@ -20,11 +20,11 @@ date: 2026-08-15
 <p style="margin-left: 2em;"><b>z_factor </b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 1.0</span>. </p>
 <p style="margin-left: 4em;">Vertical exaggeration.</p>
 <p style="margin-left: 2em;"><b>scale </b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 1.0</span>. </p>
-<p style="margin-left: 4em;">The ratio of vertical units to horizontal. If the vertical unit is m and the horizontal unit is ¡ã, you can set Scale = 111120.</p>
+<p style="margin-left: 4em;">The ratio of vertical units to horizontal. If the vertical unit is m and the horizontal unit is Â°, you can set Scale = 111120.</p>
 <p style="margin-left: 2em;"><b>azimuth </b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 315.0</span>. </p>
-<p style="margin-left: 4em;">Azimuth of the light(¡ã).</p>
+<p style="margin-left: 4em;">Azimuth of the light(Â°).</p>
 <p style="margin-left: 2em;"><b>altitude </b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 45.0</span>. </p>
-<p style="margin-left: 4em;">Altitude of the light(¡ã).</p>
+<p style="margin-left: 4em;">Altitude of the light(Â°).</p>
 <p style="margin-left: 2em;"><b>combined </b> = <code style="text-indent: 0em;">bool</code>. <span style="color:#48566B;"> Default False</span>. </p>
 <p style="margin-left: 4em;">Whether to compute blended shadows. Setting values that are not True are treated as False.</p>
 <p style="margin-left: 2em;"><b>algos </b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'Horn'</span>. </p>
@@ -33,5 +33,45 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Output file format. For more, see rasp.Basic.ToOtherFormat.</p>
 <p style="margin-left: 2em;"><b>**kwargs</b>: </p>
 <p style="margin-left: 4em;">Other parameters passed to translate.</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+p=\frac{z_f}{s}\frac{\partial z}{\partial x},
+\qquad
+q=\frac{z_f}{s}\frac{\partial z}{\partial y}
+$$
+
+$$
+c=\frac{\sin A-\cos A\left(p\sin\alpha+q\cos\alpha\right)}
+{\sqrt{1+p^2+q^2}}
+$$
+
+$$
+H=
+\begin{cases}
+1,&c<0\\
+1+254\,c,&c\ge 0
+\end{cases}
+$$
+
+$$
+c'=1-\frac{c\,\arctan\sqrt{p^2+q^2}}{\pi^2/4}
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>z<sub>f</sub></b>: vertical exaggeration (z_factor).</p>
+<p style="margin-left: 2em;"><b>s</b>: ratio of vertical units to horizontal units (scale).</p>
+<p style="margin-left: 2em;"><b>&part;z/&part;x</b>, <b>&part;z/&part;y</b>: local terrain
+gradients from the selected Horn or ZevenbergenThorne algorithm.</p>
+<p style="margin-left: 2em;"><b>A</b>: illumination altitude in degrees.</p>
+<p style="margin-left: 2em;"><b>&alpha;</b>: illumination azimuth in degrees, measured
+clockwise from north.</p>
+<p style="margin-left: 2em;">The illumination cosine and output hillshade value are:</p>
+
+<p style="margin-left: 2em;">With combined=True the blended-shadow expression is applied:</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">DataSet</code>. </p>

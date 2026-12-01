@@ -20,5 +20,25 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Specify the percentage of the low values to exclude from the stretch, which must be between 0 and 100.</p>
 <p style="margin-left: 2em;"><b>max_per </b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 5</span>. </p>
 <p style="margin-left: 4em;">Specify the percentage of the high values to exclude from the stretch, which must be between 0 and 100.</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+y=\operatorname{clip}\!\left(
+\frac{x-q_{p_{\mathrm{lo}}}}{q_{p_{\mathrm{hi}}}-q_{p_{\mathrm{lo}}}}
+(L_{\max}-L_{\min})+L_{\min},\;L_{\min},\;L_{\max}
+\right)
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>x</b>: input value; <b>y</b>: stretched output value.</p>
+<p style="margin-left: 2em;"><b>q<sub>p</sub></b>: p-th percentile of the valid input values.</p>
+<p style="margin-left: 2em;"><b>p<sub>lo</sub></b>: lower percentile (min_per, default 5).</p>
+<p style="margin-left: 2em;"><b>p<sub>hi</sub></b>: upper percentile (max_per, default 95).</p>
+<p style="margin-left: 2em;"><b>L<sub>min</sub></b>, <b>L<sub>max</sub></b>: output endpoints
+(min_label, max_label).</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>

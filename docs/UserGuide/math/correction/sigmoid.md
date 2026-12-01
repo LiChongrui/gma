@@ -18,5 +18,26 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Whether to perform the inverse change.</p>
 <p style="margin-left: 2em;"><b>cutoff </b> = <code style="text-indent: 0em;">bool</code>. <span style="color:#48566B;"> Default 0.5</span>. </p>
 <p style="margin-left: 4em;">The intercept point of the S-curve. The default is the midpoint (0.5).</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+\text{Out}=\frac{\Delta x}{1+\exp\!\left(c\left(t-\frac{x-x_{\min}}{\Delta x}\right)\right)}+x_{\min}
+$$
+
+$$
+\text{Out}=\Delta x\left[1-\frac{1}{1+\exp\!\left(c\left(t-\frac{x-x_{\min}}{\Delta x}\right)\right)}\right]+x_{\min}
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>x</b>: input value.</p>
+<p style="margin-left: 2em;"><b>x<sub>min</sub></b>, <b>&Delta;x</b>: minimum and range of
+the valid input values.</p>
+<p style="margin-left: 2em;"><b>c</b>: slope factor inside the exponential (constant).</p>
+<p style="margin-left: 2em;"><b>t</b>: cutoff of the S-curve in normalized space (default 0.5).</p>
+<p style="margin-left: 2em;">When inverse is True, the complementary branch is used:</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>

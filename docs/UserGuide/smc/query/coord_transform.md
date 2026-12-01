@@ -14,5 +14,23 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Coordinate system. Can be EPSG, WKT, Proj4, and other types of coordinate characters or CoordinateReferenceSystem class.</p>
 <p style="margin-left: 2em;"><b>out_crs </b> = <code style="text-indent: 0em;">str||int||CoordinateReferenceSystem</code>. <span style="color:#48566B;"> Default 'WGS84'</span>. </p>
 <p style="margin-left: 4em;">Coordinate system. Can be EPSG, WKT, Proj4, and other types of coordinate characters or CoordinateReferenceSystem class.</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+(x',y')=\mathcal{T}_{c_{\mathrm{in}}\to c_{\mathrm{out}}}(x,y)
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>x</b>, <b>y</b>: source coordinates in in_crs.</p>
+<p style="margin-left: 2em;"><b>x&prime;</b>, <b>y&prime;</b>: transformed coordinates
+in out_crs.</p>
+<p style="margin-left: 2em;"><b>T</b>: coordinate transformation operator established from
+the source and target CRS.</p>
+<p style="margin-left: 2em;"><b>c<sub>in</sub></b>, <b>c<sub>out</sub></b>: source and target
+coordinate reference systems.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>

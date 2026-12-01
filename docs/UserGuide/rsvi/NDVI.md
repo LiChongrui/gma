@@ -11,6 +11,21 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Red-infrared band data.</p>
 <p style="margin-left: 2em;"><b>nir</b>: <code style="text-indent: 0em;">array</code>. </p>
 <p style="margin-left: 4em;">Near-infrared band data.</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+\mathrm{NDVI}=\frac{\rho_{\mathrm{nir}}-\rho_{\mathrm{red}}}
+{\rho_{\mathrm{nir}}+\rho_{\mathrm{red}}}
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>&rho;<sub>nir</sub></b>: near-infrared band reflectance.</p>
+<p style="margin-left: 2em;"><b>&rho;<sub>red</sub></b>: red band reflectance.</p>
+<p style="margin-left: 2em;">The index is computed elementwise on arrays of identical shape.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>
 

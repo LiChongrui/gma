@@ -20,6 +20,24 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Rank-1 array of weights.</p>
 <p style="margin-left: 2em;"><b>crs </b> = <code style="text-indent: 0em;">str||int||CoordinateReferenceSystem</code>. <span style="color:#48566B;"> Default None</span>. </p>
 <p style="margin-left: 4em;">Coordinate system. Can be EPSG, WKT, Proj4, and other types of coordinate characters or CoordinateReferenceSystem.</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+z(x,y)=\sum_{i=1}^{n_x}\sum_{j=1}^{n_y}
+c_{ij}\,B_{i,k_x}(x)\,B_{j,k_y}(y)
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>B<sub>i,kx</sub></b>, <b>B<sub>j,ky</sub></b>: B-spline basis
+functions of degree kx in x and ky in y.</p>
+<p style="margin-left: 2em;"><b>c<sub>ij</sub></b>: fitted spline coefficient.</p>
+<p style="margin-left: 2em;"><b>n<sub>x</sub></b>, <b>n<sub>y</sub></b>: number of basis
+functions along each axis.</p>
+<p style="margin-left: 2em;"><b>z(x, y)</b>: interpolated surface value.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">namedtuple</code>. </p>
 <p style="margin-left: 4em;">Contains data (data) and affine transformation (geo_transform).</p>

@@ -8,12 +8,32 @@ date: 2026-11-20
 <p>Prime meridian object. Longitude values in degrees.</p>
 <p>Attribute names are derived from the PROJ database and accessed directly as instance attributes:</p>
 
+## Example
+
 ```python
 from gma import crs
-crs.Primems.Greenwich
+
+print(crs.Primems.Greenwich)
+print(crs.Primems.Luoyang)
+print(crs.Primems.Paris)
+
+# A geographic coordinate system on a different prime meridian
+gcs = crs.GeographicCoordinateSystem(primem=crs.Primems.Luoyang)
+
+print('prime meridian:', gcs.primem)
+print('central longitude:', gcs.central_longitude)
 ```
 
-<p>crs.Primems.Greenwich --> <code style="text-indent: 0em;">0.0</code></p>
+```text
+0.0
+112.5522641
+2.5969213
+prime meridian: (112.5522641, 'GMA Primem')
+central longitude: 112.5522641
+```
+
+<p>Prime meridians are given in degrees of longitude. They decide where longitude zero is.</p>
+
 
 ## Constants
 

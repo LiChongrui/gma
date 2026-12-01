@@ -24,6 +24,30 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Invalid value in land surface temperature data.</p>
 <p style="margin-left: 2em;"><b>out_nodata </b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default -1.0</span>. </p>
 <p style="margin-left: 4em;">Invalid values in TVDI results. The value of the corresponding position of vi_nodata and lst_nodata will also be changed to out_nodata.</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+L_w(v)=a_w v+b_w,\qquad L_d(v)=a_d v+b_d
+$$
+
+$$
+\mathrm{TVDI}(v,T)=\frac{T-L_w(v)}{L_d(v)-L_w(v)}
+=\frac{T-(a_w v+b_w)}{(a_d v+b_d)-(a_w v+b_w)}
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>v</b>: vegetation index value at a pixel.</p>
+<p style="margin-left: 2em;"><b>T</b>: land surface temperature at the same pixel.</p>
+<p style="margin-left: 2em;"><b>a<sub>w</sub></b>, <b>b<sub>w</sub></b>: slope and intercept
+of the fitted wet-edge line.</p>
+<p style="margin-left: 2em;"><b>a<sub>d</sub></b>, <b>b<sub>d</sub></b>: slope and intercept
+of the fitted dry-edge line.</p>
+<p style="margin-left: 2em;">The wet and dry edges are fitted with a first-degree polynomial
+in each vegetation-index bin. The temperature vegetation dryness index is:</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">namedtuple</code>. </p>
 <p style="margin-left: 4em;">TVDI: TVDI results.</p>

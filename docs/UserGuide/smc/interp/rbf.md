@@ -30,6 +30,37 @@ date: 2026-08-15
 <p style="margin-left: 6em;">'gaussian'             : exp(-r**2).</p>
 <p style="margin-left: 2em;"><b>search_radius </b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 12</span>. </p>
 <p style="margin-left: 4em;">The value of the interpolant at each evaluation point will be computed using only this many nearest data points.</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+F(x)=\sum_{i=1}^{n}c_i\,\phi\!\left(\left\|x-x_i\right\|\right)
+$$
+
+$$
+\begin{aligned}
+\phi_{\mathrm{linear}}(r)&=-r\\
+\phi_{\mathrm{thin\ plate\ spline}}(r)&=r^{2}\log r\\
+\phi_{\mathrm{cubic}}(r)&=r^{3}\\
+\phi_{\mathrm{quintic}}(r)&=-r^{5}\\
+\phi_{\mathrm{multiquadric}}(r)&=-\sqrt{1+r^{2}}\\
+\phi_{\mathrm{inverse\ multiquadric}}(r)&=\frac{1}{\sqrt{1+r^{2}}}\\
+\phi_{\mathrm{inverse\ quadratic}}(r)&=\frac{1}{1+r^{2}}\\
+\phi_{\mathrm{gaussian}}(r)&=e^{-r^{2}}
+\end{aligned}
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>x</b>: evaluation point; <b>x<sub>i</sub></b>: input sample location.</p>
+<p style="margin-left: 2em;"><b>r = ||x - x<sub>i</sub>||</b>: Euclidean distance between them.</p>
+<p style="margin-left: 2em;"><b>c<sub>i</sub></b>: radial basis coefficient.</p>
+<p style="margin-left: 2em;"><b>&phi;</b>: radial kernel selected by kernel. The supported
+kernels are:</p>
+
+<p style="margin-left: 2em;">Each evaluation uses the search_radius nearest samples.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">namedtuple</code>. </p>
 <p style="margin-left: 4em;">Contains data (data) and affine transformation (geo_transform).</p>

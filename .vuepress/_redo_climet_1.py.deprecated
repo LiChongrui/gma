@@ -1,0 +1,490 @@
+# -*- coding: utf-8 -*-
+"""climet 文档重设计 —— 第 1 部分：astronomy（5）+ diagnosis（4）。
+
+公式全部来自 FAO-56 / 原始文献，并逐条与 gma 3.0.4.1 的实测输出核对；
+实现与文献不一致的地方在 Notes 中如实标注。
+"""
+import sys
+sys.path.insert(0, r'D:\github\gma\.vuepress')
+from _climet_doc_common import backup, build, capture
+
+DATA_LINK = ('<p style="font-size: 110%;color:#616AE5;">示例数据：'
+             '<a href="/data/monthly_ERA5_1991-2020.csv">monthly_ERA5_1991-2020.csv</a>'
+             '（ERA5 再分析数据，乌鲁木齐 43.83°N / 87.55°E，1991–2020 年，共 360 个月）</p>')
+
+# ---------------------------------------------------------------- 文献
+R_FAO56 = ('Allen, Richard et al (1998) Crop evapotranspiration - Guidelines for computing '
+           'crop water requirements - FAO Irrigation and drainage paper 56 ISBN 92-5-104219-5')
+R_WMO = ('WMO (2009) Manual on Homogeneity Assessment of Climate Data. '
+         'WMO-No. 1015, World Meteorological Organization, Geneva.')
+R_MANN = ('Mann, H.B. 1945. Nonparametric tests against trend. '
+          'Journal of the American Statistical Association 40(202): 62-75.')
+R_KENDALL = 'Kendall, M.G. 1975. Rank Correlation Methods. Griffin, London.'
+R_PETTITT = ('Pettitt, A.N. 1979. A non-parametric approach to change-point detection. '
+             'Applied Statistics 28(2): 126-135.')
+R_BUISHAND = ('Buishand, T.A. 1982. The use of partial sums in testing change points. '
+              'Hydrological Journal 13(3): 231-243.')
+R_ALEX = ('Alexandersson, H. 1986. A statistical homogeneity test for the precipitation series. '
+          'Journal of Climatology 6(6): 661-667.')
+R_PYHOM = ('Hussain, M.M., Mahmud, I. & Bari, S.H. 2023. pyHomogeneity: A Python Package for '
+           'Homogeneity Test of Time Series Data. Journal of Open Research Software 11(4): 427. '
+           'DOI: 10.5334/jors.427')
+
+# =====================================================================
+# astronomy
+# =====================================================================
+
+# ---------------------------------------------------------------- declination
+EX_DECL = '''
+from gma import climet
+import numpy as np
+
+# Solar declination on the summer solstice (day 172)
+print('2020-06-21 :', climet.astronomy.declination(172))
+
+# A whole year
+days = np.arange(1, 366)
+delta = np.asarray(climet.astronomy.declination(days)).ravel()
+print('max %.4f rad on day %d' % (delta.max(), days[np.argmax(delta)]))
+print('min %.4f rad on day %d' % (delta.min(), days[np.argmin(delta)]))
+'''
+
+# ---------------------------------------------------------------- dr
+EX_DR = '''
+from gma import climet
+import numpy as np
+
+for day in (1, 172, 183, 355):
+    print('day %3d -> %.6f' % (day, float(np.asarray(
+        climet.astronomy.earth_sun_relative_distance(day)).ravel()[0])))
+
+# Compare with the FAO-56 form  dr = 1 + 0.033 * cos(2 * pi * J / 365)
+days = np.arange(1, 366)
+dr_gma = np.asarray(climet.astronomy.earth_sun_relative_distance(days)).ravel()
+dr_fao = 1 + 0.033 * np.cos(2 * np.pi * days / 365)
+print('gma  : min %.4f (day %d)  max %.4f (day %d)'
+      % (dr_gma.min(), days[np.argmin(dr_gma)], dr_gma.max(), days[np.argmax(dr_gma)]))
+print('FAO56: min %.4f (day %d)  max %.4f (day %d)'
+      % (dr_fao.min(), days[np.argmin(dr_fao)], dr_fao.max(), days[np.argmax(dr_fao)]))
+print('gma == 1 / FAO56 ?  max|gma - 1/dr_fao| = %.3e' % np.max(np.abs(dr_gma - 1 / dr_fao)))
+print('max|gma * dr_fao - 1| = %.3e' % np.max(np.abs(dr_gma * dr_fao - 1)))
+'''
+
+# ---------------------------------------------------------------- Ra
+EX_RA = '''
+from gma import climet
+import numpy as np
+
+lat = 43.8256
+
+for day in (1, 80, 172, 355):
+    ra = float(np.asarray(climet.astronomy.solar_radiation_flux_oa(day, lat)).ravel()[0])
+    print('day %3d -> Ra = %.4f MJ/m2/day' % (day, ra))
+
+# Vectorised over a whole year and several latitudes
+days = np.arange(1, 366)
+ra = np.asarray(climet.astronomy.solar_radiation_flux_oa(days, lat)).ravel()
+print('annual mean %.4f  max %.4f (day %d)'
+      % (ra.mean(), ra.max(), days[np.argmax(ra)]))
+'''
+
+# ---------------------------------------------------------------- omega_s
+EX_WS = '''
+from gma import climet
+import numpy as np
+
+lat = 43.8256
+for day in (1, 80, 172, 355):
+    ws = float(np.asarray(climet.astronomy.time_angle(day, lat)).ravel()[0])
+    print('day %3d -> omega_s = %.6f rad (%.4f h)' % (day, ws, ws * 24 / np.pi))
+'''
+
+# ---------------------------------------------------------------- N
+EX_N = '''
+from gma import climet
+import numpy as np
+
+lat = 43.8256
+print('day 172 -> %.4f h' % float(np.asarray(
+    climet.astronomy.day_light_hours(172, lat)).ravel()[0]))
+
+days = np.arange(1, 366)
+n = np.asarray(climet.astronomy.day_light_hours(days, lat)).ravel()
+print('annual mean %.4f h   min %.4f   max %.4f' % (n.mean(), n.min(), n.max()))
+'''
+
+build('astronomy/declination', 'declination',
+      formula=r"""
+$$ \delta = 0.409\,\sin\!\left(\frac{2\pi J}{365} - 1.39\right) $$
+""",
+      notes=r"""
+<p style="margin-left: 2em;"><b>J</b>: 年内日序（1–365，闰年 366）。</p>
+<p style="margin-left: 2em;"><b>δ</b>: 太阳赤纬（rad），正值表示太阳直射北半球。</p>
+<p style="margin-left: 2em;"><b>出处</b>：FAO-56（Allen et al., 1998）Eq. 24。</p>
+<p style="margin-left: 2em;"><b>验证</b>：按源码逐行复刻后与 gma 3.0.4.1 的输出<b>逐位吻合</b>
+（max|Δ| = 0.00e+00），且与 FAO-56 式完全相同，<b>无差异</b>。</p>
+""",
+      returns=r"""
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>.</p>
+<p style="margin-left: 4em;">太阳赤纬 δ（rad）。标量输入返回形状 <code style="text-indent: 0em;">(1, 1)</code> 的数组；数组输入按广播返回 <code style="text-indent: 0em;">(n, 1)</code>。</p>
+""",
+      examples=[(EX_DECL, capture(EX_DECL))],
+      images=[('/img/climet/astronomy_annual.png', 'FAO-56 astronomical terms over the year')],
+      extra_refs=[R_FAO56])
+
+build('astronomy/earth_sun_relative_distance', 'earth_sun_relative_distance',
+      formula=r"""
+$$ d_r = \left[\,1 + 0.033\,\cos\!\left(\frac{2\pi J}{365}\right)\,\right]^{-1} $$
+""",
+      notes=r"""
+<p style="margin-left: 2em;"><b>d<sub>r</sub></b>: 日地相对距离（无量纲），gma 返回的是 FAO-56 原式的<b>倒数</b>。</p>
+<p style="margin-left: 2em;"><b>J</b>: 年内日序（1–365，闰年 366）。</p>
+<p style="margin-left: 2em;"><b>出处</b>：FAO-56（Allen et al., 1998）Eq. 23 —— $d_r^{\text{FAO56}} = 1 + 0.033\cos(2\pi J/365)$。</p>
+<p style="margin-left: 2em;"><b>差异点（与文献不一致）</b>：gma 3.0.4.1 返回的是 FAO-56 式的<b>倒数</b>
+（源码中 <code style="text-indent: 0em;">GeneralDay.earth_sun_relative_distance()</code> 先按 FAO-56 算出 $d_r$，
+再取 <code style="text-indent: 0em;">** -1</code>）。因此极值位置与 FAO-56 恰好相反：
+gma 的最大值约 1.0341 出现在 J ≈ 183、最小值约 0.9681 出现在 J = 1，而 FAO-56 原式相反。</p>
+<p style="margin-left: 2em;"><b>验证</b>：max|gma − 1/d<sub>r</sub><sup>FAO56</sup>| = 0.00e+00，
+max|gma × d<sub>r</sub><sup>FAO56</sup> − 1| = 1.110e−16（源码复刻与 3.0.4.1 二进制逐位吻合，max|Δ| = 0.00e+00）。</p>
+<p style="margin-left: 2em;"><b>注意</b>：<code style="text-indent: 0em;">solar_radiation_flux_oa()</code>、
+<code style="text-indent: 0em;">Hargreaves()</code>、<code style="text-indent: 0em;">Thornthwaite()</code>
+内部使用的都是<b>未取倒数</b>的 FAO-56 原式，因此<b>不要</b>把本函数的返回值代入 $R_a$ 公式。</p>
+""",
+      returns=r"""
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>.</p>
+<p style="margin-left: 4em;">日地倒易相对距离 d<sub>r</sub>（无量纲）。标量输入返回形状 <code style="text-indent: 0em;">(1, 1)</code> 的数组；数组输入返回 <code style="text-indent: 0em;">(n, 1)</code>。</p>
+""",
+      examples=[(EX_DR, capture(EX_DR))],
+      images=[('/img/climet/astronomy_annual.png', 'gma 的 dr 与 FAO-56 Eq.23 的对比')],
+      extra_refs=[R_FAO56])
+
+build('astronomy/solar_radiation_flux_oa', 'solar_radiation_flux_oa',
+      formula=r"""
+$$ R_a = \frac{24 \times 60}{\pi}\,G_{sc}\,d_r\left[\omega_s \sin\varphi \sin\delta + \cos\varphi \cos\delta \sin\omega_s\right] $$
+""",
+      notes=r"""
+<p style="margin-left: 2em;"><b>R<sub>a</sub></b>: 天外辐射（extraterrestrial radiation，MJ·m<sup>-2</sup>·day<sup>-1</sup>）。</p>
+<p style="margin-left: 2em;"><b>G<sub>sc</sub></b>: 太阳常数，取 0.0820 MJ·m<sup>-2</sup>·min<sup>-1</sup>。</p>
+<p style="margin-left: 2em;"><b>d<sub>r</sub></b>: 日地倒易相对距离，按 FAO-56 Eq. 23 计算。</p>
+<p style="margin-left: 2em;"><b>ω<sub>s</sub></b>: 日落时角（rad），见 <code style="text-indent: 0em;">time_angle()</code>。</p>
+<p style="margin-left: 2em;"><b>δ</b>: 太阳赤纬（rad），见 <code style="text-indent: 0em;">declination()</code>。</p>
+<p style="margin-left: 2em;"><b>φ</b>: 纬度（rad，北正南负）。</p>
+<p style="margin-left: 2em;"><b>出处</b>：FAO-56（Allen et al., 1998）Eq. 21。</p>
+<p style="margin-left: 2em;"><b>验证</b>：按源码逐行复刻后与 gma 3.0.4.1 的输出<b>逐位吻合</b>
+（max|Δ| = 0.00e+00），且与 FAO-56 Eq. 21 完全相同，<b>无差异</b>。</p>
+<p style="margin-left: 2em;"><b>注意</b>：式中的 $d_r$ 用的是 <b>FAO-56 Eq. 23 原式</b>（<b>不取倒数</b>），
+与 <code style="text-indent: 0em;">earth_sun_relative_distance()</code> 的返回值口径相反，两者不可混用。</p>
+""",
+      returns=r"""
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>.</p>
+<p style="margin-left: 4em;">天外辐射 R<sub>a</sub>（MJ·m<sup>-2</sup>·day<sup>-1</sup>）。纬度为标量时返回 <code style="text-indent: 0em;">(n, 1)</code>，纬度为数组时按广播返回 <code style="text-indent: 0em;">(n, m)</code>。</p>
+""",
+      examples=[(EX_RA, capture(EX_RA))],
+      images=[('/img/climet/astronomy_annual.png', 'FAO-56 astronomical terms over the year')],
+      extra_refs=[R_FAO56])
+
+build('astronomy/time_angle', 'time_angle',
+      formula=r"""
+$$ \omega_s = \arccos\!\left(-\tan\varphi\,\tan\delta\right) $$
+""",
+      notes=r"""
+<p style="margin-left: 2em;"><b>ω<sub>s</sub></b>: 日落时角（rad），即太阳上中天后到日落的时角。</p>
+<p style="margin-left: 2em;"><b>φ</b>: 纬度（rad，北正南负）。</p>
+<p style="margin-left: 2em;"><b>δ</b>: 太阳赤纬（rad），见 <code style="text-indent: 0em;">declination()</code>。</p>
+<p style="margin-left: 2em;"><b>出处</b>：FAO-56（Allen et al., 1998）Eq. 25。</p>
+<p style="margin-left: 2em;"><b>验证</b>：按源码逐行复刻后与 gma 3.0.4.1 的输出<b>逐位吻合</b>
+（max|Δ| = 0.00e+00），与 FAO-56 式完全相同，<b>无差异</b>。</p>
+""",
+      returns=r"""
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>.</p>
+<p style="margin-left: 4em;">日落时角 ω<sub>s</sub>（rad）。标量输入返回 <code style="text-indent: 0em;">(1, 1)</code> 的数组；数组输入返回 <code style="text-indent: 0em;">(n, 1)</code>。</p>
+""",
+      examples=[(EX_WS, capture(EX_WS))],
+      images=[('/img/climet/astronomy_annual.png', 'FAO-56 astronomical terms over the year')],
+      extra_refs=[R_FAO56])
+
+build('astronomy/day_light_hours', 'day_light_hours',
+      formula=r"""
+$$ N = \frac{24}{\pi}\,\omega_s $$
+""",
+      notes=r"""
+<p style="margin-left: 2em;"><b>N</b>: 日照时长（h）。</p>
+<p style="margin-left: 2em;"><b>ω<sub>s</sub></b>: 日落时角（rad），见 <code style="text-indent: 0em;">time_angle()</code>。</p>
+<p style="margin-left: 2em;"><b>出处</b>：由 FAO-56（Allen et al., 1998）Eq. 25 的日落时角导出，$N = 24\omega_s/\pi$。</p>
+<p style="margin-left: 2em;"><b>验证</b>：按源码逐行复刻后与 gma 3.0.4.1 的输出<b>逐位吻合</b>
+（max|Δ| = 0.00e+00），与 $N = 24\omega_s/\pi$ 完全相同，<b>无差异</b>。</p>
+""",
+      returns=r"""
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>.</p>
+<p style="margin-left: 4em;">日照时长 N（h）。标量输入返回 <code style="text-indent: 0em;">(1, 1)</code> 的数组；数组输入返回 <code style="text-indent: 0em;">(n, 1)</code>。</p>
+""",
+      examples=[(EX_N, capture(EX_N))],
+      images=[('/img/climet/astronomy_annual.png', 'FAO-56 astronomical terms over the year')],
+      extra_refs=[R_FAO56])
+
+# =====================================================================
+# diagnosis
+# =====================================================================
+
+LOAD_MONTHLY = """
+with open('data/monthly_ERA5_1991-2020.csv', newline='', encoding='utf-8') as f:
+    rows = list(csv.DictReader(f))
+pre = np.array([float(r['pr']) for r in rows])
+dates = [r['date'] for r in rows]
+"""
+
+EX_MK = '''
+from gma import climet
+import numpy as np
+import csv
+
+with open('data/monthly_ERA5_1991-2020.csv', newline='', encoding='utf-8') as f:
+    rows = list(csv.DictReader(f))
+pre = np.array([float(r['pr']) for r in rows])
+
+res = climet.diagnosis.MannKendall(pre, axis=0)
+UF = np.asarray(res.UFk); UB = np.asarray(res.UBk)
+print('UFk :', UF[:6].round(4))
+print('UBk :', UB[:6].round(4))
+print('UFk at the end : %.4f' % UF[-1])
+
+# Compare with the classical Mann-Kendall Z (Var denominator 18 instead of 72)
+n = len(pre)
+k = np.arange(1, n)
+e = (k + 1) * k / 4
+var = (k + 1) * k * (2 * (k + 1) + 5) / 18
+sk = np.cumsum([(pre[i] > pre[:i]).sum() for i in k])
+z_std = np.insert((sk - e) / np.sqrt(var), 0, 0)
+print('gma.UFk / classical Z : min %.10f  max %.10f'
+      % ((UF[1:] / z_std[1:]).min(), (UF[1:] / z_std[1:]).max()))
+'''
+
+EX_PETTITT = '''
+from gma import climet
+import numpy as np
+import csv
+
+with open('data/monthly_ERA5_1991-2020.csv', newline='', encoding='utf-8') as f:
+    rows = list(csv.DictReader(f))
+pre = np.array([float(r['pr']) for r in rows])
+
+res = climet.diagnosis.Pettitt(pre, axis=0)
+print('u_max =', res.u_max)
+print('loc   =', res.loc, '->', rows[res.loc - 1]['date'])
+print('p     = %.6e' % res.p)
+
+# The two common forms of the approximate p value
+n = len(pre)
+print('p (n^3 + n^2 form) = %.10e' % (2 * np.exp(-6 * res.u_max ** 2 / (n ** 3 + n ** 2))))
+print('p (n^3 only form)  = %.10e' % (2 * np.exp(-6 * res.u_max ** 2 / n ** 3)))
+'''
+
+EX_BUISHAND = '''
+from gma import climet
+import numpy as np
+import csv
+
+with open('data/monthly_ERA5_1991-2020.csv', newline='', encoding='utf-8') as f:
+    rows = list(csv.DictReader(f))
+pre = np.array([float(r['pr']) for r in rows])
+
+for method in ('Q', 'Range', 'LL Ration', 'U'):
+    res = climet.diagnosis.Buishand(pre, axis=0, method=method)
+    value = getattr(res, res._fields[0])
+    print('%-10s -> %s = %.6f, loc = %d' % (method, res._fields[0], value, res.loc))
+
+# Re-derive the four statistics from the Buishand (1982) definitions
+x = pre
+n = len(x)
+xb = x.mean()
+s = np.cumsum(x) - np.arange(1, n + 1) * xb
+sig = x.std()                       # population standard deviation, ddof = 0
+sst = s / sig                       # S(k) = sum (x_i - xbar) / sigma
+k = np.arange(1, n + 1)
+print('Q   (max|S(k)| / sqrt(n))            = %.6f' % (np.abs(sst).max() / np.sqrt(n)))
+print('R   ((max S(k) - min S(k)) / sqrt(n)) = %.6f'
+      % ((sst.max() - sst.min()) / np.sqrt(n)))
+print('V   (max|S(k)| / sqrt(k(n-k)))       = %.6f'
+      % (np.abs(sst[:-1] / np.sqrt(k[:-1] * (n - k[:-1]))).max()))
+print('U   (sum S(k)^2 / (n(n+1)))          = %.6f'
+      % ((sst[:-1] ** 2).sum() / (n * (n + 1))))
+'''
+
+EX_SNHT = '''
+from gma import climet
+import numpy as np
+import csv
+
+with open('data/monthly_ERA5_1991-2020.csv', newline='', encoding='utf-8') as f:
+    rows = list(csv.DictReader(f))
+pre = np.array([float(r['pr']) for r in rows])
+
+res = climet.diagnosis.SNHT(pre, axis=0)
+print('MAXT = %.6f' % res.MAXT)
+print('loc  = %d -> %s' % (res.loc, rows[res.loc - 1]['date']))
+
+# Re-derive the Alexandersson (1986) statistic
+x = pre
+n = len(x)
+xb = x.mean()
+sig = x.std(ddof = 1)
+k = np.arange(1, n)
+s = np.cumsum(x)[:-1] - k * xb
+sr = np.cumsum(x[::-1])[::-1][1:] - (n - k) * xb
+z1 = s / (k * sig)
+z2 = sr / ((n - k) * sig)
+t = k * z1 ** 2 + (n - k) * z2 ** 2
+print('classical SNHT T = %.6f  (loc = %d)' % (t.max(), t.argmax() + 1))
+'''
+
+build('diagnosis/MannKendall', 'MannKendall',
+      formula=r"""
+$$ S_k = \sum_{i=1}^{k-1}\sum_{j=i+1}^{k}\operatorname{sgn}(x_j - x_i), \qquad
+E[S_k] = \frac{k(k-1)}{4}, \qquad V_g[S_k] = \frac{k(k-1)(2k+5)}{72} $$
+$$ UF_k = \frac{S_k - E[S_k]}{\sqrt{V_g[S_k]}}\quad (k = 1,\dots,n) $$
+$$ UB_k = -\,\frac{S'_k - E[S'_k]}{\sqrt{V_g[S'_k]}}\quad (k = 1,\dots,n) $$
+""",
+      notes=r"""
+<p style="margin-left: 2em;"><b>S<sub>k</sub></b>: 前 k 个观测的秩序统计量（累积成对比较的符号和）；
+<b>E[S<sub>k</sub>]</b>: 其期望；<b>V<sub>g</sub>[S<sub>k</sub>]</b>: gma 采用的方差。</p>
+<p style="margin-left: 2em;"><b>S′<sub>k</sub></b>: 把序列<b>倒序</b>后按上式得到的累积量。</p>
+<p style="margin-left: 2em;"><b>UF<sub>k</sub> / UB<sub>k</sub></b>: 正向 / 反向累积标准化统计量曲线，二者的交点即突变点。</p>
+<p style="margin-left: 2em;"><b>出处</b>：Mann, H.B. 1945, <i>J. Amer. Stat. Assoc.</i> 40(202): 62-75；
+Kendall, M.G. 1975, <i>Rank Correlation Methods</i>, Griffin, London；WMO-No. 1015 推荐的突变检验方法之一。</p>
+<p style="margin-left: 2em;"><b>差异点（与文献不一致，唯一的实质性差异）</b>：
+经典公式的方差为 $\operatorname{Var}(S_k) = k(k-1)(2k+5)/18$，
+gma 3.0.4.1 用的分母是 <b>72</b>（即标准值的 1/4），$\sqrt{V}$ 缩小一半，
+因此 <b>UF<sub>k</sub> / UB<sub>k</sub> 恰好是经典 Z 值的 2 倍</b>。</p>
+<p style="margin-left: 2em;"><b>验证</b>：gma.UF<sub>k</sub> / Z<sub>标准</sub> 恒为 <b>2.0000000000</b>（逐位）；
+源码复刻与 3.0.4.1 二进制逐位吻合（max|Δ| = 0.00e+00）。</p>
+<p style="margin-left: 2em;"><b>使用提示</b>：查表判定显著性时须把 gma 的输出<b>除以 2</b> 再与
+经典阈值（如 |Z| &gt; 1.96）比较；直接用 1.96 卡 gma 的输出相当于要求 |Z<sub>标准</sub>| &gt; 0.98，
+会<b>偏宽松</b>。</p>
+<p style="margin-left: 2em;"><b>UB 曲线约定</b>：gma 的 UB 由"倒序序列的累积量"再整体反序得到
+（与 Sen (2018) 的 <code style="text-indent: 0em;">trend</code> 包同一约定），
+故 UB 在时间轴上由末端极值递减到 0；该约定下 UF 与 UB 的交点与经典结果完全一致
+（乌鲁木齐 1991–2020 年降水：2016-08 ~ 2016-10）。</p>
+""",
+      returns=r"""
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">namedtuple</code> (<code style="text-indent: 0em;">MKMutationTest</code>).</p>
+<p style="margin-left: 4em;">包含两个成员：</p>
+<p style="margin-left: 6em;"><b>UFk</b>: <code style="text-indent: 0em;">array</code>，正向累积标准化统计量曲线。</p>
+<p style="margin-left: 6em;"><b>UBk</b>: <code style="text-indent: 0em;">array</code>，反向累积标准化统计量曲线。</p>
+""",
+      examples=[(EX_MK, capture(EX_MK))],
+      images=[('/img/climet/diagnosis_mk.png', 'Mann-Kendall 的 UF/UB 曲线')],
+      extra_top=DATA_LINK,
+      extra_refs=[R_MANN, R_KENDALL, R_WMO, R_PYHOM])
+
+build('diagnosis/Pettitt', 'Pettitt',
+      formula=r"""
+$$ R_i = \text{第 } i \text{ 个观测的秩}, \qquad
+U_k = \left|\,2\sum_{i=1}^{k}R_i - k(n+1)\,\right| $$
+$$ U = \max_{1\le k\le n-1} U_k, \qquad k^{*} = \arg\max_{1\le k\le n-1} U_k $$
+$$ p = 2\,\exp\!\left(-\frac{6U^{2}}{n^{3}+n^{2}}\right) $$
+""",
+      notes=r"""
+<p style="margin-left: 2em;"><b>R<sub>i</sub></b>: 第 i 个观测的秩（由小到大编号，并列取平均秩）。</p>
+<p style="margin-left: 2em;"><b>U<sub>k</sub></b>: 以第 k 点为分界的统计量；<b>U</b> 为其最大值，
+<b>k<sup>*</sup></b> 为取得最大值的位置（1 起算）。</p>
+<p style="margin-left: 2em;"><b>出处</b>：Pettitt, A.N. 1979, <i>Applied Statistics</i> 28(2): 126-135；
+p 值的近似式见 WMO-No. 1015 与 Hussain et al. (2023)（pyHomogeneity）。</p>
+<p style="margin-left: 2em;"><b>与原文的对应</b>：Pettitt 原文写作 $U_k^{*} = 2\left|\sum_{i=1}^{k}R_i - \frac{k(n+1)}{2}\right|$，
+与上式<b>恒等</b>；gma 返回的 <code style="text-indent: 0em;">u_max</code> 是<b>未折半</b>的完整 $U^{*}$。</p>
+<p style="margin-left: 2em;"><b>差异点</b>：p 值的分母是 <b>n³ + n²</b>（WMO-No. 1015 写法），
+而不是更常见的 n³ 简写。实测：gma 的 p = 0.0027350510，
+$n^3+n^2$ 式 = 0.0027350510（max|Δ| = 0.00e+00），n³ 式 = 0.0026854044 —— <b>两者仅差 1.85%</b>，
+属于同一渐近近似的不同写法，不影响显著性结论。</p>
+<p style="margin-left: 2em;"><b>验证</b>：源码复刻与 3.0.4.1 二进制逐位吻合（u_max / loc / p 三项 max|Δ| = 0.00e+00）。</p>
+""",
+      returns=r"""
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">namedtuple</code> (<code style="text-indent: 0em;">Pettitt</code>).</p>
+<p style="margin-left: 4em;">包含三个成员：</p>
+<p style="margin-left: 6em;"><b>u_max</b>: <code style="text-indent: 0em;">float</code>，$U = \max_k|U_k|$。</p>
+<p style="margin-left: 6em;"><b>loc</b>: <code style="text-indent: 0em;">int</code>，突变点位置索引（从 1 开始）。</p>
+<p style="margin-left: 6em;"><b>p</b>: <code style="text-indent: 0em;">float</code>，突变点的 p 值。</p>
+""",
+      examples=[(EX_PETTITT, capture(EX_PETTITT))],
+      images=[('/img/climet/diagnosis_changepoint.png', '四种方法给出的突变点位置对比')],
+      extra_top=DATA_LINK,
+      extra_refs=[R_PETTITT, R_WMO, R_PYHOM])
+
+build('diagnosis/Buishand', 'Buishand',
+      formula=r"""
+$$ \bar{x} = \frac{1}{n}\sum_{i=1}^{n}x_i, \qquad
+S_k = \sum_{i=1}^{k}\left(x_i - \bar{x}\right), \qquad
+\sigma = \sqrt{\frac{1}{n}\sum_{i=1}^{n}\left(x_i - \bar{x}\right)^{2}}, \qquad
+S_k^{*} = \frac{S_k}{\sigma} $$
+$$ Q = \frac{\max_{1\le k\le n}\left|S_k^{*}\right|}{\sqrt{n}} $$
+$$ R = \frac{\max_k S_k^{*} - \min_k S_k^{*}}{\sqrt{n}} $$
+$$ V = \max_{1\le k\le n-1}\frac{\left|S_k^{*}\right|}{\sqrt{k(n-k)}} $$
+$$ U = \frac{1}{n(n+1)}\sum_{k=1}^{n-1}\left(S_k^{*}\right)^{2} $$
+""",
+      notes=r"""
+<p style="margin-left: 2em;"><b>S<sub>k</sub></b>: 累积偏差（偏累积和）；<b>S<sub>k</sub><sup>*</sup></b>: 以 σ 标准化的累积偏差；
+<b>σ</b>: 序列的总体标准差（ddof = 0）。</p>
+<p style="margin-left: 2em;"><b>loc</b>: 取得最大累积偏差的位置（1 起算）。</p>
+<p style="margin-left: 2em;"><b>出处</b>：Buishand, T.A. 1982, <i>Hydrological Journal</i> 13(3): 231-243；
+WMO-No. 1015 第五章；四个统计量的现代表述见 Hussain, M.M., Mahmud, I. &amp; Bari, S.H. 2023,
+<i>Journal of Open Research Software</i> 11(4): 427. DOI: 10.5334/jors.427。</p>
+<p style="margin-left: 2em;"><b>与文献的关系</b>：四个统计量<b>全部与文献一致</b>。
+文献（Buishand 1982 / WMO-No. 1015 / pyHomogeneity）先定义
+$S(k) = \sum_{i=1}^{k}(x_i-\bar{x})/\sigma$ 再作后续运算；gma 把它拆成
+$S_k^{*}$ 再代入，<b>两者恒等</b>，σ 均为总体标准差（ddof = 0）。</p>
+<p style="margin-left: 2em;"><b>验证</b>：源码复刻与 3.0.4.1 二进制<b>逐位吻合</b>
+（Q / Range / LL Ration / U 四项的统计量与 loc 全部 max|Δ| = 0.00e+00）；
+按 Buishand (1982) 定义手算的四个值与 gma 输出亦完全一致（见 Example）。</p>
+<p style="margin-left: 2em;"><b>实现细节</b>：四种方法返回的 <code style="text-indent: 0em;">loc</code> 统一定义为
+$\arg\max_k|S_k|$（k 取 1..n）。对 'Range'、'LL Ration'、'U' 三种方法而言，
+它<b>并非</b>该统计量自身取到极值的位置，使用时需注意。</p>
+""",
+      returns=r"""
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">namedtuple</code>（随 method 不同，类型名与成员名不同：<code style="text-indent: 0em;">BuishandQ</code> / <code style="text-indent: 0em;">BuishandRange</code> / <code style="text-indent: 0em;">BuishandLLR</code> / <code style="text-indent: 0em;">BuishandU</code>）。</p>
+<p style="margin-left: 4em;">包含两个成员：</p>
+<p style="margin-left: 6em;"><b>Q / R / R / U</b>: <code style="text-indent: 0em;">float</code>，所选方法的统计量值。</p>
+<p style="margin-left: 6em;"><b>loc</b>: <code style="text-indent: 0em;">int</code>，可能的突变点位置索引（从 1 开始）。</p>
+""",
+      examples=[(EX_BUISHAND, capture(EX_BUISHAND))],
+      images=[('/img/climet/diagnosis_changepoint.png', '四种方法给出的突变点位置对比')],
+      extra_top=DATA_LINK,
+      extra_refs=[R_BUISHAND, R_WMO, R_PYHOM])
+
+build('diagnosis/SNHT', 'SNHT',
+      formula=r"""
+$$ \bar{x} = \frac{1}{n}\sum_{i=1}^{n}x_i, \qquad
+\sigma = \sqrt{\frac{1}{n-1}\sum_{i=1}^{n}\left(x_i - \bar{x}\right)^{2}} $$
+$$ S_k = \sum_{i=1}^{k}\left(x_i - \bar{x}\right), \qquad
+S'_k = \sum_{i=k+1}^{n}\left(x_i - \bar{x}\right) $$
+$$ z_1 = \frac{S_k}{k\,\sigma}, \qquad z_2 = \frac{S'_k}{(n-k)\,\sigma} $$
+$$ T_k = k\,z_1^{2} + (n-k)\,z_2^{2}, \qquad T = \max_{1\le k\le n-1} T_k $$
+""",
+      notes=r"""
+<p style="margin-left: 2em;"><b>S<sub>k</sub> / S′<sub>k</sub></b>: 以第 k 点为分界，前段 / 后段的累积偏差；</p>
+<p style="margin-left: 2em;"><b>z<sub>1</sub> / z<sub>2</sub></b>: 两段累积偏差的标准化值；<b>T<sub>k</sub></b>:
+两段标准化偏差的加权平方和；<b>T</b> 为其最大值，<b>loc</b> 为取到最大值的位置（1 起算）。</p>
+<p style="margin-left: 2em;"><b>出处</b>：Alexandersson, H. 1986, <i>Journal of Climatology</i> 6(6): 661-667
+（SNHT，Standardized Homogeneity Test）；WMO-No. 1015 推荐的突变检验方法之一；
+现代写法见 Hussain et al. (2023)（pyHomogeneity）的
+$T(k) = k\bar{z}_1^{2} + (n-k)\bar{z}_2^{2}$，其中
+$\bar{z}_1 = \frac{1}{k}\sum_{i=1}^{k}\frac{x_i-\bar{x}}{S}$、
+$\bar{z}_2 = \frac{1}{n-k}\sum_{i=k+1}^{n}\frac{x_i-\bar{x}}{S}$、
+$S$ 为<b>样本标准差</b>。</p>
+<p style="margin-left: 2em;"><b>与文献的关系</b>：gma 3.0.4.1 的实现<b>正是 Alexandersson (1986) 的标准式</b>，
+与上式完全一致（此前文档给出的"方差比式"有误，已更正）。</p>
+<p style="margin-left: 2em;"><b>差异点（两处细节）</b>：① σ 取<b>样本标准差</b>（ddof = 1）；
+② k 的取值范围为 1..n−1（不含序列两端）。</p>
+<p style="margin-left: 2em;"><b>验证</b>：源码复刻与 3.0.4.1 二进制逐位吻合（max|Δ| = 0.00e+00）；
+按 Alexandersson 式手算的 T 与 loc 亦与 gma 输出完全一致（见 Example）。</p>
+""",
+      returns=r"""
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">namedtuple</code> (<code style="text-indent: 0em;">SNHT</code>).</p>
+<p style="margin-left: 4em;">包含两个成员：</p>
+<p style="margin-left: 6em;"><b>MAXT</b>: <code style="text-indent: 0em;">float</code>，标准化同质性检验统计量的最大值。</p>
+<p style="margin-left: 6em;"><b>loc</b>: <code style="text-indent: 0em;">int</code>，可能的突变点位置索引（从 1 开始）。</p>
+""",
+      examples=[(EX_SNHT, capture(EX_SNHT))],
+      images=[('/img/climet/diagnosis_changepoint.png', '四种方法给出的突变点位置对比')],
+      extra_top=DATA_LINK,
+      extra_refs=[R_ALEX, R_WMO, R_PYHOM])
+
+print('part 1 done')

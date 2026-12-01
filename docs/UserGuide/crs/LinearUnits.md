@@ -8,12 +8,31 @@ date: 2026-11-20
 <p>Linear units object. Conversion factors relative to the metre.</p>
 <p>Attribute names are derived from the PROJ database and accessed directly as instance attributes:</p>
 
+## Example
+
 ```python
 from gma import crs
-crs.LinearUnits.METRE
+
+print(crs.LinearUnits.METRE)
+print(crs.LinearUnits.FOOT)
+print(crs.LinearUnits.KILOMETRE)
+
+# The linear unit carried by a projected coordinate system
+pcs = crs.ProjectedCoordinateSystem()
+value, unit = pcs.linear_units
+
+print('linear unit:', value, unit)
 ```
 
-<p>crs.LinearUnits.METRE --> <code style="text-indent: 0em;">1.0</code></p>
+```text
+1.0
+0.3048
+1000.0
+linear unit: 1.0 metre
+```
+
+<p>Linear units are conversion factors relative to the metre. They are what a projected coordinate system uses to measure its coordinates.</p>
+
 
 ## Constants
 

@@ -15,13 +15,72 @@ date: 2026-11-20
 <p style="margin-left: 2em;"><b>inv_flattening</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 298.2572236</span>. </p>
 <p style="margin-left: 4em;">The inverse flattening of the ellipsoid.</p>
 
+## Example
+
+```python
+from gma import crs
+
+ellipsoid = crs.Ellipsoid()
+
+print(ellipsoid.ellipsoid_name)
+print(ellipsoid.semi_major, ellipsoid.inv_flattening)
+```
+
+```text
+GMA Ellipsoid
+6378137.0 298.2572236
+```
+
+
+
 ## Property
 
 ### ellipsoid_name
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import crs
+
+print(crs.Ellipsoid().ellipsoid_name)
+print(crs.Ellipsoid('GRS80').ellipsoid_name)
+```
+
+```text
+GMA Ellipsoid
+GRS80
+```
+
 
 ### semi_major
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import crs
+
+print(crs.Ellipsoid().semi_major)
+print(crs.Ellipsoid('GRS80', 6378137.0).semi_major)
+```
+
+```text
+6378137.0
+6378137.0
+```
 
 
 ### inv_flattening
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import crs
+
+print(crs.Ellipsoid().inv_flattening)
+print(crs.Ellipsoid('Custom', 6378137.0, 298.257222101).inv_flattening)
+```
+
+```text
+298.2572236
+298.257222101
+```

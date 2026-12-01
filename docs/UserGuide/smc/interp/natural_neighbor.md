@@ -16,6 +16,29 @@ date: 2026-08-15
 <p style="margin-left: 4em;">The resolution of the interpolation result. The default (None) is 1/10 of the minimum bounds X and Y difference.</p>
 <p style="margin-left: 2em;"><b>crs </b> = <code style="text-indent: 0em;">str||int||CoordinateReferenceSystem</code>. <span style="color:#48566B;"> Default None</span>. </p>
 <p style="margin-left: 4em;">Coordinate system. Can be EPSG, WKT, Proj4, and other types of coordinate characters or CoordinateReferenceSystem.</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+\hat z(s_0)=\frac{\displaystyle\sum_{i=1}^{n}A_i z_i}
+{\displaystyle\sum_{i=1}^{n}A_i},
+\qquad
+A_i=\operatorname{area}\!\left(V(s_0)\cap V_i\right)
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>V<sub>i</sub></b>: Voronoi cell of input sample i.</p>
+<p style="margin-left: 2em;"><b>V(s<sub>0</sub>)</b>: cell formed around the inserted prediction
+point by the new Voronoi vertices.</p>
+<p style="margin-left: 2em;"><b>A<sub>i</sub></b>: area of the intersection of V(s<sub>0</sub>)
+and V<sub>i</sub>.</p>
+<p style="margin-left: 2em;"><b>z<sub>i</sub></b>: sample value;
+<b>z&#770;(s<sub>0</sub>)</b>: interpolated value.</p>
+<p style="margin-left: 2em;">Points with fewer than three distinct new vertices use the
+IDW fallback defined by nn.idw.search_radius and nn.idw.power.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">namedtuple</code>. </p>
 <p style="margin-left: 4em;">Contains data (data) and affine transformation (geo_transform).</p>

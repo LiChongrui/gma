@@ -22,6 +22,25 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Specifies the number of nearest input sample points to use to perform interpolation.</p>
 <p style="margin-left: 2em;"><b>crs </b> = <code style="text-indent: 0em;">str||int||CoordinateReferenceSystem</code>. <span style="color:#48566B;"> Default None</span>. </p>
 <p style="margin-left: 4em;">Coordinate system. Can be EPSG, WKT, Proj4, and other types of coordinate characters or CoordinateReferenceSystem.</p>
+## Formula
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
+
+$$
+\hat z(s_0)=\frac{\displaystyle\sum_{i=1}^{k}d_i^{-p}z_i}
+{\displaystyle\sum_{i=1}^{k}d_i^{-p}}
+$$
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Notes:</p>
+
+<p style="margin-left: 2em;"><b>z<sub>i</sub></b>: value of the i-th nearest input sample.</p>
+<p style="margin-left: 2em;"><b>d<sub>i</sub></b>: distance from the prediction location s<sub>0</sub>
+to that sample.</p>
+<p style="margin-left: 2em;"><b>p</b>: distance exponent (power).</p>
+<p style="margin-left: 2em;"><b>k</b>: number of nearest samples (search_radius).</p>
+<p style="margin-left: 2em;">Zero distances are replaced by a small positive value before
+the weights are formed.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">namedtuple</code>. </p>
 <p style="margin-left: 4em;">Contains data (data) and affine transformation (geo_transform).</p>
