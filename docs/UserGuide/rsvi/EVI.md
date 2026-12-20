@@ -13,6 +13,7 @@ date: 2026-08-15
 <p style="margin-left: 4em;">red-infrared band data.</p>
 <p style="margin-left: 2em;"><b>nir</b>: <code style="text-indent: 0em;">array</code>. </p>
 <p style="margin-left: 4em;">Near-infrared band data.</p>
+
 ## Formula
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
@@ -33,3 +34,21 @@ configured EVI expression.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma.rsvi import index
+
+blue = [0.05, 0.07, 0.09, 0.11, 0.13]
+red = [0.08, 0.12, 0.20, 0.30, 0.42]
+nir = [0.32, 0.45, 0.58, 0.66, 0.71]
+evi = index.EVI(blue, red, nir)
+print(evi.round(3))
+```
+
+```text
+[0.421 0.502 0.451 0.342 0.223]
+```

@@ -5,8 +5,6 @@ date: 2026-11-21
 
 <p style="font-size: 120%;font-weight: bold;">gma.climet.diagnosis.SNHT</p><span style="background-color:#F4F4F5;display: block;line-height:1.5;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[function] </span><span style="color: #616AE5; font-weight: bold;font-size: 125%;">SNHT</span><span style="font-style: italic; color: black;font-size: 120%;">(data, axis = <span style="color:#48566B">None</span>):</span></span>
 
-<p style="font-size: 110%;color:#616AE5;">Example data: <a href="/data/monthly_ERA5_1991-2020.csv">monthly_ERA5_1991-2020.csv</a> (ERA5 reanalysis, monthly, 360 months; Urumqi 43.83&deg;N / 87.55&deg;E / 836 m, 1991&ndash;2020).</p>
-
 <p>Checks homogeneity test using H. Alexandersson (1986) method.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
@@ -47,31 +45,27 @@ maximum; <b>loc</b>: the split position (1-based index).</p>
 <p style="margin-left: 4em;">MAXT: Maximum of SNHT T Statistics.</p>
 <p style="margin-left: 4em;">loc: Probable change point location index (Start from 1).</p>
 
-## Example
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import climet
-import numpy as np
-import csv
-
-with open('data/monthly_ERA5_1991-2020.csv', newline='', encoding='utf-8') as f:
-    rows = list(csv.DictReader(f))
-pre = np.array([float(r['pr']) for r in rows])
-
-res = climet.diagnosis.SNHT(pre, axis=0)
-print('MAXT = %.6f' % res.MAXT)
-print('loc  = %d -> %s' % (res.loc, rows[res.loc - 1]['date']))
-```
-
-```text
-MAXT = 17.685534
-loc  = 166 -> 2004-10
-```
-
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">References:</p>
 
 <p style="text-indent: 2em;">Alexandersson, H. 1986. A statistical homogeneity test for the precipitation series. Journal of Climatology 6(6): 661-667.</p>
 <p style="text-indent: 2em;">WMO (2009) Manual on Homogeneity Assessment of Climate Data. WMO-No. 1015, World Meteorological Organization, Geneva.</p>
 <p style="text-indent: 2em;">Hussain, M.M., Mahmud, I. & Bari, S.H. 2023. pyHomogeneity: A Python Package for Homogeneity Test of Time Series Data. Journal of Open Research Software 11(4): 427. DOI: 10.5334/jors.427</p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import sample_data
+from gma.climet import diagnosis
+
+d = sample_data.get('monthly')
+pre = d.data['pr']
+ann = pre.reshape(30, 12).sum(axis = 1)
+res = diagnosis.SNHT(ann)
+print('MAXT %.3f  loc %d' % (res.MAXT, res.loc))
+```
+
+```text
+MAXT 10.176  loc 10
+```

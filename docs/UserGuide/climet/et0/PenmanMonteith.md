@@ -5,8 +5,6 @@ date: 2026-11-21
 
 <p style="font-size: 120%;font-weight: bold;">gma.climet.et0.PenmanMonteith</p><span style="background-color:#F4F4F5;display: block;line-height:1.5;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[function] </span><span style="color: #616AE5; font-weight: bold;font-size: 125%;">PenmanMonteith</span><span style="font-style: italic; color: black;font-size: 120%;">(prs, win, tmax, tmin, rhu, ssh, lat, Day, ele):</span></span>
 
-<p style="font-size: 110%;color:#616AE5;">Example data: <a href="/data/daily_ERA5_1991-2020.csv">daily_ERA5_1991-2020.csv</a> (ERA5 reanalysis, daily, 10958 days; Urumqi 43.83&deg;N / 87.55&deg;E / 836 m, 1991&ndash;2020).</p>
-
 <p>Calculate daily crop reference evapotranspiration based on the Penman-Monteith (FAO-56) method.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
@@ -77,45 +75,39 @@ day<sup>-1</sup>.</p>
 
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">float||array</code>. </p>
 
-## Example
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import climet
-import numpy as np
-import csv
-import datetime
-
-with open('data/daily_ERA5_1991-2020.csv', newline='', encoding='utf-8') as f:
-    rows = list(csv.DictReader(f))
-prs = np.array([float(r['pres']) for r in rows])
-win = np.array([float(r['wind']) for r in rows])
-tmax = np.array([float(r['tmax']) for r in rows])
-tmin = np.array([float(r['tmin']) for r in rows])
-rhu = np.array([float(r['rh']) for r in rows])
-ssh = np.array([float(r['ssh']) for r in rows])
-
-doy = np.array([datetime.date(int(r['date'][:4]), int(r['date'][5:7]),
-                              int(r['date'][8:10])).timetuple().tm_yday for r in rows])
-
-et0 = np.asarray(climet.et0.PenmanMonteith(prs, win, tmax, tmin, rhu, ssh,
-                                           43.8256, doy, 836.0)).ravel()
-print('shape       :', et0.shape)
-print('first 5 days:', et0[:5].round(4))
-print('annual mean : %.4f mm/day' % et0.mean())
-print('annual sum  : %.1f mm' % et0.sum())
-```
-
-```text
-shape       : (10958,)
-first 5 days: [0.3579 0.3429 0.3162 0.3451 0.364 ]
-annual mean : 3.0670 mm/day
-annual sum  : 33607.8 mm
-```
-
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">References:</p>
 
 <p style="text-indent: 2em;">Penman, H.L. 1948. The evaporation of water from soil and plant surfaces. Journal of the Royal Meteorological Society 74: 97-122.</p>
 <p style="text-indent: 2em;">Monteith, J.L. 1965. Evaporation from soil and plant surfaces. Journal of Applied Meteorology 4: 245-254.</p>
 <p style="text-indent: 2em;">Allen, Richard et al (1998) Crop evapotranspiration - Guidelines for computing crop water requirements - FAO Irrigation and drainage paper 56 ISBN 92-5-104219-5</p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import sample_data
+from gma.climet import et0
+
+d = sample_data.get('daily')
+site = d.meta['site']
+lat = site['lat']
+ele = site['ele']
+pres = d.data['pres']
+wind = d.data['wind']
+tmax = d.data['tmax']
+tmin = d.data['tmin']
+rh = d.data['rh']
+ssh = d.data['ssh']
+day = d.data['date'] - d.data['date'].astype('datetime64[Y]')
+day = day.astype('int') + 1
+pm = et0.PenmanMonteith(pres, wind, tmax, tmin,
+                        rh, ssh, lat, day, ele)
+print(pm.round(2)[:5])
+print('mean %.3f mm/d' % pm.mean())
+```
+
+```text
+[0.67 1.17 0.89 1.17 0.9 ]
+mean 2.936 mm/d
+```

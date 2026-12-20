@@ -48,6 +48,7 @@ module.exports = {
             text: 'interp',
             collapsable: false,
             children: [
+                "interp/anusplin", 
                 "interp/b_spline", 
                 "interp/idw", 
                 "interp/kriging", 
@@ -81,12 +82,20 @@ module.exports = {
             collapsable: false,
             children: [
                 "index/CWDI", 
+                "index/EDDI", 
+                "index/MCI", 
                 "index/PAP", 
                 "index/PCI", 
+                "index/RDI", 
                 "index/RMI", 
+                "index/SESR", 
                 "index/SPEI", 
                 "index/SPI", 
+                "index/SPIW", 
+                "index/Standardize", 
                 "index/SWAP", 
+                "index/Palmers", 
+                "index/scPDSI", 
             ]
         },
         {
@@ -105,8 +114,13 @@ module.exports = {
             collapsable: false,
             children: [
                 "diagnosis/Buishand", 
+                "diagnosis/LinearTrend", 
                 "diagnosis/MannKendall", 
+                "diagnosis/MannKendallTrend", 
+                "diagnosis/MultiChangePoint", 
                 "diagnosis/Pettitt", 
+                "diagnosis/PValue", 
+                "diagnosis/SenSlope", 
                 "diagnosis/SNHT", 
             ]
         },
@@ -115,7 +129,9 @@ module.exports = {
             collapsable: false,
             children: [
                 "et0/Hargreaves", 
+                "et0/Makkink", 
                 "et0/PenmanMonteith", 
+                "et0/PriestleyTaylor", 
                 "et0/Thornthwaite", 
             ]
         },
@@ -226,11 +242,23 @@ module.exports = {
             text: 'rsvi',
             collapsable: false,
             children: [
+                "BRI", 
+                "CI", 
+                "CIGreen", 
+                "CIRedEdge", 
+                "CMI", 
+                "CRI", 
                 "EVI", 
+                "EVI2", 
+                "GI", 
+                "MNDWI", 
                 "NDBI", 
+                "NDMI", 
                 "NDVI", 
                 "NDWI", 
-                "TVDI",
+                "SAVI", 
+                "TVDI", 
+                "VSWI", 
             ]
         },
     ],
@@ -297,31 +325,24 @@ module.exports = {
             ]
         },
         {
-            text: 'carto',
+            text: 'plot',
             collapsable: false,
             children: [
                 "MapFrame",
-                "inres",
-            ]
-        },
-    ],
-
-    '/docs/UserGuide/sensors/': [
-        {
-            text: 'Start',
-            collapsable: false,
-            children: [
-                ''
+                "GeometryStyles",
+                "TextStyles",
             ]
         },
         {
-            text: 'optical',
+            text: 'inres',
             collapsable: false,
             children: [
-                "optical/GF1_PMS", 
-                "optical/XMLMeta", 
+                "inres/Composs",
+                "inres/ScaleBar",
+                "inres/MarkerPath",
+                "inres/WorldLayer",
+                "inres/WorldDataset",
             ]
         },
     ],
-
 }

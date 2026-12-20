@@ -21,6 +21,7 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Axis used for data interpolation. By default (None), if the data is less than 3 dimensions, the first dimension is the axis; if the data is higher than 3 dimensions, the penultimate dimension is the axis.</p>
 <p style="margin-left: 2em;"><b>**kwargs. Additional arguments to pass to the interpolation function.</b></p>
 <p style="margin-left: 4em;">For example: method is 'polynomial' or 'spline', you need to set order (order), the default order is 3.</p>
+
 ## Formula
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
@@ -47,3 +48,19 @@ first or last valid value:</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Series||DataFrame returns the input type; list||tuple||array returns an array</code>. </p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma.math import prepro
+
+data = [12.0, -9999, 18.5, 20.0, -9999, 25.5]
+filled = prepro.fill_nodata(data, nodatas = -9999)
+print(filled.round(2))
+```
+
+```text
+[12.   15.25 18.5  20.   22.75 25.5 ]
+```

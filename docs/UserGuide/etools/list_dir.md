@@ -14,3 +14,19 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Whether match any files and zero or more directories and subdirectories.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bytes</code>. </p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import etools, sample_data
+
+dem = sample_data.path('dem')
+files = etools.list_dir(dem)
+print(len(files), files[0].split('\\')[-1])
+```
+
+```text
+1 grid_dem.tif
+```

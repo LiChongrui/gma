@@ -42,7 +42,6 @@ module.exports =  [
                 children: [
                     {text: 'etools', link: '/docs/UserGuide/etools/'},
                     {text: 'const', link: '/docs/UserGuide/const/'},
-                    {text: 'sensors', link: '/docs/UserGuide/sensors/'},
                 ]
             }, 
         ]

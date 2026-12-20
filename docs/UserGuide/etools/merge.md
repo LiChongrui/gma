@@ -16,3 +16,19 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Other parameters passed to translate.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Layer</code>. </p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import etools, gio, sample_data
+
+ly = gio.open_vector(sample_data.path('counties'))
+merged = etools.merge([ly, ly], 'counties_merged.gpkg')
+print(len(merged))
+```
+
+```text
+12
+```

@@ -1,11 +1,40 @@
 ---
 title: Contents
-date: 2026-11-20
+date: 2026-12-21
 ---
 
+`gma.carto` draws a map: one frame holds the axes, the layer stack and the decorations, and the style tables decide how the geometry and the labels look.
 
-All items(functions/classes/consts) in this module are as follows:
-|No.|item|type|introduce|
-|---|---|---|---|
-|1|[carto.MapFrame](/docs/UserGuide/carto/MapFrame.html)|class|Like ArcGIS, create a map frame to draw a map.|
-|2|[carto.inres](/docs/UserGuide/carto/inres.html)|const|Built-in mapping elements: Composs, ScaleBar, MarkerPath, WorldLayer and WorldDataset.|
+`MapFrame` opens the frame, `add_vector` and `add_raster` put a layer on it, `add_graticule`, `add_appearance` and `set_border` decorate it, and `savefig` of the frame axes writes it out. `GeometryStyles` and `TextStyles` are the two style tables; the `inres` namespace holds the built-in appearance classes, marker shapes and the world base layers and datasets.
+
+|Item|Type|Description|
+|---|---|---|
+|[carto.MapFrame](/docs/UserGuide/carto/MapFrame.html)|class|A map frame that holds the axes, the layers and the decorations.|
+|[carto.GeometryStyles](/docs/UserGuide/carto/GeometryStyles.html)|class|Style table of vector geometries: polygons, lines and points.|
+|[carto.TextStyles](/docs/UserGuide/carto/TextStyles.html)|class|Style table of texts: font, color, size and position.|
+|[carto.inres.Composs](/docs/UserGuide/carto/inres/Composs.html)|const|Built-in compass appearances: Normal1, Normal2, Normal3.|
+|[carto.inres.ScaleBar](/docs/UserGuide/carto/inres/ScaleBar.html)|const|Built-in scale bar appearances: Normal1.|
+|[carto.inres.MarkerPath](/docs/UserGuide/carto/inres/MarkerPath.html)|const|Custom marker shapes: Flower, Spiral, Heart, Gear, Infinity.|
+|[carto.inres.WorldLayer](/docs/UserGuide/carto/inres/WorldLayer.html)|const|World base layers: Country, Land, Ocean, River and Lake.|
+|[carto.inres.WorldDataset](/docs/UserGuide/carto/inres/WorldDataset.html)|const|World base datasets: DEM and NaturalEarth.|
+
+## Example
+
+```python
+from gma.carto import inres
+from gma.carto.plot import MapFrame
+
+mf = MapFrame(bounds = [72, 16, 136, 54])
+pv = mf.add_vector(inres.WorldLayer.Country)
+gl = mf.add_graticule(lon_range = range(70, 140, 15),
+                      lat_range = range(15, 60, 10))
+tk = gl.set_ticks()
+lb = gl.set_labels()
+print(mf, len(pv.info))
+print(sorted(tk['bottom'])[:3])
+```
+
+```text
+<MapFrame:WGS 84> 22
+[85, 100, 115]
+```

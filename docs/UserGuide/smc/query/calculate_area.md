@@ -15,6 +15,7 @@ date: 2026-08-15
 <p style="margin-left: 2em;"><b>unit </b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'square meter'</span>. </p>
 <p style="margin-left: 4em;">The unit in which to calculate the area result.</p>
 <p style="margin-left: 4em;">Other supported units: 'square meter', 'square millimeter', 'square centimeter', 'square decimeter', 'square kilometer', 'hectare', 'acre', 'mu'.</p>
+
 ## Formula
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
@@ -49,3 +50,19 @@ the square meters per unit:</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma.smc import query
+
+pts = [(93.98, 39.49), (94.01, 39.49), (94.01, 39.51), (93.98, 39.51)]
+area = query.calculate_area(pts, unit = 'hectare')
+print(round(area, 1), 'ha')
+```
+
+```text
+571.8 ha
+```

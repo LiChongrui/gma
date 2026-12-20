@@ -14,6 +14,7 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Coordinate system. Can be EPSG, WKT, Proj4, and other types of coordinate characters or CoordinateReferenceSystem class.</p>
 <p style="margin-left: 2em;"><b>out_crs </b> = <code style="text-indent: 0em;">str||int||CoordinateReferenceSystem</code>. <span style="color:#48566B;"> Default 'WGS84'</span>. </p>
 <p style="margin-left: 4em;">Coordinate system. Can be EPSG, WKT, Proj4, and other types of coordinate characters or CoordinateReferenceSystem class.</p>
+
 ## Formula
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
@@ -34,3 +35,20 @@ coordinate reference systems.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma.smc import query
+
+pts = [(93.98, 39.49), (94.01, 39.51)]
+utm = query.coord_transform(pts, out_crs = 'EPSG:32646')
+print(utm.round(1))
+```
+
+```text
+[[ 584272.3 4371613.1]
+ [ 586827.2 4373861.2]]
+```

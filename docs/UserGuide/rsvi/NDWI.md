@@ -11,6 +11,7 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Green light band data.</p>
 <p style="margin-left: 2em;"><b>nir</b>: <code style="text-indent: 0em;">array</code>. </p>
 <p style="margin-left: 4em;">Near-infrared band data.</p>
+
 ## Formula
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
@@ -27,3 +28,20 @@ $$
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma.rsvi import index
+
+green = [0.10, 0.14, 0.19, 0.24, 0.28]
+nir = [0.32, 0.45, 0.58, 0.66, 0.71]
+ndwi = index.NDWI(green, nir)
+print(ndwi.round(3))
+```
+
+```text
+[-0.524 -0.525 -0.506 -0.467 -0.434]
+```

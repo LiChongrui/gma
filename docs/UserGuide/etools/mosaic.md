@@ -16,3 +16,23 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Other parameters passed to translate.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">DataSet</code>. </p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import etools, sample_data
+
+dem = sample_data.path('dem')
+wbox = (584180, 4370940, 585980, 4374540)
+ebox = (585980, 4370940, 587780, 4374540)
+west = etools.translate(dem, 'west.tif', output_bounds = wbox)
+east = etools.translate(dem, 'east.tif', output_bounds = ebox)
+ds = etools.mosaic([west, east], 'mosaic.tif')
+print(ds.shape)
+```
+
+```text
+(1, 120, 120)
+```

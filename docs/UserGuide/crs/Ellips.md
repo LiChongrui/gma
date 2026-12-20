@@ -1,6 +1,6 @@
 ---
 title: Ellips
-date: 2026-11-20
+date: 2026-12-20
 ---
 
 <p style="font-size: 120%;font-weight: bold;">gma.crs.Ellips</p><span style="background-color:#EFF0FC;display: block;line-height:1.6;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[const] </span><span style="color: #616AE5; font-weight: bold;font-size: 150%;">Ellips</span></span>

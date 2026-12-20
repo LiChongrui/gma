@@ -25,6 +25,7 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Surface algorithm. May be 'Horn' or 'ZevenbergenThorne'.</p>
 <p style="margin-left: 2em;"><b>**kwargs</b>: </p>
 <p style="margin-left: 4em;">Other parameters passed to translate.</p>
+
 ## Formula
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
@@ -54,3 +55,19 @@ northward elevation gradients from the selected Horn or ZevenbergenThorne algori
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">DataSet</code>. </p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import etools, sample_data
+
+dem = sample_data.path('dem')
+ds = etools.slope(dem, 'slope.tif')
+print(ds.shape, round(ds.stats['Band1']['max'], 1))
+```
+
+```text
+(1, 120, 120) 4.6
+```

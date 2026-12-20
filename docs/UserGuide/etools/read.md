@@ -11,3 +11,19 @@ date: 2026-08-15
 <p style="margin-left: 4em;">The input file path.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bytes</code>. </p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import etools, sample_data
+
+dem = sample_data.path('dem')
+data = etools.read(dem)
+print(len(data))
+```
+
+```text
+22104
+```

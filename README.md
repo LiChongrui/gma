@@ -12,7 +12,7 @@ bannerBrand:
   tagline: A Python package for rapid processing, analysis, and cartographic visualization of geospatial and meteorological data.
 
   buttons:
-    - { text: Explore Latest → gma 3.0.3, link: '/docs/Introduce.html#included-features' }
+    - { text: Explore Latest → gma 3.0.6, link: '/docs/Introduce.html#included-features' }
     - { text: Learn GMA, link: '/docs/Introduce', type: 'plain' }
 
 features:
@@ -30,11 +30,11 @@ footer:
 
 ## <strong>Quick Start</strong>
 
-### Install（bash）
+### Install (bash)
 ```bash
 pip install gma
 ```
-### Import（IDE）
+### Import (IDE)
 ```python
 ## Import selected modules
 from gma import climet, crs, driver, gio, math, rsvi, smc, etools, env, const
@@ -54,8 +54,9 @@ import numpy as np
 fig = plt.figure(dpi = 300)
 ax = fig.add_subplot()
 
-# Create a Bonne projection coordinate system with a central meridian of 112°E
-proj = crs.ProjectedCoordinateSystem(proj_method = crs.ProjMethods.Bonne(central_meridian = 112))
+# Create a Bonne projection system, central meridian 112°E
+bonne = crs.ProjMethods.Bonne(central_meridian = 112)
+proj = crs.ProjectedCoordinateSystem(proj_method = bonne)
 
 # 0. Create a map frame for cartography
 mf = plot.MapFrame(ax = ax, crs = proj)
@@ -65,10 +66,12 @@ xly = inres.WorldLayer.Country
 np.random.seed(4)
 colors = np.random.uniform(size = (len(xly), 4))
 
-ml1 = mf.add_vector(xly, facecolors = colors, edgecolors = 'gray', linewidths = 0.1)
+ml1 = mf.add_vector(xly, facecolors = colors,
+                    edgecolors = 'gray', linewidths = 0.1)
 
 # 2. Add graticules
-gtl = mf.add_graticule(lon_range = range(-180, 180, 30), lat_range = range(-90, 90, 15), 
+gtl = mf.add_graticule(lon_range = range(-180, 180, 30),
+                       lat_range = range(-90, 90, 15),
                        linewidths = 0.2, ls = (6, (6, 6)))
 # 2.1 Set the graticule frame border
 ol = gtl.set_outline(linewidths = 0.5)

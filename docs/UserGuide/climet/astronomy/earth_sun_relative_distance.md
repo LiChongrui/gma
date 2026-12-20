@@ -32,31 +32,21 @@ its <b>reciprocal</b>.</p>
 
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">References:</p>
+
+<p style="text-indent: 2em;">Allen, Richard et al (1998) Crop evapotranspiration - Guidelines for computing crop water requirements - FAO Irrigation and drainage paper 56 ISBN 92-5-104219-5</p>
+
 ## Example
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
-from gma import climet
-import numpy as np
+from gma.climet import astronomy
 
-for day in (1, 172, 355):
-    value = np.asarray(climet.astronomy.earth_sun_relative_distance(day)).ravel()[0]
-    print('day %3d -> %.6f' % (day, value))
-
-days = np.arange(1, 366)
-dr = np.asarray(climet.astronomy.earth_sun_relative_distance(days)).ravel()
-print('min %.4f at day %d, max %.4f at day %d'
-      % (dr.min(), days[np.argmin(dr)], dr.max(), days[np.argmax(dr)]))
+day = [15, 46, 74, 105, 135]
+print(astronomy.earth_sun_relative_distance(day).round(3))
 ```
 
 ```text
-day   1 -> 0.968059
-day 172 -> 1.033552
-day 355 -> 0.968511
-min 0.9681 at day 365, max 1.0341 at day 182
+[0.969 0.977 0.99  1.008 1.023]
 ```
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">References:</p>
-
-<p style="text-indent: 2em;">Allen, Richard et al (1998) Crop evapotranspiration - Guidelines for computing crop water requirements - FAO Irrigation and drainage paper 56 ISBN 92-5-104219-5</p>

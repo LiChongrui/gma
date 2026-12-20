@@ -11,6 +11,7 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Near-infrared band data.</p>
 <p style="margin-left: 2em;"><b>swir</b>: <code style="text-indent: 0em;">array</code>. </p>
 <p style="margin-left: 4em;">Short-wave red band data.</p>
+
 ## Formula
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
@@ -27,3 +28,20 @@ $$
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma.rsvi import index
+
+nir = [0.32, 0.45, 0.58, 0.66, 0.71]
+swir = [0.18, 0.22, 0.30, 0.38, 0.45]
+ndbi = index.NDBI(nir, swir)
+print(ndbi.round(3))
+```
+
+```text
+[-0.28  -0.343 -0.318 -0.269 -0.224]
+```

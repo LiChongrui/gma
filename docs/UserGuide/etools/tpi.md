@@ -5,7 +5,7 @@ date: 2026-08-15
 
 <p style="font-size: 120%;font-weight: bold;">gma.etools.tpi</p><span style="background-color:#F4F4F5;display: block;line-height:1.5;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[function] </span><span style="color: #616AE5; font-weight: bold;font-size: 125%;">tpi</span><span style="font-style: italic; color: black;font-size: 120%;">(in_src, out_dst, compute_edges = <span style="color:#48566B">None</span>, band = <span style="color:#48566B">1</span>, **kwargs):</span></span>
 
-<p>Calculate Terrain Ruggedness Index from any supported DEM raster file!</p>
+<p>Calculate Topographic Position Index from any supported DEM raster file!</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
 <p style="margin-left: 2em;"><b>in_src</b>: <code style="text-indent: 0em;">str</code>. </p>
 <p style="margin-left: 4em;">The input raster file path.</p>
@@ -19,6 +19,7 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Number of the element calculation band. Start with 1.</p>
 <p style="margin-left: 2em;"><b>**kwargs</b>: </p>
 <p style="margin-left: 4em;">Other parameters passed to translate.</p>
+
 ## Formula
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
@@ -39,3 +40,19 @@ minus the mean of the eight neighbors.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">DataSet</code>. </p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import etools, sample_data
+
+dem = sample_data.path('dem')
+ds = etools.tpi(dem, 'tpi.tif')
+print(ds.shape, round(ds.stats['Band1']['max'], 1))
+```
+
+```text
+(1, 120, 120) 0.2
+```

@@ -24,6 +24,7 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Invalid value in land surface temperature data.</p>
 <p style="margin-left: 2em;"><b>out_nodata </b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default -1.0</span>. </p>
 <p style="margin-left: 4em;">Invalid values in TVDI results. The value of the corresponding position of vi_nodata and lst_nodata will also be changed to out_nodata.</p>
+
 ## Formula
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
@@ -46,7 +47,7 @@ of the fitted wet-edge line.</p>
 <p style="margin-left: 2em;"><b>a<sub>d</sub></b>, <b>b<sub>d</sub></b>: slope and intercept
 of the fitted dry-edge line.</p>
 <p style="margin-left: 2em;">The wet and dry edges are fitted with a first-degree polynomial
-in each vegetation-index bin. The temperature vegetation dryness index is:</p>
+in each vegetation-index bin, and the index is read between the two edges.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">namedtuple</code>. </p>
@@ -58,3 +59,20 @@ in each vegetation-index bin. The temperature vegetation dryness index is:</p>
 <p style="margin-left: 4em;">wet_b: Wet side equation constants.</p>
 <p style="margin-left: 4em;">dry_a: Dry side equation coefficients.</p>
 <p style="margin-left: 4em;">dry_b: Dry side equation constants</p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma.rsvi import index
+
+vi = [0.2 + 0.06 * i for i in range(9) for j in range(9)]
+lst = [296 + 0.8 * i + 2.0 * j for i in range(9) for j in range(9)]
+t = index.TVDI(vi, lst)
+print(t.TVDI.round(2)[:9])
+```
+
+```text
+[0.01 0.13 0.26 0.38 0.51 0.63 0.76 0.88 1.01]
+```

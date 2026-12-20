@@ -22,6 +22,7 @@ agg_fun = func
 ```
 
 <p style="margin-left: 4em;">in_ar: Input NumPy arrays with region shape and a masked use in_ds nodata.</p>
+
 ## Formula
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
@@ -44,3 +45,26 @@ feature j, with input nodata masked out.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">DataFrame</code>. </p>
+<p style="margin-left: 4em;">One row per feature, indexed by the feature id, with a single column statistics.</p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio, sample_data
+from gma.smc import extraction
+
+counties = gio.open_vector(sample_data.path('counties'))
+lst = gio.open_raster(sample_data.path('lst'))
+
+def mean(ar):
+    return ar.mean()
+
+tb = extraction.zonal_statistics(counties, lst, agg_fun = mean)
+print(tb['statistics'].round(1).to_numpy())
+```
+
+```text
+[302.2 300.2 298.9 299.2 297.2 295.9]
+```

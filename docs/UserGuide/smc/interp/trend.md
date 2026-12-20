@@ -20,6 +20,7 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Polynomial order.</p>
 <p style="margin-left: 2em;"><b>crs </b> = <code style="text-indent: 0em;">str||int||CoordinateReferenceSystem</code>. <span style="color:#48566B;"> Default None</span>. </p>
 <p style="margin-left: 4em;">Coordinate system. Can be EPSG, WKT, Proj4, and other types of coordinate characters or CoordinateReferenceSystem.</p>
+
 ## Formula
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
@@ -47,3 +48,26 @@ are used:</p>
 <p style="margin-left: 4em;">Contains data (data), affine transformation (geo_transform) and the estimated covariance (PCOV) of the polynomial coefficients.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">References:</p>
 <p style="text-indent: 2em;">[1] K. Vugrin et al. Confidence region estimation techniques for nonlinear regression in groundwater flow: Three case studies. Water Resources Research, Vol. 43, W03423, doi:10.1029/2005WR004804.</p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import sample_data
+from gma.smc import interp
+
+sites = sample_data.get('sites')
+pts = list(zip(sites.data['x'], sites.data['y']))
+pr = list(sites.data['pr'])
+extent = (584000, 4371000, 588000, 4374600)
+grid = interp.trend(pts, pr, bounds = extent,
+                    resolution = 10, crs = 'EPSG:32646')
+print(grid.data.shape)
+print(grid.data[180, 200:203].round(1))
+```
+
+```text
+(360, 400)
+[260.8 260.8 260.8]
+```

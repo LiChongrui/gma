@@ -16,6 +16,7 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Supported methods include: 'pearson', 'kendall', 'spearman'.</p>
 <p style="margin-left: 2em;"><b>axis </b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 0</span>. </p>
 <p style="margin-left: 4em;">The axis to use for calculations.</p>
+
 ## Formula
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
@@ -51,3 +52,22 @@ in the two variables.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">namedtuple</code>. </p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import sample_data
+from gma.math import evaluation
+
+d = sample_data.get('monthly')
+pr = d.data['pr']
+pet = d.data['et0_fao']
+cb = evaluation.corrcoef(pr, pet)
+print('r %.3f  p %.2e' % (cb.value, cb.p))
+```
+
+```text
+r 0.511  p 2.67e-25
+```

@@ -1,6 +1,6 @@
 ---
 title: Introduce
-date: 2023-08-20
+date: 2026-12-21
 subSidebar: false
 ---
 <p style = "text-indent: 0em;"><strong  style = "color:#616AE5; size=3.5;">Geographic and Meteorological Analysis (gma)</strong>
@@ -14,11 +14,13 @@ GMA development ***draws on the operational logic and features of ArcGIS and QGI
 
 ::: warning
 
-GMA versions 1.x, 2.x, and 3.x are mutually incompatible! Versions 1.x and 2.x are no longer maintained.  **All content on this site is for version 3.x**.
+GMA versions 1.x, 2.x, and 3.x are mutually incompatible! Versions 1.x and 2.x are no longer maintained.  **All content on this site is for version 3.x**, and the current release is **gma 3.0.6**.
 
 :::
 
 > + [**gio:** Raster/Vector Data Processing.](/docs/UserGuide/gio/) Includes reading and processing raster data, vector data, and geodatabases, ...
+> 
+> + [**driver:** Data Source Drivers.](/docs/UserGuide/driver/) Includes the drivers that open, create and copy raster and vector files, ...
 > 
 > + [**crs:** Coordinate Reference System.](/docs/UserGuide/crs/) Includes coordinate system, datum/ellipsoid, projection method creation, ...
 > 
@@ -26,13 +28,15 @@ GMA versions 1.x, 2.x, and 3.x are mutually incompatible! Versions 1.x and 2.x a
 > 
 > + [**etools:** Extension Tools.](/docs/UserGuide/etools/) Includes surface analysis, image correction, mosaic, merge, ...
 > 
-> + [**carto:**  Cartography.](/docs/UserGuide/carto/) Includes raster and vector data plotting, as well as generation of north arrows, scale bars, ...
+> + [**carto:** Cartography.](/docs/UserGuide/carto/) Includes raster and vector data plotting, as well as generation of north arrows, scale bars, ...
 > 
 > + [**math:** Mathematical Operations.](/docs/UserGuide/math/) Includes data smoothing, evaluation, filtering, stretching, enhancement, ...
 > 
 > + [**climet:** Climatic and Meteorological Index Calculation.](/docs/UserGuide/climet/) Includes climate indices, potential evapotranspiration, ...
 > 
-> + [**rsvi:** Remote Sensing Vegetation Indices](/docs/UserGuide/rsvi/) Includes calculation of remote sensing vegetation indices, ...
+> + [**rsvi:** Remote Sensing Vegetation Indices.](/docs/UserGuide/rsvi/) Includes calculation of remote sensing vegetation indices, ...
+> 
+> + [**const:** Constants.](/docs/UserGuide/const/) Includes the field, geometry, data type and resample constants shared by every module, ...
 
 ## Original Intent
 

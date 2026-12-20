@@ -32,30 +32,21 @@ internally from the latitude and the day of the year.</p>
 
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">References:</p>
+
+<p style="text-indent: 2em;">Allen, Richard et al (1998) Crop evapotranspiration - Guidelines for computing crop water requirements - FAO Irrigation and drainage paper 56 ISBN 92-5-104219-5</p>
+
 ## Example
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
-from gma import climet
-import numpy as np
+from gma.climet import astronomy
 
-lat = 43.8256
-for day in (1, 172, 355):
-    value = np.asarray(climet.astronomy.day_light_hours(day, lat)).ravel()[0]
-    print('day %3d -> %.4f h' % (day, value))
-
-dl = np.asarray(climet.astronomy.day_light_hours(np.arange(1, 366), lat)).ravel()
-print('annual mean %.4f h' % dl.mean())
+day = [15, 46, 74, 105, 135]
+print(astronomy.day_light_hours(day, 39.5).ravel().round(2))
 ```
 
 ```text
-day   1 -> 8.7982 h
-day 172 -> 15.2779 h
-day 355 -> 8.7223 h
-annual mean 12.0000 h
+[ 9.51 10.51 11.7  13.06 14.18]
 ```
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">References:</p>
-
-<p style="text-indent: 2em;">Allen, Richard et al (1998) Crop evapotranspiration - Guidelines for computing crop water requirements - FAO Irrigation and drainage paper 56 ISBN 92-5-104219-5</p>

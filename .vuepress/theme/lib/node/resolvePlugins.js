@@ -44,7 +44,9 @@ export const resolveBuildInPlugins = (themeConfig) => {
         pagePlugin([...pages, ...(themeConfig.pages || [])], themeConfig),
         searchPlugin({ hotKeys: [{ key: 's', ctrl: true }] }),
         mediumZoomPlugin({ zoomOptions: { background: 'inherit' } }),
-        activeHeaderLinksPlugin({ headerLinkSelector: 'a.page-catalog-item' }),
+        // The offset must match the anchor offset in `.vuepress/client.ts`, so the
+        // catalog highlights the heading that the jump put under the navbar.
+        activeHeaderLinksPlugin({ headerLinkSelector: 'a.page-catalog-item', offset: 88 }),
         containerPlugin(resolveContainerOptions('tip', themeConfig)),
         containerPlugin(resolveContainerOptions('info', themeConfig)),
         containerPlugin(resolveContainerOptions('warning', themeConfig)),

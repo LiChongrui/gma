@@ -15,6 +15,7 @@ date: 2026-08-15
 <p style="margin-left: 2em;"><b>unit </b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'meter'</span>. </p>
 <p style="margin-left: 4em;">The unit in which to calculate the distance result.</p>
 <p style="margin-left: 4em;">Other supported units: 'decimeter', 'centimeter', 'millimeter', 'micron', 'picometer', 'fermi', 'kilometer', 'inch', 'foot', 'yard', 'mile', 'mil', 'point', 'survey foot', 'survey mile', 'nautical mile', 'angstrom', 'astronomical unit', 'light year', 'parsec'.</p>
+
 ## Formula
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
@@ -52,3 +53,19 @@ the meters per unit:</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma.smc import query
+
+pts = [(93.98, 39.49), (94.01, 39.49)]
+dist = query.calculate_distance(pts)
+print(round(dist, 1), 'm')
+```
+
+```text
+2573.0 m
+```

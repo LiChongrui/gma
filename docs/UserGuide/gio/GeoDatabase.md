@@ -1,432 +1,307 @@
 ---
 title: GeoDatabase
-date: 2026-08-15
+date: 2026-12-20
 ---
 
 <p style="font-size: 120%;font-weight: bold;">gma.gio.GeoDatabase</p><span style="background-color:#EFF0FC;display: block;line-height:1.6;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[class] </span><span style="color: #616AE5; font-weight: bold;font-size: 150%;">GeoDatabase</span><span style="font-style: italic; color: black;font-size: 130%;">(data = <span style="color:#48566B">None</span>, driver = <span style="color:#48566B">None</span>, out_dst = <span style="color:#48566B">None</span>):</span></span>
 
-<p>Initialize a GeoDatabase object.</p>
+<p>A file holding one or more layers or datasets.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>data </b> = <code style="text-indent: 0em;">None||str</code>. <span style="color:#48566B;"> Default None</span>. </p>
-<p style="margin-left: 4em;">If None, create a new empty GeoDatabase. If str, open the file path as GeoDatabase.</p>
-<p style="margin-left: 2em;"><b>driver </b> = <code style="text-indent: 0em;">str||None</code>. <span style="color:#48566B;"> Default None</span>. </p>
-<p style="margin-left: 4em;">If data is None, the driver name to create the GeoDatabase.</p>
-<p style="margin-left: 2em;"><b>out_dst </b> = <code style="text-indent: 0em;">str||None</code>. <span style="color:#48566B;"> Default None</span>. </p>
-<p style="margin-left: 4em;">If data is None, the output file path to create the GeoDatabase.</p>
+<p style="margin-left: 2em;"><b>data</b> = <code style="text-indent: 0em;">str, GeoDatabase or None</code>. <span style="color:#48566B;"> Default None</span>. </p>
+<p style="margin-left: 4em;">File to open, or an existing GeoDatabase. None for a new empty</p>
+<p style="margin-left: 4em;">database.</p>
+<p style="margin-left: 2em;"><b>driver</b> = <code style="text-indent: 0em;">str or None</code>. <span style="color:#48566B;"> Default None</span>. </p>
+<p style="margin-left: 4em;">Driver of the new database. Only used when data is None.</p>
+<p style="margin-left: 2em;"><b>out_dst</b> = <code style="text-indent: 0em;">str or None</code>. <span style="color:#48566B;"> Default None</span>. </p>
+<p style="margin-left: 4em;">Output file of the new database. Only used when data is None.</p>
+
+<p>A database is also a sequence of its items: <code>gdb[i]</code>, <code>gdb['name']</code> and iteration give raster datasets first, then vector layers.</p>
 
 ## Example
 
+
 ```python
-from gma import gio
+from gma import gio, sample_data
 
-gdb = gio.open_file('NewGDB.gpkg')       # the real GeoPackage from the sample data
+gdb = gio.open_file(sample_data.path('counties'))
 
-print('driver:', gdb.driver)
-print('layers:', gdb.layer_names)
-print('count :', gdb.layer_count)
+print('name    :', gdb.name)
+print('driver  :', gdb.driver)
+print('layers  :', gdb.layer_names, gdb.layer_count)
+print('datasets:', gdb.dataset_names, gdb.dataset_count)
 ```
 
 ```text
-driver: GPKG - Vector
-layers: ['New_Australia', 'Australia']
-count : 2
+name    : vec_counties
+driver  : ESRI Shapefile - Vector
+layers  : ['vec_counties'] 1
+datasets: [] 0
 ```
 
 ## Method
 
 ### add_layer<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(layer, new_name = None, over_write = False, **kwargs)</span>
 
-<p>Add Layer to GeoDataBase.</p>
+<p>Add a layer to this database.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
-<p style="margin-left: 2em;"><b>GMALayer</b>: <code style="text-indent: 0em;">Layer</code>. </p>
-<p style="margin-left: 4em;">Another GMA Layer!</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>new_name </b> = <code style="text-indent: 0em;">str||None</code>. <span style="color:#48566B;"> Default None</span>. </p>
-<p style="margin-left: 4em;">The new name of the added Layer. Default is the added Layer's name.</p>
-<p style="margin-left: 2em;"><b>OverWrite </b> = <code style="text-indent: 0em;">bool</code>. <span style="color:#48566B;"> Default False</span>. </p>
-<p style="margin-left: 4em;">Whether to force overwrite the layer with the same name.</p>
+<p style="margin-left: 2em;"><b>layer</b>: <code style="text-indent: 0em;">Layer</code>. </p>
+<p style="margin-left: 4em;">The layer to add.</p>
 
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">None</code>. </p>
-<p style="margin-left: 4em;">Add the Layer in place. NOTE: gma 3.0.4.1 segfaults on this call.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+<p style="margin-left: 2em;"><b>new_name</b> = <code style="text-indent: 0em;">str or None</code>. <span style="color:#48566B;"> Default None</span>. </p>
+<p style="margin-left: 4em;">Name of the new layer inside the database. None for the name of</p>
+<p style="margin-left: 4em;">layer.</p>
+<p style="margin-left: 2em;"><b>over_write</b> = <code style="text-indent: 0em;">bool</code>. <span style="color:#48566B;"> Default False</span>. </p>
+<p style="margin-left: 4em;">Whether to replace a layer with the same name.</p>
+<p style="margin-left: 2em;"><b>**kwargs</b></p>
+<p style="margin-left: 4em;">Other options of the translation.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
-from gma import gio
+import os, tempfile
+from gma import gio, sample_data
 
-gdb = gio.open_file('NewGDB.gpkg')
-ly = gio.open_vector('Australia.shp')
+dst = os.path.join(tempfile.gettempdir(), 'gma_gdb_add.gpkg')
+if os.path.exists(dst):
+    os.remove(dst)
 
-gdb.add_layer(ly, new_name='australia_copy')
+gdb = gio.GeoDatabase(driver='GPKG', out_dst=dst)
+gdb.create_layer('cities', crs='WGS84', gtype='Point')
+
+ly = gio.open_vector(sample_data.path('counties'))
+gdb.add_layer(ly, new_name='counties')
+
 print(gdb.layer_names)
+print('counties:', len(gdb.get_layer('counties')))
 ```
 
 ```text
-Segmentation fault (gma 3.0.4.1 terminates the process before printing)
+['cities', 'counties']
+counties: 6
 ```
 
+### create_layer<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(name = None, crs = None, gtype = 'Polygon', options = {})</span>
 
-### create_layer<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(name = None, crs = None, gtype = "Polygon", options = {})</span>
-
-<p>Create a new layer in GeoDatabase.</p>
+<p>Create an empty layer in this database.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>name </b> = <code style="text-indent: 0em;">str||None</code>. <span style="color:#48566B;"> Default None</span>. </p>
-<p style="margin-left: 4em;">The name for the new layer. This should ideally not match any existing layer on the datasource. None for randint.</p>
-<p style="margin-left: 2em;"><b>crs </b> = <code style="text-indent: 0em;">int||str||CoordinateReferenceSystem</code>. <span style="color:#48566B;"> Default None</span>. </p>
-<p style="margin-left: 4em;">The coordinate system to use for the new layer, or None if no coordinate system is available.</p>
-<p style="margin-left: 2em;"><b>gtype </b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 'Polygon'</span>. </p>
-<p style="margin-left: 4em;">Geometry type for the layer. Use 'Polygon' if there are no constraints on the types geometry to be written.</p>
-<p style="margin-left: 2em;"><b>options </b> = <code style="text-indent: 0em;">dict||list</code>. <span style="color:#48566B;"> Default []</span>. </p>
-<p style="margin-left: 4em;">Driver-specific dict or list of `name=value` options.</p>
+<p style="margin-left: 2em;"><b>name</b> = <code style="text-indent: 0em;">str or None</code>. <span style="color:#48566B;"> Default None</span>. </p>
+<p style="margin-left: 4em;">Name of the new layer. None for a random name.</p>
+<p style="margin-left: 2em;"><b>crs</b> = <code style="text-indent: 0em;">str, int or CoordinateReferenceSystem</code>. <span style="color:#48566B;"> Default None</span>. </p>
+<p style="margin-left: 4em;">Coordinate system of the new layer. None for no CRS.</p>
+<p style="margin-left: 2em;"><b>gtype</b> = <code style="text-indent: 0em;">str or int</code>. <span style="color:#48566B;"> Default 'Polygon'</span>. </p>
+<p style="margin-left: 4em;">Geometry type of the new layer.</p>
+<p style="margin-left: 2em;"><b>options</b> = <code style="text-indent: 0em;">dict or list</code>. <span style="color:#48566B;"> Default []</span>. </p>
+<p style="margin-left: 4em;">Creation options of the layer, empty for the options of driver.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Layer</code>. </p>
-<p style="margin-left: 4em;">The newly created empty layer.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
+import os, tempfile
 from gma import gio
 
-gdb = gio.GeoDatabase(driver='GPKG', out_dst='new.gpkg')
-print('Before:', gdb.layer_names)
+dst = os.path.join(tempfile.gettempdir(), 'gma_gdb_create.gpkg')
+if os.path.exists(dst):
+    os.remove(dst)
 
-lyr = gdb.create_layer('cities', crs='WGS84', gtype='Point')
-print('After :', gdb.layer_names)
-print('Name  :', lyr.name, type(lyr).__name__, lyr.gtype)
+gdb = gio.GeoDatabase(driver='GPKG', out_dst=dst)
+print('before:', gdb.layer_names)
+
+ly = gdb.create_layer('cities', crs='WGS84', gtype='Point')
+print('after :', gdb.layer_names)
+print('layer :', ly.name, ly.gtype, ly.crs.name)
 ```
 
 ```text
-Before: []
-After : ['cities']
-Name  : cities Layer Point
+before: []
+after : ['cities']
+layer : cities Point WGS 84
 ```
-
 
 ### delete_layer<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(name_or_id)</span>
 
-<p>Delete a Layer in GeoDataBase.</p>
+<p>Delete one layer from this database.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
-<p style="margin-left: 2em;"><b>name_or_id</b>: <code style="text-indent: 0em;">int||str</code>. </p>
-<p style="margin-left: 4em;">Layer name or ID in GeoDataBase!</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">None</code>. </p>
-<p style="margin-left: 4em;">Delete the layer from the database in place.</p>
+<p style="margin-left: 2em;"><b>name_or_id</b>: <code style="text-indent: 0em;">int or str</code>. </p>
+<p style="margin-left: 4em;">Layer id or name in the database.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
+import os, tempfile
 from gma import gio
 
-gdb = gio.GeoDatabase(driver='GPKG', out_dst='delete.gpkg')
-gdb.create_layer('tmp_layer', crs='WGS84', gtype='Point')
-print('Before:', gdb.layer_names)
+dst = os.path.join(tempfile.gettempdir(), 'gma_gdb_delete.gpkg')
+if os.path.exists(dst):
+    os.remove(dst)
 
-gdb.delete_layer('tmp_layer')
-print('After :', gdb.layer_names)
+gdb = gio.GeoDatabase(driver='GPKG', out_dst=dst)
+gdb.create_layer('cities', crs='WGS84', gtype='Point')
+print('before:', gdb.layer_names)
+
+gdb.delete_layer('cities')
+print('after :', gdb.layer_names)
 ```
 
 ```text
-Before: ['tmp_layer']
-After : []
+before: ['cities']
+after : []
 ```
-
 
 ### get_dataset<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(name_or_id = 0)</span>
 
-<p>Get a Dataset in GeoDataBase.</p>
+<p>Get one raster dataset from this database.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>name_or_id </b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 0</span>. </p>
-<p style="margin-left: 4em;">Dataset ID or name in the GeoDataBase to get.</p>
+<p style="margin-left: 2em;"><b>name_or_id</b> = <code style="text-indent: 0em;">int or str</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Dataset id or name in the database.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Dataset</code>. </p>
-<p style="margin-left: 4em;">The raster dataset with the given name or ID.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
-from gma import gio
+from gma import gio, sample_data
 
-gdb = gio.open_file('NewGDB.gpkg')
-print('datasets:', gdb.dataset_names)
+gdb = gio.open_file(sample_data.path('dem'))
 
-try:
-    ds = gdb.get_dataset(0)
-except Exception as e:
-    print('get_dataset(0):', type(e).__name__, e)
+ds = gdb.get_dataset(0)
+print(type(ds).__name__, ds.name, ds.shape, ds.dtype)
 ```
 
 ```text
-datasets: []
-get_dataset(0): GMAError Cannot get the DataSet(0)
+Dataset grid_dem (1, 120, 120) Float32
 ```
-
 
 ### get_layer<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(name_or_id = 0)</span>
 
-<p>Get a Layer in GeoDatabase.</p>
+<p>Get one layer from this database.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>name_or_id </b> = <code style="text-indent: 0em;">int||str</code>. <span style="color:#48566B;"> Default 0</span>. </p>
-<p style="margin-left: 4em;">Layer id or name in the GeoDatabase to get.</p>
+<p style="margin-left: 2em;"><b>name_or_id</b> = <code style="text-indent: 0em;">int or str</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Layer id or name in the database.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Layer</code>. </p>
-<p style="margin-left: 4em;">The vector layer with the given name or ID.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
-from gma import gio
+from gma import gio, sample_data
 
-gdb = gio.open_file('NewGDB.gpkg')
+gdb = gio.open_file(sample_data.path('counties'))
 
-ly = gdb.get_layer('Australia')
-print(type(ly).__name__, ly.name, ly.gtype, len(ly))
-print('bounds:', tuple(round(v, 2) for v in ly.bounds))
+ly = gdb.get_layer('vec_counties')
+print(ly.name, ly.gtype, len(ly))
+print(tuple(round(v, 1) for v in ly.bounds))
 ```
 
 ```text
-Layer Australia Polygon 9
-bounds: (112.91, -43.62, 153.62, -10.05)
+vec_counties Polygon 6
+(584180.0, 4370940.0, 587780.0, 4374540.0)
 ```
-
 
 ### iteritems<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(category = None, **kwargs)</span>
 
-<p style="margin-left: 2em;">Iterate vector layers and raster datasets. --> <code style="text-indent: 0em;">iter</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">iter</code>. </p>
-<p style="margin-left: 4em;">Iterate over vector layers (0 / "Layer") or raster datasets ("Dataset").</p>
+<p>Iterate over layers and raster datasets.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+<p style="margin-left: 2em;"><b>category</b> = <code style="text-indent: 0em;">int, str or None</code>. <span style="color:#48566B;"> Default None</span>. </p>
+<p style="margin-left: 4em;">'Layer' or 0 for vector layers, 'Dataset' for raster datasets,</p>
+<p style="margin-left: 4em;">None for both.</p>
+<p style="margin-left: 2em;"><b>**kwargs</b></p>
+<p style="margin-left: 4em;">Passed to the reader of each item.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
-from gma import gio
+from gma import gio, sample_data
 
-gdb = gio.open_file('NewGDB.gpkg')
+gdb = gio.open_file(sample_data.path('dem'))
+gdb2 = gio.open_file(sample_data.path('counties'))
 
-for item in gdb.iteritems(0):            # 0 / 'Layer': vector layers
-    print(type(item).__name__, item.name, item.gtype, len(item))
+for item in gdb.iteritems('Dataset'):
+    print(type(item).__name__, item.name)
+
+for item in gdb2.iteritems(0):
+    print(type(item).__name__, item.name, len(item))
 ```
 
 ```text
-Layer New_Australia Polygon 18
-Layer Australia Polygon 9
+Dataset grid_dem
+Layer vec_counties 6
 ```
-
 
 ### query<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(expr, tran_opts = {}, **kwargs)</span>
 
-<p>Query the vector Layer with a SpatiaLite SQL expression.</p>
+<p>Query a layer of this database with an SQL expression.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
 <p style="margin-left: 2em;"><b>expr</b>: <code style="text-indent: 0em;">str</code>. </p>
 <p style="margin-left: 4em;">The sql(ite) query string to evaluate.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>tran_opts </b> = <code style="text-indent: 0em;">dict</code>. <span style="color:#48566B;"> Default {}</span>. </p>
-<p style="margin-left: 4em;">Other parameters passed to ._aio.layer.vector_translate.</p>
-<p style="margin-left: 2em;"><b>**kwargs</b>: </p>
-<p style="margin-left: 4em;">Other parameters passed to ._aio.vrt.VRTGeoDatabase.add_file.</p>
+
+<p style="margin-left: 2em;"><b>tran_opts</b> = <code style="text-indent: 0em;">dict</code>. <span style="color:#48566B;"> Default {}</span>. </p>
+
+<p style="margin-left: 4em;">Options of the translation that carries the result.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Layer</code>. </p>
-<p style="margin-left: 4em;">A new layer with the result of the SpatiaLite SQL query.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
-from gma import gio
+from gma import gio, sample_data
 
-gdb = gio.open_file('NewGDB.gpkg')
+gdb = gio.open_file(sample_data.path('counties'))
 
-res = gdb.query('SELECT * FROM Australia LIMIT 3')
-print(type(res).__name__, res.gtype, len(res))
-print('bounds:', tuple(round(v, 2) for v in res.bounds))
+res = gdb.query('SELECT * FROM vec_counties WHERE CODE > 3')
+print(res.gtype, len(res))
+print(tuple(round(v, 1) for v in res.bounds))
 ```
 
 ```text
-Layer Polygon 3
-bounds: (112.91, -38.07, 141.03, -10.97)
+Polygon 3
+(584180.0, 4370940.0, 587780.0, 4372740.0)
 ```
-
 
 ## Property
 
-### dataset_count
+|Property|Type|Description|
+| --- | --- | --- |
+| `name` | str | Name of this database |
+| `link` | str | Path of this database |
+| `driver` | VectorDriver | Driver of this database |
+| `files` | list | Files of this database |
+| `info` | dict | Source metadata of this database |
+| `layer_count` | int | Number of vector layers |
+| `layer_names` | list | Name of each vector layer |
+| `dataset_count` | int | Number of raster datasets |
+| `dataset_names` | list | Name of each raster dataset |
 
-<p style="margin-left: 2em;">Number of datasets. --> <code style="text-indent: 0em;">int</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
-from gma import gio
+import os
+from gma import gio, sample_data
 
-gdb = gio.open_file('NewGDB.gpkg')
+gdb = gio.open_file(sample_data.path('counties'))
 
-print(gdb.dataset_count)
+print('name    :', gdb.name)
+print('link    :', os.path.basename(gdb.link))
+print('driver  :', gdb.driver.name, gdb.driver.category)
+print('files   :', [os.path.basename(f) for f in gdb.files])
+print('layers  :', gdb.layer_count, gdb.layer_names)
+print('datasets:', gdb.dataset_count, gdb.dataset_names)
+print('info    :', gdb.info['driverShortName'], gdb.info['size'])
 ```
 
 ```text
-0
-```
-
-
-### dataset_names
-
-<p style="margin-left: 2em;">Names of datasets. --> <code style="text-indent: 0em;">list[str]</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-gdb = gio.open_file('NewGDB.gpkg')
-
-print(gdb.dataset_names)
-```
-
-```text
-[]
-```
-
-
-### driver
-
-<p style="margin-left: 2em;">Database driver. --> <code style="text-indent: 0em;">VectorDriver/RasterDriver</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-gdb = gio.open_file('NewGDB.gpkg')
-
-print(gdb.driver)
-```
-
-```text
-GPKG - Vector
-```
-
-
-### files
-
-<p style="margin-left: 2em;">GeoDatabase associated files. --> <code style="text-indent: 0em;">list[str]</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-gdb = gio.open_file('NewGDB.gpkg')
-
-print(gdb.files)
-```
-
-```text
-['NewGDB.gpkg']
-```
-
-
-### info
-
-<p style="margin-left: 2em;">Source metadata. --> <code style="text-indent: 0em;">dict</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-gdb = gio.open_file('NewGDB.gpkg')
-
-print('keys:', list(gdb.info.keys()))
-for key in ('description', 'driverShortName', 'driverLongName', 'size'):
-    print(key, ':', gdb.info[key])
-```
-
-```text
-keys: ['description', 'driverShortName', 'driverLongName', 'files', 'size', 'coordinateSystem', 'metadata', 'cornerCoordinates', 'bands', 'stac']
-description : NewGDB.gpkg
-driverShortName : GPKG
-driverLongName : GeoPackage
-size : [512, 512]
-```
-
-
-### layer_count
-
-<p style="margin-left: 2em;">Number of layers. --> <code style="text-indent: 0em;">int</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-gdb = gio.open_file('NewGDB.gpkg')
-
-print(gdb.layer_count)
-```
-
-```text
-2
-```
-
-
-### layer_names
-
-<p style="margin-left: 2em;">Name of Layers. --> <code style="text-indent: 0em;">list[str]</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-gdb = gio.open_file('NewGDB.gpkg')
-
-print(gdb.layer_names)
-```
-
-```text
-['New_Australia', 'Australia']
-```
-
-
-### link
-
-<p style="margin-left: 2em;">GeoDatabase path link. --> <code style="text-indent: 0em;">str</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-gdb = gio.open_file('NewGDB.gpkg')
-
-print(gdb.link)
-```
-
-```text
-NewGDB.gpkg
-```
-
-
-### name
-
-<p style="margin-left: 2em;">GeoDatabase Name. --> <code style="text-indent: 0em;">str</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-gdb = gio.open_file('NewGDB.gpkg')
-
-print(gdb.name)
-```
-
-```text
-NewGDB
+name    : vec_counties
+link    : vec_counties.shp
+driver  : ESRI Shapefile Vector
+files   : ['vec_counties.shp', 'vec_counties.shx', 'vec_counties.dbf', 'vec_counties.prj']
+layers  : 1 ['vec_counties']
+datasets: 0 []
+info    : ESRI Shapefile [512, 512]
 ```

@@ -1,204 +1,191 @@
 ---
 title: Geometry
-date: 2026-08-15
+date: 2026-12-20
 ---
 
 <p style="font-size: 120%;font-weight: bold;">gma.gio.Geometry</p><span style="background-color:#EFF0FC;display: block;line-height:1.6;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[class] </span><span style="color: #616AE5; font-weight: bold;font-size: 150%;">Geometry</span><span style="font-style: italic; color: black;font-size: 130%;">(data = <span style="color:#48566B">None</span>, gtype = <span style="color:#48566B">None</span>, crs = <span style="color:#48566B">None</span>):</span></span>
 
-<p>Create a Geometry object.</p>
+<p>Geometry of vector data: a point, a line, a polygon or a collection.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>data </b> = <code style="text-indent: 0em;">str||list||None</code>. <span style="color:#48566B;"> Default None</span>. </p>
-<p style="margin-left: 4em;">The data to create the geometry from. It can be:</p>
-<p style="margin-left: 4em;">- None: create an empty geometry of type gtype.</p>
-<p style="margin-left: 4em;">- str: a string representation of the geometry in WKT, GeoJSON, GML, etc.</p>
-<p style="margin-left: 4em;">- list, tuple or np.ndarray: a collection of points to create the geometry from.</p>
-<p style="margin-left: 2em;"><b>gtype </b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default None</span>. </p>
-<p style="margin-left: 4em;">The geometry type to create. It can be 'Point', 'LineString', 'Polygon', etc.</p>
-<p style="margin-left: 4em;">This parameter is required if data is a list, tuple or np.ndarray.</p>
-<p style="margin-left: 2em;"><b>crs </b> = <code style="text-indent: 0em;">str||int||None</code>. <span style="color:#48566B;"> Default None</span>. </p>
-<p style="margin-left: 4em;">The projection of the geometry. If None, no projection is set.</p>
+<p style="margin-left: 2em;"><b>data</b> = <code style="text-indent: 0em;">str, bytes, list, tuple, np.ndarray or None</code>. <span style="color:#48566B;"> Default None</span>. </p>
+<p style="margin-left: 4em;">Input of the geometry:</p>
+<p style="margin-left: 4em;">- None: an empty geometry of type gtype.</p>
+<p style="margin-left: 4em;">- str: WKT, GeoJSON or GML text.</p>
+<p style="margin-left: 4em;">- bytes: well-known binary.</p>
+<p style="margin-left: 4em;">- list, tuple or np.ndarray: coordinates of the geometry.</p>
+<p style="margin-left: 2em;"><b>gtype</b> = <code style="text-indent: 0em;">str or int</code>. <span style="color:#48566B;"> Default None</span>. </p>
+<p style="margin-left: 4em;">Geometry type, e.g. 'Point', 'LineString' or 'Polygon'. Required</p>
+<p style="margin-left: 4em;">when data holds coordinates.</p>
+<p style="margin-left: 2em;"><b>crs</b> = <code style="text-indent: 0em;">str, int or None</code>. <span style="color:#48566B;"> Default None</span>. </p>
+<p style="margin-left: 4em;">Coordinate system of the geometry. None for no coordinate system.</p>
+
+<p>A geometry is also a sequence of its sub-geometries: <code>gm[i]</code> and iteration visit them in order.</p>
 
 ## Example
 
-```python
-from gma import gio
 
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print(g.gtype, len(g))
-print(tuple(round(v, 2) for v in g.bounds))
+```python
+from gma import gio, sample_data
+
+gm = gio.open_vector(sample_data.path('counties'))[0].geom
+
+print(gm, gm.gtype, gm.dim)
+print(gm.crs.name)
+print([round(v) for v in gm.bounds])
 ```
 
 ```text
-MultiPolygon 5
-(112.91, -35.1, 129.0, -13.74)
+<Geometry: Polygon> Polygon XY
+WGS 84 / UTM zone 46N
+[584180, 4372740, 585380, 4374540]
 ```
 
 ## Method
 
 ### add_geometry<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
-
 <p>Add a geometry to this geometry.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
 <p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
 <p style="margin-left: 4em;">The other geometry to add.</p>
 
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">None</code>. </p>
-<p style="margin-left: 4em;">Modify the geometry in place.</p>
-
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import gio
 
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-other = gio.open_vector('Australia.shp').get_feature(9).geom
-print('Before:', len(g))
-g.add_geometry(other)
-print('After :', len(g))
+gm = gio.Geometry('MULTIPOINT (0 0)')
+gm.add_geometry(gio.Geometry('POINT (1 2)'))
+
+print(gm.to_str(), len(gm))
 ```
 
 ```text
-Before: 5
-After : 5
+MULTIPOINT (0 0,1 2) 2
 ```
-
 
 ### add_point<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(point)</span>
-
 <p>Add a point to this geometry.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
-<p style="margin-left: 2em;"><b>point</b>: <code style="text-indent: 0em;">list||tuple</code>. </p>
-<p style="margin-left: 4em;">The point coordinates to add. Should be a list or tuple of length 2, 3 or 4 depending on the geometry dimension.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">None</code>. </p>
-<p style="margin-left: 4em;">Modify the geometry in place.</p>
+<p style="margin-left: 2em;"><b>point</b>: <code style="text-indent: 0em;">list or tuple</code>. </p>
+<p style="margin-left: 4em;">Coordinates of the point, with 2, 3 or 4 values according to the</p>
+<p style="margin-left: 4em;">dimension of the geometry.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import gio
 
-p = gio.Geometry(gtype='Point')       # an empty Point geometry
-print('Before:', p.to_str())
+gm = gio.Geometry([(0, 0), (1, 1)], gtype='LineString')
+gm.add_point((2, 2))
 
-p.add_point((115.0, -25.0))
-print('After :', p.to_str())
+print(gm.to_str())
 ```
 
 ```text
-Before: POINT EMPTY
-After : POINT (115 -25)
+LINESTRING (0 0,1 1,2 2)
 ```
 
-
-### buffer<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(distance, quadsecs = 30)</span>
-
-<p>Compute buffer of geometry.</p>
+### buffer<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(distance, quadsecs = <span style="color:#48566B">30</span>)</span>
+<p>Compute the buffer of this geometry.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
 <p style="margin-left: 2em;"><b>distance</b>: <code style="text-indent: 0em;">float</code>. </p>
-<p style="margin-left: 4em;">The buffer distance to be applied. Should be expressed into the same unit as the coordinates of the geometry.</p>
+<p style="margin-left: 4em;">Buffer distance, in the unit of the geometry coordinates.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>quadsecs </b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 30</span>. </p>
-<p style="margin-left: 4em;">The number of segments used to approximate a 90 degree (quadrant) of curvature.</p>
+<p style="margin-left: 2em;"><b>quadsecs</b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 30</span>. </p>
+<p style="margin-left: 4em;">Number of segments used to approximate a quarter circle.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">A new geometry with the operation applied.</p>
+<p style="margin-left: 4em;">The buffer polygon.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
-from gma import gio
+from gma import gio, sample_data
 
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print('Before:', tuple(round(v, 2) for v in g.bounds))
-r = g.buffer(1)
-print('After :', tuple(round(v, 2) for v in r.bounds), r.gtype)
+gm = gio.open_vector(sample_data.path('counties'))[0].geom
+bou = gm.buffer(100)
+
+print(bou, bou.gtype)
+print([round(v) for v in bou.bounds])
 ```
 
 ```text
-Before: (112.91, -35.1, 129.0, -13.74)
-After : (111.91, -36.1, 130.0, -12.74) Polygon
+<Geometry: Polygon> Polygon
+[584080, 4372640, 585480, 4374640]
 ```
-
-![Before / after applying a 1-degree buffer](/img/gio/geometry_buffer.png)
-
 
 ### centroid<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
-
-<p>Compute the geometry centroid.</p>
-
+<p>Compute the centroid of this geometry.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">A new geometry with the operation applied.</p>
+<p style="margin-left: 4em;">The centroid.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
-from gma import gio
+from gma import gio, sample_data
 
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-r = g.centroid()
-print(r.gtype, r.to_str())
+gm = gio.open_vector(sample_data.path('counties'))[0].geom
+cen = gm.centroid()
+
+print(cen.to_str())
 ```
 
 ```text
-Point POINT (122.17823301045 -25.4653344819968)
+POINT (584780 4373640)
 ```
-
 
 ### close_rings<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
-
-<p>Force rings to be closed.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">None</code>. </p>
-<p style="margin-left: 4em;">Modify the geometry in place.</p>
-
+<p>Force the rings of the polygon to be closed.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import gio
 
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print('Before:', g.gtype, len(g))
-g.close_rings()
-print('After :', g.gtype, len(g))
+gm = gio.Geometry([(0, 0), (0, 1), (1, 1)], gtype='Polygon')
+print('before:', gm.to_str())
+
+gm.close_rings()
+print('after :', gm.to_str())
 ```
 
 ```text
-Before: MultiPolygon 5
-After : MultiPolygon 5
+before: POLYGON ((0 0,0 1,1 1))
+after : POLYGON ((0 0,0 1,1 1,0 0))
 ```
 
-
-### concave_hull<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(ratio = 0.0, allow_holes = True)</span>
-
-<p style="margin-left: 2em;">concave_hull(double ratio, bool allowHoles) --> <code style="text-indent: 0em;">Geometry</code></p>
+### concave_hull<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(ratio = <span style="color:#48566B">0.0</span>, allow_holes = <span style="color:#48566B">True</span>)</span>
+<p>Compute the concave hull of this geometry.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+<p style="margin-left: 2em;"><b>ratio</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0.0</span>. </p>
+<p style="margin-left: 4em;">Ratio between the area of the hull and the area of its convex hull.</p>
+<p style="margin-left: 2em;"><b>allow_holes</b> = <code style="text-indent: 0em;">bool</code>. <span style="color:#48566B;"> Default True</span>. </p>
+<p style="margin-left: 4em;">Whether the hull may contain holes.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">A new geometry with the operation applied.</p>
+<p style="margin-left: 4em;">The concave hull.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
-from gma import gio
+from gma import gio, sample_data
 
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-r = g.concave_hull(ratio=0.2)
-print(r.gtype, len(r), tuple(round(v, 2) for v in r.bounds))
+gm = gio.open_vector(sample_data.path('counties'))[0].geom
+hul = gm.concave_hull(0.3)
+
+print(hul, hul.gtype)
+print([round(v) for v in hul.bounds])
 ```
 
 ```text
-Polygon 1 (112.91, -35.1, 129.0, -13.74)
+<Geometry: Polygon> Polygon
+[584180, 4372740, 585380, 4374540]
 ```
 
-
 ### contains<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
-
 <p>Test for containment.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
 <p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
@@ -206,81 +193,73 @@ Polygon 1 (112.91, -35.1, 129.0, -13.74)
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
-<p style="margin-left: 4em;">Whether the spatial relation / predicate holds.</p>
+<p style="margin-left: 4em;">True if this contains the other geometry, otherwise False.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
-from gma import gio
+from gma import gio, sample_data
 
-ly = gio.open_vector('Australia.shp')
-g = ly.get_feature(0).geom       # Western Australia
-other = ly.get_feature(1).geom   # Northern Territory
-print('WA contains NT :', g.contains(other))
-print('WA contains its copy:', g.contains(g.copy()))
+ly = gio.open_vector(sample_data.path('counties'))
+
+print(ly[0].geom.contains(ly[0].geom.centroid()))
+print(ly[0].geom.contains(ly[3].geom))
 ```
 
 ```text
-WA contains NT : False
-WA contains its copy: True
+True
+False
 ```
-
 
 ### convex_hull<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
-
-<p>Compute convex hull.</p>
-
+<p>Compute the convex hull of this geometry.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">A new geometry with the operation applied.</p>
+<p style="margin-left: 4em;">The convex hull.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
-from gma import gio
+from gma import gio, sample_data
 
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-r = g.convex_hull()
-print(r.gtype, len(r), tuple(round(v, 2) for v in r.bounds))
+gm = gio.open_vector(sample_data.path('counties'))[0].geom
+hul = gm.convex_hull()
+
+print(hul, hul.gtype)
+print([round(v) for v in hul.bounds])
 ```
 
 ```text
-Polygon 1 (112.91, -35.1, 129.0, -13.74)
+<Geometry: Polygon> Polygon
+[584180, 4372740, 585380, 4374540]
 ```
-
-![Original geometry and its convex hull](/img/gio/geometry_convex_hull.png)
-
 
 ### copy<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
-
 <p>Make a copy of this object.</p>
-
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">A new geometry with the operation applied.</p>
+<p style="margin-left: 4em;">The copy of the geometry with the same spatial reference system</p>
+<p style="margin-left: 4em;">as the original.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
-from gma import gio
+from gma import gio, sample_data
 
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-cp = g.copy()
-cp.empty()
-print('original:', g.gtype, len(g), g.is_empty())
-print('copy    :', cp.gtype, len(cp), cp.is_empty())
-print('same object:', cp is g)
+gm = gio.open_vector(sample_data.path('counties'))[0].geom
+cp = gm.copy()
+cp.swap()
+
+print([round(v) for v in gm.bounds])
+print([round(v) for v in cp.bounds])
 ```
 
 ```text
-original: MultiPolygon 5 False
-copy    : MultiPolygon 0 True
-same object: False
+[584180, 4372740, 585380, 4374540]
+[4372740, 584180, 4374540, 585380]
 ```
 
-
 ### crosses<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
-
 <p>Test for crossing.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
 <p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
@@ -288,54 +267,52 @@ same object: False
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
-<p style="margin-left: 4em;">Whether the spatial relation / predicate holds.</p>
+<p style="margin-left: 4em;">True if they are crossing, otherwise False.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import gio
 
-ly = gio.open_vector('Australia.shp')
-g = ly.get_feature(0).geom       # Western Australia
-other = ly.get_feature(1).geom   # Northern Territory
-print(g.crosses(other))
+gm = gio.Geometry('LINESTRING (0 0, 2 2)')
+ot = gio.Geometry('LINESTRING (0 2, 2 0)')
+
+print(gm.crosses(ot))
 ```
 
 ```text
-False
+True
 ```
 
-
-### delaunay_triangulation<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(tolerance = 0.0, only_edges = True)</span>
-
-<p>Return a Delaunay triangulation of the vertices of the geometry.</p>
+### delaunay_triangulation<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(tolerance = <span style="color:#48566B">0.0</span>, only_edges = <span style="color:#48566B">True</span>)</span>
+<p>Return a Delaunay triangulation of the vertices.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>dfTolerance </b> = <code style="text-indent: 0em;">float||default 0</code>. </p>
-<p style="margin-left: 4em;">optional snapping tolerance to use for improved robustness</p>
-<p style="margin-left: 2em;"><b>bOnlyEdges </b> = <code style="text-indent: 0em;">bool||default True</code>. </p>
-<p style="margin-left: 4em;">If True, will return a MULTILINESTRING, otherwise it will return a GEOMETRYCOLLECTION containing triangular POLYGONs.</p>
+<p style="margin-left: 2em;"><b>tolerance</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Snapping tolerance used for robustness.</p>
+<p style="margin-left: 2em;"><b>only_edges</b> = <code style="text-indent: 0em;">bool</code>. <span style="color:#48566B;"> Default True</span>. </p>
+<p style="margin-left: 4em;">True for a multi line string of edges, False for a collection of</p>
+<p style="margin-left: 4em;">triangles.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">A new geometry with the operation applied.</p>
+<p style="margin-left: 4em;">The triangulation.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
-from gma import gio
+from gma import gio, sample_data
 
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-r = g.delaunay_triangulation(tolerance=0.01)
-print(r.gtype, len(r))
+gm = gio.open_vector(sample_data.path('counties'))[0].geom
+tri = gm.delaunay_triangulation()
+
+print(tri.gtype, len(tri))
 ```
 
 ```text
-MultiLineString 1272
+MultiLineString 5
 ```
 
-
 ### difference<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
-
 <p>Perform spatial difference between two Geometries.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
 <p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
@@ -343,1061 +320,6 @@ MultiLineString 1272
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">A new geometry with the operation applied.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-ly = gio.open_vector('Australia.shp')
-g = ly.get_feature(0).geom       # Western Australia
-other = ly.get_feature(1).geom   # Northern Territory
-r = g.difference(other)
-print(r.gtype, len(r), tuple(round(v, 2) for v in r.bounds))
-```
-
-```text
-MultiPolygon 5 (112.91, -35.1, 129.0, -13.74)
-```
-
-
-### disjoint<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
-
-<p>Test for disjointness.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
-<p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">The other geometry to compare.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
-<p style="margin-left: 4em;">Whether the spatial relation / predicate holds.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-ly = gio.open_vector('Australia.shp')
-g = ly.get_feature(0).geom       # Western Australia
-other = ly.get_feature(1).geom   # Northern Territory
-print(g.disjoint(other))
-```
-
-```text
-False
-```
-
-
-### distance<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
-
-<p>Compute distance between two geometries.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
-<p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">The other geometry to compare against.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">NOTE: 3.0.4.1 returns an empty Geometry instead of a float.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-ly = gio.open_vector('Australia.shp')
-g = ly.get_feature(0).geom       # Western Australia
-other = ly.get_feature(1).geom   # Northern Territory
-d = g.distance(other)
-print('type :', type(d).__name__)   # 3.0.4.1 returns an empty Geometry, not a float
-```
-
-```text
-type : Geometry
-```
-
-
-### empty<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
-
-<p>Clear geometry information.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">None</code>. </p>
-<p style="margin-left: 4em;">Modify the geometry in place.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print('Before:', g.gtype, len(g), g.is_empty())
-g.empty()
-print('After :', g.gtype, len(g), g.is_empty())
-```
-
-```text
-Before: MultiPolygon 5 False
-After : MultiPolygon 0 True
-```
-
-
-### equals<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
-
-<p>Returns True if two geometries are equivalent.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
-<p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">The other geometry to test against.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
-<p style="margin-left: 4em;">Whether the spatial relation / predicate holds.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print('g equals its copy:', g.equals(g.copy()))
-```
-
-```text
-g equals its copy: True
-```
-
-
-### extent<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
-
-<p>The extent of a geometry is the bounding rectangle.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">A new geometry with the operation applied.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-r = g.extent()
-print(r.gtype, tuple(round(v, 2) for v in r.bounds))
-```
-
-```text
-Polygon (112.91, -35.1, 129.0, -13.74)
-```
-
-
-### flatten<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
-
-<p>Convert geometry to strictly 2D.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">None</code>. </p>
-<p style="margin-left: 4em;">Modify the geometry in place.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print('Before:', g.gtype, len(g))
-g.flatten()
-print('After :', g.gtype, len(g))
-```
-
-```text
-Before: MultiPolygon 5
-After : MultiPolygon 5
-```
-
-
-### get_area<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(geodesic = False)</span>
-
-<p>Compute geometry area.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>geodesic </b> = <code style="text-indent: 0em;">bool</code>. <span style="color:#48566B;"> Default False</span>. </p>
-<p style="margin-left: 4em;">whether considered as a surface on the underlying ellipsoid of the SRS attached to the geometry.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">float</code>. </p>
-<p style="margin-left: 4em;">The area of the geometry (planar or geodesic).</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print('planar  :', round(g.get_area(), 2))
-print('geodesic:', round(g.get_area(geodesic=True), 2))
-```
-
-```text
-planar  : 227.81
-geodesic: 2528691844636.59
-```
-
-
-### get_length<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(geodesic = False)</span>
-
-<p>Compute geometry length.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>geodesic </b> = <code style="text-indent: 0em;">bool</code>. <span style="color:#48566B;"> Default False</span>. </p>
-<p style="margin-left: 4em;">whether considered as a surface on the underlying ellipsoid of the SRS attached to the geometry.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">float</code>. </p>
-<p style="margin-left: 4em;">The perimeter or length of the geometry.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print('planar  :', round(g.get_length(), 2))
-print('geodesic:', round(g.get_length(geodesic=True), 2))
-```
-
-```text
-planar  : 82.19
-geodesic: 8745433.58
-```
-
-
-### intersection<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
-
-<p>Perform spatial intersection between two Geometries.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
-<p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">The other geometry to overlay.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">A new geometry with the operation applied.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-ly = gio.open_vector('Australia.shp')
-g = ly.get_feature(0).geom       # Western Australia
-other = ly.get_feature(1).geom   # Northern Territory
-r = g.intersection(other)
-print(r.gtype, r.is_empty(), 'bytes:', r.wkb_size())
-```
-
-```text
-LineString False bytes: 41
-```
-
-
-### intersects<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
-
-<p>Determines whether two geometries intersect.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
-<p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">The other geometry to test against.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
-<p style="margin-left: 4em;">Whether the spatial relation / predicate holds.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-ly = gio.open_vector('Australia.shp')
-g = ly.get_feature(0).geom       # Western Australia
-other = ly.get_feature(1).geom   # Northern Territory
-print(g.intersects(other))
-```
-
-```text
-True
-```
-
-
-### is_empty<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
-
-<p>Test if the geometry is empty.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
-<p style="margin-left: 4em;">Whether the spatial relation / predicate holds.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print(g.is_empty())
-```
-
-```text
-False
-```
-
-
-### is_measured<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
-
-<p>See whether this geometry is measured.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
-<p style="margin-left: 4em;">Whether the spatial relation / predicate holds.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print(g.is_measured())
-```
-
-```text
-False
-```
-
-
-### is_ring<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
-
-<p>Test if the geometry is a ring.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
-<p style="margin-left: 4em;">Whether the spatial relation / predicate holds.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print(g.is_ring())
-```
-
-```text
-False
-```
-
-
-### is_simple<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
-
-<p>Returns True if the geometry is simple.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
-<p style="margin-left: 4em;">Whether the spatial relation / predicate holds.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print(g.is_simple())
-```
-
-```text
-True
-```
-
-
-### is_valid<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
-
-<p>Test if the geometry is valid.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
-<p style="margin-left: 4em;">Whether the spatial relation / predicate holds.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print(g.is_valid())
-```
-
-```text
-True
-```
-
-
-### make_valid<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(options = [])</span>
-
-<p>Attempts to make an invalid geometry valid without losing vertices.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>options </b> = <code style="text-indent: 0em;">list[str]</code>. <span style="color:#48566B;"> Default []</span>. </p>
-<p style="margin-left: 4em;">papszOptions to be passed in. For example: ["METHOD=STRUCTURE"].</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">A new geometry with the operation applied.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-r = g.make_valid()
-print(type(r).__name__, r.gtype, r.is_valid())
-```
-
-```text
-Geometry MultiPolygon True
-```
-
-
-### normalize<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
-
-<p>Attempts to bring geometry into normalized/canonical form.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">None</code>. </p>
-<p style="margin-left: 4em;">Modify the geometry in place.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print('Before bytes:', g.wkb_size())
-g.normalize()
-print('After bytes :', g.wkb_size())
-```
-
-```text
-Before bytes: 7082
-After bytes : 7082
-```
-
-
-### overlaps<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
-
-<p>Test for overlap.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
-<p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">the other geometry to compare.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
-<p style="margin-left: 4em;">Whether the spatial relation / predicate holds.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-ly = gio.open_vector('Australia.shp')
-g = ly.get_feature(0).geom       # Western Australia
-other = ly.get_feature(1).geom   # Northern Territory
-print(g.overlaps(other))
-```
-
-```text
-False
-```
-
-
-### plot<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(ax = None, **kwargs)</span>
-
-<p>Make plots of Geometry.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>ax </b> = <code style="text-indent: 0em;">None||matplotlib</code>. <span style="color:#48566B;">~.AxesSubplot. Default None</span>. </p>
-<p style="margin-left: 4em;">A matplotlib subplot. If None, a default axes will be created.</p>
-<p style="margin-left: 2em;"><b>**kwargs</b></p>
-<p style="margin-left: 4em;">Other plotting parameters. For more, see:</p>
-<p style="margin-left: 6em;">~.carto.utils.PolyCollection/LineCollection/PointCollection.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Axes</code>. </p>
-<p style="margin-left: 4em;">The matplotlib axes with the geometry plotted on it.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-import matplotlib.pyplot as plt
-
-fig, ax = plt.subplots(figsize=(6, 4.5))
-ax = g.plot(ax=ax, facecolor='cornflowerblue', edgecolor='navy')
-print(type(ax).__name__)
-```
-
-```text
-Axes
-```
-
-![A real geometry plotted with matplotlib](/img/gio/geometry_plot.png)
-
-
-### point_on_surface<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
-
-<p>Returns a point guaranteed to lie on the surface.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">A new geometry with the operation applied.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-r = g.point_on_surface()
-print(r.gtype, r.to_str())
-```
-
-```text
-Point POINT (121.208692520469 -24.3448241559099)
-```
-
-
-### remove_geometry<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(i)</span>
-
-<p>remove_geometry(int iSubGeom)</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
-<p style="margin-left: 2em;"><b>i</b>: <code style="text-indent: 0em;">int</code>. </p>
-<p style="margin-left: 4em;">Sub geom's id.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">None</code>. </p>
-<p style="margin-left: 4em;">Modify the geometry in place.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print('Before:', g.gtype, len(g))
-g.remove_geometry(0)
-print('After :', g.gtype, len(g))
-```
-
-```text
-Before: MultiPolygon 5
-After : MultiPolygon 4
-```
-
-
-### remove_lower_dimension_sub_geoms<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
-
-<p>remove lower dimension sub geoms.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">None</code>. </p>
-<p style="margin-left: 4em;">Modify the geometry in place.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print('Before:', g.gtype, len(g))
-g.remove_lower_dimension_sub_geoms()
-print('After :', g.gtype, len(g))
-```
-
-```text
-Before: MultiPolygon 5
-After : MultiPolygon 5
-```
-
-
-### segmentize<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(max_length)</span>
-
-<p>Modify the geometry such it has no segment longer then the given distance.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
-<p style="margin-left: 2em;"><b>max_length</b>: <code style="text-indent: 0em;">float</code>. </p>
-<p style="margin-left: 4em;">the maximum distance between 2 points after segmentization</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">None</code>. </p>
-<p style="margin-left: 4em;">Modify the geometry in place.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print('Before bytes:', g.wkb_size())
-g.segmentize(0.5)
-print('After bytes :', g.wkb_size())
-```
-
-```text
-Before bytes: 7082
-After bytes : 7754
-```
-
-
-### set_crs<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(crs)</span>
-
-<p>Set the geometry's crs.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
-<p style="margin-left: 2em;"><b>crs</b>: <code style="text-indent: 0em;">str||int</code>. </p>
-<p style="margin-left: 4em;">The output coordinate system. Can be EPSG, WKT, Proj4, and other types of coordinate characters. The default is no coordinate system!</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">None</code>. </p>
-<p style="margin-left: 4em;">Modify the geometry in place.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print('Before:', g.crs)
-g.set_crs('EPSG:3857')
-print('After :', g.crs)
-```
-
-```text
-Before: <CoordinateReferenceSystem:WGS 84>
-After : <CoordinateReferenceSystem:WGS 84 / Pseudo-Mercator>
-```
-
-
-### set_dim<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(dim = "XY")</span>
-
-<p>Set space dimension of geometry.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>dim </b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'XY'</span>. </p>
-<p style="margin-left: 4em;">Space dimensions. Can be 'XY', 'XYZ', 'XYM' or 'XYZM'.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">None</code>. </p>
-<p style="margin-left: 4em;">Modify the geometry in place.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print('Before:', g.dim)
-g.set_dim('XYZ')
-print('After :', g.dim)
-```
-
-```text
-Before: XY
-After : XYZ
-```
-
-
-### simplify<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(tolerance, preserve_topology = False)</span>
-
-<p>Compute a simplified geometry.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
-<p style="margin-left: 2em;"><b>tolerance</b>: <code style="text-indent: 0em;">float</code>. </p>
-<p style="margin-left: 4em;">The distance tolerance for the simplification.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>preserve_topology </b> = <code style="text-indent: 0em;">bool</code>. <span style="color:#48566B;"> Default False</span>. </p>
-<p style="margin-left: 4em;">Simplify the geometry while preserving topology.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">A simplified copy of the geometry.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print('Before bytes:', g.wkb_size())
-r = g.simplify(0.05, preserve_topology=True)
-print('After bytes :', r.wkb_size(), r.gtype)
-```
-
-```text
-Before bytes: 7082
-After bytes : 2714 MultiPolygon
-```
-
-![Before / after simplification (tolerance 0.05)](/img/gio/geometry_simplify.png)
-
-
-### swap<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
-
-<p>Swap x and y coordinates.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">None</code>. </p>
-<p style="margin-left: 4em;">Modify the geometry in place.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print('Before:', g.to_str()[:70])
-g.swap()
-print('After :', g.to_str()[:70])
-```
-
-```text
-Before: MULTIPOLYGON (((113.131812939816 -25.9519921855907,113.148226515042 -2
-After : MULTIPOLYGON (((-25.9519921855907 113.131812939816,-25.9738330065878 1
-```
-
-
-### sym_difference<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
-
-<p>Perform spatial symmetric difference between two Geometries.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
-<p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">The other geometry to overlay.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">A new geometry with the operation applied.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-ly = gio.open_vector('Australia.shp')
-g = ly.get_feature(0).geom       # Western Australia
-other = ly.get_feature(1).geom   # Northern Territory
-r = g.sym_difference(other)
-print(r.gtype, len(r), tuple(round(v, 2) for v in r.bounds))
-```
-
-```text
-MultiPolygon 15 (112.91, -35.1, 138.0, -10.97)
-```
-
-
-### to_bytearray<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(stype = "wkb")</span>
-
-<p>Convert a geometry into bytearray.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>stype </b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'wkb'</span>. </p>
-<p style="margin-left: 4em;">Export string type: 'iso_wkb' or 'wkb'.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bytearray</code>. </p>
-<p style="margin-left: 4em;">The WKB or WKT representation as bytes.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-b = g.to_bytearray()
-print(type(b).__name__, len(b))
-```
-
-```text
-bytearray 7082
-```
-
-
-### to_crs<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(crs, copy = True)</span>
-
-<p>Reproject geometry to new spatial reference system.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
-<p style="margin-left: 2em;"><b>crs</b>: <code style="text-indent: 0em;">CoordinateReferenceSystem</code>. </p>
-<p style="margin-left: 4em;">The spatial reference system to apply.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>copy </b> = <code style="text-indent: 0em;">bool</code>. <span style="color:#48566B;"> Default True</span>. </p>
-<p style="margin-left: 4em;">Whether to return a copy of the reprojected geometry.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">A new geometry reprojected to the given CRS.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print('Before:', g.crs, tuple(round(v, 2) for v in g.bounds))
-r = g.to_crs('EPSG:3857')
-print('After :', r.crs, tuple(round(v, 2) for v in r.bounds))
-```
-
-```text
-Before: <CoordinateReferenceSystem:WGS 84> (112.91, -35.1, 129.0, -13.74)
-After : <CoordinateReferenceSystem:WGS 84 / Pseudo-Mercator> (12568878.13, -4177180.15, 14360432.5, -1544883.41)
-```
-
-
-### to_geom_base<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
-
-<p>Split complex geometry into basic geometries.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">dict</code>. </p>
-<p style="margin-left: 4em;">Basic geometries grouped by geometry type.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-d = g.to_geom_base()
-print(type(d).__name__, list(d.keys()))
-for k, v in d.items():
-    print(k, len(v))
-```
-
-```text
-dict ['Polygon']
-Polygon 5
-```
-
-
-### to_points<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(ndim = 2, node = False)</span>
-
-<p>Get all points from the geometry.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
-<p style="margin-left: 2em;"><b>ndim</b>: <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 0</span>. </p>
-<p style="margin-left: 4em;">The number of dimensions for each point: 2, 3 or 4. If 0, it will use the geometry's own dimension.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>node </b> = <code style="text-indent: 0em;">bool||default False</code>. </p>
-<p style="margin-left: 4em;">Whether to add node markers for points.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">list</code>. </p>
-<p style="margin-left: 4em;">Point coordinates grouped by component geometry.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-pts = g.to_points()
-print(type(pts).__name__, len(pts))
-print('points in first part:', len(pts[0]))
-print('first two points   :', pts[0][:2])
-```
-
-```text
-list 5
-points in first part: 11
-first two points   : [(113.13181293981552, -25.95199218559071), (113.14822651504176, -25.973833006587824)]
-```
-
-
-### to_precision<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(precision)</span>
-
-<p>Set the geometry's precision.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
-<p style="margin-left: 2em;"><b>precision</b>: <code style="text-indent: 0em;">float</code>. </p>
-<p style="margin-left: 4em;">Geometric coordinate precision. e.g: 0.001.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">None</code>. </p>
-<p style="margin-left: 4em;">Modify the geometry in place.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print('Before bytes:', g.wkb_size())
-g.to_precision(2)
-print('After bytes :', g.wkb_size())
-```
-
-```text
-Before bytes: 7082
-After bytes : 7082
-```
-
-
-### to_str<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(stype = "wkt")</span>
-
-<p>Convert a geometry into str / bytes.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>stype </b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'wkt'</span>. </p>
-<p style="margin-left: 4em;">Export string type: 'iso_wkt', 'json', 'kml' or 'wkt'.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">str</code>. </p>
-<p style="margin-left: 4em;">The WKT or WKB string of the geometry.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-s = g.to_str()
-print('format : WKT (length %d)' % len(s))
-print('starts :', s[:70])
-```
-
-```text
-format : WKT (length 15268)
-starts : MULTIPOLYGON (((113.131812939816 -25.9519921855907,113.148226515042 -2
-```
-
-
-### touches<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
-
-<p>Test for touching.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
-<p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">the other geometry to compare.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
-<p style="margin-left: 4em;">Whether the spatial relation / predicate holds.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-ly = gio.open_vector('Australia.shp')
-g = ly.get_feature(0).geom       # Western Australia
-other = ly.get_feature(1).geom   # Northern Territory
-print(g.touches(other))
-```
-
-```text
-True
-```
-
-
-### unary_union<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
-
-<p>Union all sum Geometries.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">A new geometry with the operation applied.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-r = g.unary_union()
-print(r.gtype, len(r), tuple(round(v, 2) for v in r.bounds))
-```
-
-```text
-MultiPolygon 5 (112.91, -35.1, 129.0, -13.74)
-```
-
-
-### union<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
-
-<p>Perform spatial union between two Geometries.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
-<p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">The other geometry to overlay.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">A new geometry with the operation applied.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-ly = gio.open_vector('Australia.shp')
-g = ly.get_feature(0).geom       # Western Australia
-other = ly.get_feature(1).geom   # Northern Territory
-r = g.union(other)
-print(r.gtype, len(r), tuple(round(v, 2) for v in r.bounds))
-```
-
-```text
-MultiPolygon 15 (112.91, -35.1, 138.0, -10.97)
-```
-
-![Western Australia and Northern Territory merged by union](/img/gio/geometry_union.png)
-
-
-### within<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
-
-<p>Test for containment.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
-<p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">the other geometry to compare.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
-<p style="margin-left: 4em;">Whether the spatial relation / predicate holds.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print(g.within(g.convex_hull()))
-```
-
-```text
-True
-```
-
-
-### wkb_size<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
-
-<p>Returns size of related binary representation.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">int</code>. </p>
-<p style="margin-left: 4em;">Size of the WKB representation in bytes.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print(g.wkb_size())
-```
-
-```text
-7082
-```
-
-
-## Property
-
-### boundary
-
-<p>Compute boundary.</p>
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Geometry</b>: </p>
 <p style="margin-left: 4em;">A new geometry.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
@@ -1405,86 +327,988 @@ print(g.wkb_size())
 ```python
 from gma import gio
 
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-b = g.boundary
-print(b.gtype, len(b))
+gm = gio.Geometry('POLYGON ((0 0, 2 0, 2 2, 0 2, 0 0))')
+ot = gio.Geometry('POLYGON ((1 1, 3 1, 3 3, 1 3, 1 1))')
+dif = gm.difference(ot)
+
+print(dif.to_str())
+print(round(dif.get_area(), 1))
 ```
 
 ```text
-MultiLineString 5
+POLYGON ((2 0,0 0,0 2,1 2,1 1,2 1,2 0))
+3.0
 ```
 
+### disjoint<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
+<p>Test for disjointness.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
+<p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
+<p style="margin-left: 4em;">The other geometry to compare.</p>
 
-### bounds
-
-<p>Computes and returns the bounds for this geometry in the passed psEnvelope structure.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>list of float</b>: </p>
-<p style="margin-left: 4em;">minx, maxx, miny, maxy</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
+<p style="margin-left: 4em;">True if they are disjoint, otherwise False.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio, sample_data
+
+ly = gio.open_vector(sample_data.path('counties'))
+
+print(ly[0].geom.disjoint(ly[1].geom))
+print(ly[0].geom.disjoint(ly[3].geom))
+```
+
+```text
+False
+False
+```
+
+### distance<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
+<p>Compute the distance between two geometries.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
+<p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
+<p style="margin-left: 4em;">The other geometry to measure against.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">float</code>. </p>
+<p style="margin-left: 4em;">Distance between the two geometries.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio, sample_data
+
+ly = gio.open_vector(sample_data.path('counties'))
+
+print(ly[0].geom.distance(ly[1].geom))
+print(round(ly[0].geom.distance(ly[3].geom)))
+```
+
+```text
+0.0
+0
+```
+
+### empty<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
+<p>Remove all points from this geometry.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio, sample_data
+
+gm = gio.open_vector(sample_data.path('counties'))[0].geom.copy()
+print('before:', len(gm), gm.is_empty())
+
+gm.empty()
+print('after :', len(gm), gm.is_empty())
+```
+
+```text
+before: 1 False
+after : 0 True
+```
+
+### equals<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
+<p>Returns True if two geometries are equivalent.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
+<p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
+<p style="margin-left: 4em;">The other geometry to test against.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
+<p style="margin-left: 4em;">True if equivalent or False otherwise.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import gio
 
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print(g.bounds)
+gm = gio.Geometry('POINT (1 2)')
+
+print(gm.equals(gio.Geometry('POINT (1 2)')))
+print(gm.equals(gio.Geometry('POINT (2 1)')))
 ```
 
 ```text
-(112.9081532637623, -35.097803081147106, 129.00196002963185, -13.744181661854043)
+True
+False
 ```
 
+### extent<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
+<p>Bounding rectangle of this geometry.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
+<p style="margin-left: 4em;">The bounding rectangle as a polygon.</p>
 
-### crs
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
-<p style="margin-left: 2em;">Geometry coordinate reference system. --> <code style="text-indent: 0em;">CoordinateReferenceSystem</code></p>
+```python
+from gma import gio, sample_data
+
+gm = gio.open_vector(sample_data.path('counties'))[0].geom
+ext = gm.extent()
+
+print(ext.gtype, [round(v) for v in ext.bounds])
+```
+
+```text
+Polygon [584180, 4372740, 585380, 4374540]
+```
+
+### flatten<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
+<p>Convert the geometry to strictly 2D.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio
+
+gm = gio.Geometry('POINT Z (1 2 3)')
+print('before:', gm.dim, gm.to_str())
+
+gm.flatten()
+print('after :', gm.dim, gm.to_str())
+```
+
+```text
+before: XYZ POINT (1 2 3)
+after : XY POINT (1 2)
+```
+
+### get_area<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(geodesic = <span style="color:#48566B">False</span>)</span>
+<p>Compute the area of this geometry.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+<p style="margin-left: 2em;"><b>geodesic</b> = <code style="text-indent: 0em;">bool</code>. <span style="color:#48566B;"> Default False</span>. </p>
+<p style="margin-left: 4em;">Whether to measure on the ellipsoid of the coordinate system.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">float</code>. </p>
+<p style="margin-left: 4em;">The area, negative for unsupported geometry types.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio, sample_data
+
+gm = gio.open_vector(sample_data.path('counties'))[0].geom
+
+print(round(gm.get_area()))
+print(round(gm.get_area(geodesic=True)))
+```
+
+```text
+2160000
+2161346
+```
+
+### get_length<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(geodesic = <span style="color:#48566B">False</span>)</span>
+<p>Compute the length of this geometry.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+<p style="margin-left: 2em;"><b>geodesic</b> = <code style="text-indent: 0em;">bool</code>. <span style="color:#48566B;"> Default False</span>. </p>
+<p style="margin-left: 4em;">Whether to measure on the ellipsoid of the coordinate system.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">float</code>. </p>
+<p style="margin-left: 4em;">The length, negative for unsupported geometry types.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio, sample_data
+
+gm = gio.open_vector(sample_data.path('counties'))[0].geom
+
+print(round(gm.get_length()))
+print(round(gm.get_length(geodesic=True)))
+```
+
+```text
+6000
+6002
+```
+
+### intersection<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
+<p>Perform spatial intersection between two Geometries.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
+<p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
+<p style="margin-left: 4em;">The other geometry to overlay.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
+<p style="margin-left: 4em;">A new geometry.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio, sample_data
+
+ly = gio.open_vector(sample_data.path('counties'))
+res = ly[0].geom.intersection(ly[1].geom)
+
+print(res.gtype, [round(v) for v in res.bounds])
+```
+
+```text
+LineString [585380, 4372740, 585380, 4374540]
+```
+
+### intersects<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
+<p>Determines whether two geometries intersect.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
+<p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
+<p style="margin-left: 4em;">The other geometry to test against.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
+<p style="margin-left: 4em;">True if the geometries intersect, otherwise False.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio, sample_data
+
+ly = gio.open_vector(sample_data.path('counties'))
+
+print(ly[0].geom.intersects(ly[1].geom))
+print(ly[0].geom.intersects(ly[3].geom))
+```
+
+```text
+True
+True
+```
+
+### is_empty<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
+<p>Test if the geometry is empty.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
+<p style="margin-left: 4em;">True if the geometry has no point, otherwise False.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio, sample_data
+
+gm = gio.open_vector(sample_data.path('counties'))[0].geom
+em = gio.Geometry()
+
+print(gm.is_empty(), em.is_empty())
+```
+
+```text
+False True
+```
+
+### is_measured<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
+<p>Test if the geometry is measured.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
+<p style="margin-left: 4em;">True if the geometry has M values, otherwise False.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import gio
 
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print(g.crs)
+print(gio.Geometry('POINT (1 2)').is_measured())
+print(gio.Geometry('POINT M (1 2 3)').is_measured())
 ```
 
 ```text
-<CoordinateReferenceSystem:WGS 84>
+False
+True
 ```
 
+### is_ring<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
+<p>Test if the geometry is a ring.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
+<p style="margin-left: 4em;">True if the geometry is a closed ring, otherwise False.</p>
 
-### dim
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
-<p style="margin-left: 2em;">The dimension of the geometry. --> <code style="text-indent: 0em;">str(XY(2), XYZ(3) and XYM(3), XYZM(4)).</code></p>
+```python
+from gma import gio, sample_data
+
+gm = gio.open_vector(sample_data.path('counties'))[0].geom
+rip = [(0, 0), (0, 1), (1, 1), (0, 0)]
+rop = [(0, 0), (0, 1), (1, 1)]
+ri = gio.Geometry(rip, gtype='LineString')
+op = gio.Geometry(rop, gtype='LineString')
+
+print(gm.is_ring(), ri.is_ring(), op.is_ring())
+```
+
+```text
+False True False
+```
+
+### is_simple<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
+<p>Test if the geometry is simple.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
+<p style="margin-left: 4em;">True if the geometry is simple, otherwise False.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import gio
 
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print(g.dim)
+print(gio.Geometry('LINESTRING (0 0, 2 2)').is_simple())
+print(gio.Geometry('LINESTRING (0 0, 2 2, 2 0, 0 2)').is_simple())
 ```
 
 ```text
-XY
+True
+False
 ```
 
-
-### gtype
-
-<p style="margin-left: 2em;">Fetch WKT name for geometry type. --> <code style="text-indent: 0em;">str</code></p>
+### is_valid<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
+<p>Test if the geometry is valid.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
+<p style="margin-left: 4em;">True if the geometry is valid, otherwise False.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import gio
 
-g = gio.open_vector('Australia.shp').get_feature(0).geom   # Western Australia
-print(g.gtype)
+bad = gio.Geometry('POLYGON ((0 0, 1 1, 1 0, 0 1, 0 0))')
+good = gio.Geometry('POLYGON ((0 0, 0 1, 1 1, 1 0, 0 0))')
+
+print(bad.is_valid(), good.is_valid())
 ```
 
 ```text
-MultiPolygon
+False True
+```
+
+### make_valid<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(options = <span style="color:#48566B">[]</span>)</span>
+<p>Make an invalid geometry valid without losing vertices.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+<p style="margin-left: 2em;"><b>options</b> = <code style="text-indent: 0em;">list of str</code>. <span style="color:#48566B;"> Default []</span>. </p>
+<p style="margin-left: 4em;">Options of the operation, e.g. ['METHOD=STRUCTURE'].</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
+<p style="margin-left: 4em;">A new valid geometry.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio
+
+gm = gio.Geometry('POLYGON ((0 0, 1 1, 1 0, 0 1, 0 0))')
+va = gm.make_valid()
+
+print(va.gtype, va.is_valid())
+```
+
+```text
+MultiPolygon True
+```
+
+### normalize<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
+<p>Put the geometry into canonical form.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
+<p style="margin-left: 4em;">A new normalized geometry.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio
+
+gm = gio.Geometry('POLYGON ((0 0, 0 1, 1 1, 1 0, 0 0))')
+no = gm.normalize()
+
+print(no.to_str())
+```
+
+```text
+POLYGON ((0 0,0 1,1 1,1 0,0 0))
+```
+
+### overlaps<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
+<p>Test for overlap.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
+<p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
+<p style="margin-left: 4em;">the other geometry to compare.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
+<p style="margin-left: 4em;">True if they are overlapping, otherwise False.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio
+
+gm = gio.Geometry('POLYGON ((0 0, 2 0, 2 2, 0 2, 0 0))')
+ot = gio.Geometry('POLYGON ((1 1, 3 1, 3 3, 1 3, 1 1))')
+
+print(gm.overlaps(ot))
+```
+
+```text
+True
+```
+
+### plot<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(ax = <span style="color:#48566B">None</span>, **kwargs)</span>
+<p>Plot this geometry.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+<p style="margin-left: 2em;"><b>ax</b> = <code style="text-indent: 0em;">matplotlib.axes.Axes or None</code>. <span style="color:#48566B;"> Default None</span>. </p>
+<p style="margin-left: 4em;">Axes to draw on. None for a new one.</p>
+<p style="margin-left: 2em;"><b>**kwargs</b></p>
+<p style="margin-left: 4em;">Other plotting parameters, passed to matplotlib.collections.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">matplotlib.axes.Axes</code>. </p>
+<p style="margin-left: 4em;">The axes with the geometry drawn on it.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio, sample_data
+
+gm = gio.open_vector(sample_data.path('counties'))[0].geom
+ax = gm.plot(facecolors='#EFF0FC', edgecolors='#FF7F7F',
+             linewidth=1.5)
+
+print(type(ax).__name__, len(ax.collections))
+```
+
+```text
+GeoAxes 1
+```
+
+### point_on_surface<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
+<p>Compute a point that is guaranteed to lie inside this geometry.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
+<p style="margin-left: 4em;">The point on the surface.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio, sample_data
+
+ly = gio.open_vector(sample_data.path('counties'))
+po = ly[0].geom.point_on_surface()
+
+print(po.to_str())
+print(po.within(ly[0].geom))
+```
+
+```text
+POINT (584780 4373640)
+True
+```
+
+### remove_geometry<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(i)</span>
+<p>Remove one sub-geometry.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
+<p style="margin-left: 2em;"><b>i</b>: <code style="text-indent: 0em;">int</code>. </p>
+<p style="margin-left: 4em;">Id of the sub-geometry.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio
+
+gm = gio.Geometry('MULTIPOINT (0 0, 1 1)')
+print('before:', len(gm), gm.to_str())
+
+gm.remove_geometry(0)
+print('after :', len(gm), gm.to_str())
+```
+
+```text
+before: 2 MULTIPOINT (0 0,1 1)
+after : 1 MULTIPOINT (1 1)
+```
+
+### remove_lower_dimension_sub_geoms<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
+<p>Remove sub-geometries of lower dimension.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio
+
+gm = gio.Geometry('GEOMETRYCOLLECTION (POINT (0 0), '
+                  'LINESTRING (0 0, 1 1))')
+print('before:', gm.gtype, len(gm))
+
+gm.remove_lower_dimension_sub_geoms()
+print('after :', gm.gtype, len(gm))
+```
+
+```text
+before: GeometryCollection 2
+after : GeometryCollection 2
+```
+
+### segmentize<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(max_length)</span>
+<p>Cut segments so that none is longer than max_length.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
+<p style="margin-left: 2em;"><b>max_length</b>: <code style="text-indent: 0em;">float</code>. </p>
+<p style="margin-left: 4em;">The maximum length of a segment after segmentization.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio
+
+gm = gio.Geometry('LINESTRING (0 0, 0 3)')
+print('before:', gm.to_points())
+
+gm.segmentize(1)
+print('after :', gm.to_points())
+```
+
+```text
+before: [[(0.0, 0.0), (0.0, 3.0)]]
+after : [[(0.0, 0.0), (0.0, 1.0), (0.0, 2.0), (0.0, 3.0)]]
+```
+
+### set_crs<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(crs)</span>
+<p>Set the coordinate system of this geometry.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
+<p style="margin-left: 2em;"><b>crs</b>: <code style="text-indent: 0em;">str, int or CoordinateReferenceSystem</code>. </p>
+<p style="margin-left: 4em;">The coordinate system to assign.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio
+
+gm = gio.Geometry('POINT (1 2)')
+print('before:', repr(gm.crs.name))
+
+gm.set_crs('EPSG:4326')
+print('after :', gm.crs.name)
+```
+
+```text
+before: ''
+after : WGS 84
+```
+
+### set_dim<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(dim = <span style="color:#48566B">'XY'</span>)</span>
+<p>Set the space dimension of the geometry.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+<p style="margin-left: 2em;"><b>dim</b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'XY'</span>. </p>
+<p style="margin-left: 4em;">Space dimension: 'XY', 'XYZ', 'XYM' or 'XYZM'.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio
+
+gm = gio.Geometry('POINT (1 2)')
+print('before:', gm.dim, gm.to_str())
+
+gm.set_dim('XYZ')
+print('after :', gm.dim, gm.to_str())
+```
+
+```text
+before: XY POINT (1 2)
+after : XYZ POINT (1 2 0)
+```
+
+### simplify<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(tolerance, preserve_topology = <span style="color:#48566B">False</span>)</span>
+<p>Compute a simplified geometry.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
+<p style="margin-left: 2em;"><b>tolerance</b>: <code style="text-indent: 0em;">float</code>. </p>
+<p style="margin-left: 4em;">The distance tolerance of the simplification.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+<p style="margin-left: 2em;"><b>preserve_topology</b> = <code style="text-indent: 0em;">bool</code>. <span style="color:#48566B;"> Default False</span>. </p>
+<p style="margin-left: 4em;">Simplify the geometry while preserving topology.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
+<p style="margin-left: 4em;">The simplified geometry.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio
+
+gm = gio.Geometry('LINESTRING (0 0, 1 0.1, 2 0, 3 0)')
+si = gm.simplify(0.5)
+
+print(len(gm.to_points()[0]), len(si.to_points()[0]))
+print(si.to_str())
+```
+
+```text
+4 2
+LINESTRING (0 0,3 0)
+```
+
+### swap<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
+<p>Swap x and y coordinates.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio
+
+gm = gio.Geometry('POINT (1 2)')
+gm.swap()
+
+print(gm.to_str())
+```
+
+```text
+POINT (2 1)
+```
+
+### sym_difference<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
+<p>Perform spatial symmetric difference between two Geometries.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
+<p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
+<p style="margin-left: 4em;">The other geometry to overlay.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
+<p style="margin-left: 4em;">A new geometry.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio
+
+gm = gio.Geometry('POLYGON ((0 0, 2 0, 2 2, 0 2, 0 0))')
+ot = gio.Geometry('POLYGON ((1 1, 3 1, 3 3, 1 3, 1 1))')
+sd = gm.sym_difference(ot)
+
+print(sd.gtype, round(sd.get_area(), 1))
+```
+
+```text
+MultiPolygon 6.0
+```
+
+### to_bytearray<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(stype = <span style="color:#48566B">'wkb'</span>)</span>
+<p>Convert the geometry into well-known binary.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+<p style="margin-left: 2em;"><b>stype</b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'wkb'</span>. </p>
+<p style="margin-left: 4em;">Binary form: 'wkb' or 'iso_wkb'.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bytes</code>. </p>
+<p style="margin-left: 4em;">The binary form of the geometry.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio
+
+gm = gio.Geometry('POINT (1 2)')
+
+print(len(gm.to_bytearray()))
+print(len(gm.to_bytearray('iso_wkb')))
+```
+
+```text
+21
+21
+```
+
+### to_crs<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(crs, copy = <span style="color:#48566B">True</span>)</span>
+<p>Reproject this geometry to another coordinate system.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
+<p style="margin-left: 2em;"><b>crs</b>: <code style="text-indent: 0em;">str, int or CoordinateReferenceSystem</code>. </p>
+<p style="margin-left: 4em;">The target coordinate system.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+<p style="margin-left: 2em;"><b>copy</b> = <code style="text-indent: 0em;">bool</code>. <span style="color:#48566B;"> Default True</span>. </p>
+<p style="margin-left: 4em;">Whether to return a copy, otherwise change this geometry in place.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry or None</code>. </p>
+<p style="margin-left: 4em;">The reprojected geometry when copy is True.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio, sample_data
+
+gm = gio.open_vector(sample_data.path('counties'))[0].geom
+gm4326 = gm.to_crs('EPSG:4326')
+
+print(gm.crs.name)
+print(gm4326.crs.name)
+print([round(v, 4) for v in gm4326.bounds])
+```
+
+```text
+WGS 84 / UTM zone 46N
+WGS 84
+[93.9791, 39.5, 93.9933, 39.5164]
+```
+
+### to_geom_base<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
+<p>Split complex geometry into basic geometries.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">dict of list of Geometry</code>. </p>
+<p style="margin-left: 4em;">A dictionary of basic geometries grouped by type:</p>
+<p style="margin-left: 4em;">'Polygon', 'LineString', and 'Point'.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio
+
+gm = gio.Geometry('GEOMETRYCOLLECTION (POINT (0 0), '
+                  'LINESTRING (0 0, 1 1))')
+bas = gm.to_geom_base()
+
+print({k: len(v) for k, v in bas.items()})
+```
+
+```text
+{'LineString': 1, 'Point': 1}
+```
+
+### to_points<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(ndim = <span style="color:#48566B">2</span>, node = <span style="color:#48566B">False</span>)</span>
+<p>Get all points of this geometry.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+<p style="margin-left: 2em;"><b>ndim</b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 2</span>. </p>
+<p style="margin-left: 4em;">Number of dimensions of each point: 2, 3 or 4.</p>
+<p style="margin-left: 2em;"><b>node</b> = <code style="text-indent: 0em;">bool</code>. <span style="color:#48566B;"> Default False</span>. </p>
+<p style="margin-left: 4em;">True for matplotlib vertices and codes, False for plain points.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">list or dict</code>. </p>
+<p style="margin-left: 4em;">The points, or the vertices and codes of each geometry type.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio, sample_data
+
+gm = gio.open_vector(sample_data.path('counties'))[0].geom
+pts = gm.to_points()
+
+print(len(pts))
+print(pts[0][0])
+print(list(gm.to_points(node=True)))
+```
+
+```text
+1
+(584180.0, 4372740.0)
+['polygon']
+```
+
+### to_precision<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(precision)</span>
+<p>Set the precision of the geometry coordinates.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
+<p style="margin-left: 2em;"><b>precision</b>: <code style="text-indent: 0em;">float</code>. </p>
+<p style="margin-left: 4em;">Coordinate precision, e.g. 0.001.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
+<p style="margin-left: 4em;">A new geometry with the given precision.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio
+
+gm = gio.Geometry('POINT (1.234567 2.345678)')
+pr = gm.to_precision(0.01)
+
+print(pr.to_str())
+```
+
+```text
+POINT (1.23 2.35)
+```
+
+### to_str<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(stype = <span style="color:#48566B">'wkt'</span>)</span>
+<p>Convert the geometry into text.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+<p style="margin-left: 2em;"><b>stype</b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'wkt'</span>. </p>
+<p style="margin-left: 4em;">Text form: 'wkt', 'iso_wkt', 'json', 'kml' or 'gml'.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">str</code>. </p>
+<p style="margin-left: 4em;">The text form of the geometry.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio
+
+gm = gio.Geometry('POINT (1 2)')
+
+print(gm.to_str())
+print(gm.to_str('json'))
+print(gm.to_str('iso_wkt'))
+```
+
+```text
+POINT (1 2)
+{ "type": "Point", "coordinates": [ 1.0, 2.0 ] }
+POINT (1 2)
+```
+
+### touches<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
+<p>Test for touching.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
+<p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
+<p style="margin-left: 4em;">the other geometry to compare.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
+<p style="margin-left: 4em;">True if they are touching, otherwise False.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio, sample_data
+
+ly = gio.open_vector(sample_data.path('counties'))
+
+print(ly[0].geom.touches(ly[1].geom))
+print(ly[0].geom.touches(ly[3].geom))
+```
+
+```text
+True
+True
+```
+
+### unary_union<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
+<p>Union all sub-geometries into one geometry.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
+<p style="margin-left: 4em;">The union.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio
+
+wkt = ('MULTIPOLYGON (((0 0, 1 0, 1 1, 0 1, 0 0)), '
+       '((1 0, 2 0, 2 1, 1 1, 1 0)))')
+gm = gio.Geometry(wkt)
+
+print(gm.gtype, len(gm))
+print(gm.unary_union().gtype)
+```
+
+```text
+MultiPolygon 2
+Polygon
+```
+
+### union<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
+<p>Perform spatial union between two Geometries.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
+<p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
+<p style="margin-left: 4em;">The other geometry to overlay.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
+<p style="margin-left: 4em;">A new geometry.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio
+
+gm = gio.Geometry('POLYGON ((0 0, 2 0, 2 2, 0 2, 0 0))')
+ot = gio.Geometry('POLYGON ((1 1, 3 1, 3 3, 1 3, 1 1))')
+un = gm.union(ot)
+
+print(un.gtype, round(un.get_area(), 1))
+```
+
+```text
+Polygon 7.0
+```
+
+### within<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
+<p>Test for containment.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
+<p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
+<p style="margin-left: 4em;">the other geometry to compare.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">bool</code>. </p>
+<p style="margin-left: 4em;">True if this is within other, otherwise False.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio, sample_data
+
+ly = gio.open_vector(sample_data.path('counties'))
+ce = ly[0].geom.centroid()
+
+print(ce.within(ly[0].geom))
+print(ly[3].geom.within(ly[0].geom))
+```
+
+```text
+True
+False
+```
+
+### wkb_size<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
+<p>Size of the well-known binary form of this geometry.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">int</code>. </p>
+<p style="margin-left: 4em;">Number of bytes.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio, sample_data
+
+gm = gio.open_vector(sample_data.path('counties'))[0].geom
+
+print(gm.wkb_size(), len(gm.to_bytearray()))
+```
+
+```text
+93 93
+```
+
+## Property
+
+|Property|Type|Description|
+| --- | --- | --- |
+| `bounds` | list | Bounding box as minx, miny, maxx, maxy |
+| `boundary` | Geometry | Boundary of the geometry |
+| `crs` | CoordinateReferenceSystem | Coordinate system of the geometry |
+| `dim` | str | Coordinate dimension, e.g. 'XY' or 'XYZ' |
+| `gtype` | FieldType | Geometry type of the geometry |
+
+```python
+from gma import gio, sample_data
+
+gm = gio.open_vector(sample_data.path('counties'))[0].geom
+
+print('gtype   :', gm.gtype)
+print('dim     :', gm.dim)
+print('crs     :', gm.crs.name)
+print('bounds  :', [round(v) for v in gm.bounds])
+print('boundary:', gm.boundary)
+```
+
+```text
+gtype   : Polygon
+dim     : XY
+crs     : WGS 84 / UTM zone 46N
+bounds  : [584180, 4372740, 585380, 4374540]
+boundary: <Geometry: LineString>
 ```

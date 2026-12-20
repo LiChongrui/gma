@@ -43,30 +43,21 @@ returned by <code style="text-indent: 0em;">earth_sun_relative_distance()</code>
 
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">References:</p>
+
+<p style="text-indent: 2em;">Allen, Richard et al (1998) Crop evapotranspiration - Guidelines for computing crop water requirements - FAO Irrigation and drainage paper 56 ISBN 92-5-104219-5</p>
+
 ## Example
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
-from gma import climet
-import numpy as np
+from gma.climet import astronomy
 
-lat = 43.8256
-for day in (1, 172, 355):
-    value = np.asarray(climet.astronomy.solar_radiation_flux_oa(day, lat)).ravel()[0]
-    print('day %3d -> %.4f MJ m-2 day-1' % (day, value))
-
-ra = np.asarray(climet.astronomy.solar_radiation_flux_oa(np.arange(1, 366), lat)).ravel()
-print('annual mean %.4f MJ m-2 day-1' % ra.mean())
+day = [15, 46, 74, 105, 135]
+print(astronomy.solar_radiation_flux_oa(day, 39.5).ravel().round(2))
 ```
 
 ```text
-day   1 -> 11.4703 MJ m-2 day-1
-day 172 -> 41.9183 MJ m-2 day-1
-day 355 -> 11.1588 MJ m-2 day-1
-annual mean 26.8086 MJ m-2 day-1
+[15.32 20.66 27.48 34.81 39.75]
 ```
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">References:</p>
-
-<p style="text-indent: 2em;">Allen, Richard et al (1998) Crop evapotranspiration - Guidelines for computing crop water requirements - FAO Irrigation and drainage paper 56 ISBN 92-5-104219-5</p>

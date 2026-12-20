@@ -1,11 +1,11 @@
 ---
 title: sigmoid
-date: 2026-08-15
+date: 2026-12-20
 ---
 
 <p style="font-size: 120%;font-weight: bold;">gma.math.correction.sigmoid</p><span style="background-color:#F4F4F5;display: block;line-height:1.5;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[function] </span><span style="color: #616AE5; font-weight: bold;font-size: 125%;">sigmoid</span><span style="font-style: italic; color: black;font-size: 120%;">(data, constant = <span style="color:#48566B">1</span>, ignore_value = <span style="color:#48566B">None</span>, inverse = <span style="color:#48566B">False</span>, cutoff = <span style="color:#48566B">0.5</span>):</span></span>
 
-<p>S-shaped curve function transformation. Reference equation: Out = 1 / (1 + exp(constant * (cutoff - (data - vmin) / vptp))) * vptp.</p>
+<p>S-shaped curve transform.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
 <p style="margin-left: 2em;"><b>data</b>: <code style="text-indent: 0em;">array</code>. </p>
 <p style="margin-left: 4em;">The data to be corrected.</p>
@@ -18,6 +18,7 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Whether to perform the inverse change.</p>
 <p style="margin-left: 2em;"><b>cutoff </b> = <code style="text-indent: 0em;">bool</code>. <span style="color:#48566B;"> Default 0.5</span>. </p>
 <p style="margin-left: 4em;">The intercept point of the S-curve. The default is the midpoint (0.5).</p>
+
 ## Formula
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
@@ -41,3 +42,21 @@ the valid input values.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import sample_data
+from gma.math import correction
+
+d = sample_data.get('monthly')
+pr = d.data['pr']
+out = correction.sigmoid(pr, constant = 5)
+print(out.round(2)[:6])
+```
+
+```text
+[11.05  8.89 27.05  8.56 66.51 35.92]
+```

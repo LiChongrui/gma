@@ -99,6 +99,7 @@ const handleClick = () => {
 <style>
 .xicon-container {
   @apply inline-flex cursor-pointer;
+  vertical-align: middle;
   .xicon-content {
     @apply text-nowrap;
   }

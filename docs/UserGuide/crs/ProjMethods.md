@@ -1,58 +1,55 @@
 ---
 title: ProjMethods
-date: 2026-11-20
+date: 2026-12-20
 ---
 
-<p style="font-size: 120%;font-weight: bold;">gma.crs.ProjMethods</p><span style="background-color:#EFF0FC;display: block;line-height:1.6;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[const] </span><span style="color: #616AE5; font-weight: bold;font-size: 150%;">ProjMethods</span></span>
+<p style="font-size: 120%;font-weight: bold;">gma.crs.ProjMethods</p><span style="background-color:#EFF0FC;display: block;line-height:1.6;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[class] </span><span style="color: #616AE5; font-weight: bold;font-size: 150%;">ProjMethods</span></span>
 
-<p>The projection methods container. All supported projection methods are mounted as attributes - each attribute is a projection method class, and instantiating it creates a projection method object which holds the parameters and renders the <code style="text-indent: 0em;">PROJECTION</code> fragment of WKT (attributes: <b>name</b>, <b>pars</b>).</p>
-
-
-
-## Parameters
-
-<p>Parameters shared by projection methods. The default value of each parameter depends on the method and is shown in each method signature below. Values outside the range raise an error.</p>
-
-| Parameter | Range | Description |
-| --- | --- | --- |
-| <code style="text-indent: 0em;">central_meridian</code> | [-180°, 180°] | The central meridian. |
-| <code style="text-indent: 0em;">false_easting</code> | — | X offset from planar origin. |
-| <code style="text-indent: 0em;">false_northing</code> | — | Y offset from planar origin. |
-| <code style="text-indent: 0em;">latitude_of_center</code> | [-90°, 90°] | The central latitude. |
-| <code style="text-indent: 0em;">latitude_of_origin</code> | [-90°, 90°] | The origin latitude. |
-| <code style="text-indent: 0em;">longitude_of_center</code> | [-180°, 180°] | The central longitude. |
-| <code style="text-indent: 0em;">scale_factor</code> | — | The scale factor. |
-| <code style="text-indent: 0em;">standard_parallel_1</code> | [-90°, 90°] | The first standard parallels latitude of correct scale. |
-| <code style="text-indent: 0em;">standard_parallel_2</code> | [-90°, 90°] | The second standard parallels latitude of correct scale. |
+<p>The container of the 34 built-in projection method classes. Each method is a nested class mounted as an attribute, so it is instantiated as <code style="text-indent: 0em;">crs.ProjMethods.Aitoff(...)</code>. The instance holds the parameters and renders the <code style="text-indent: 0em;">PROJECTION</code> fragment of the WKT, and it can be passed to a projected coordinate system as its <code style="text-indent: 0em;">proj_method</code>.</p>
 
 ## Example
 
 ```python
 from gma import crs
 
-# All projection methods shipped with gma
+# The built-in projection methods
 methods = [n for n in dir(crs.ProjMethods) if not n.startswith('_')]
+print(len(methods), methods[:5])
 
-print(len(methods))
-print(methods[:8])
-
-# A projection method object holds its name and its parameters
-method = crs.ProjMethods.Mercator(central_meridian=135)
-
-print(method.name)
+# An instance keeps the parameters of the method
+method = crs.ProjMethods.AlbersConicEqualArea(standard_parallel_1=25,
+                                              standard_parallel_2=47)
+print(method)
 print(method.pars)
+
+# And builds a projected coordinate system
+pcs = crs.ProjectedCoordinateSystem(name='Albers_Asia',
+                                    proj_method=method, gcs='EPSG:4326')
+print(pcs.proj_method)
 ```
 
 ```text
-34
-['Aitoff', 'AlbersConicEqualArea', 'AzimuthalEquidistant', 'Bonne', 'CassiniSoldner', 'CompactMiller', 'CylindricalEqualArea', 'EckertI']
-Mercator
-{'central_meridian': 135, 'false_easting': 0, 'false_northing': 0, 'scale_factor': 1}
+34 ['Aitoff', 'AlbersConicEqualArea', 'AzimuthalEquidistant', 'Bonne', 'CassiniSoldner']
+<ProjMethod:AlbersConicEqualArea>
+{'longitude_of_center': 0, 'latitude_of_center': 0, 'false_easting': 0, 'false_northing': 0, 'standard_parallel_1': 25, 'standard_parallel_2': 47}
+Albers_Conic_Equal_Area
 ```
 
-<p>Every method below is demonstrated with parameters chosen for Australia (central meridian 135&deg;E, standard parallels 18&deg;S / 36&deg;S), so that the returned parameters can be read as a real projection setup.</p>
+## Parameters
 
-![The sample data in six different projection methods](/img/crs/projmethods_methods.png)
+<p>The parameters shared by the methods, in alphabetical order. Every one of them is optional, the default value is listed in the signature of each method, and a value outside the range raises <code style="text-indent: 0em;">ProjError</code>.</p>
+
+|Parameter|Range|Description|
+|---|---|---|
+|<code style="text-indent: 0em;">central_meridian</code>|[-180°, 180°]|The central meridian.|
+|<code style="text-indent: 0em;">false_easting</code>|—|X offset from planar origin.|
+|<code style="text-indent: 0em;">false_northing</code>|—|Y offset from planar origin.|
+|<code style="text-indent: 0em;">latitude_of_center</code>|[-90°, 90°]|The central latitude.|
+|<code style="text-indent: 0em;">latitude_of_origin</code>|[-90°, 90°]|The origin latitude.|
+|<code style="text-indent: 0em;">longitude_of_center</code>|[-180°, 180°]|The central longitude.|
+|<code style="text-indent: 0em;">scale_factor</code>|—|The scale factor.|
+|<code style="text-indent: 0em;">standard_parallel_1</code>|[-90°, 90°]|The first standard parallels latitude of correct scale.|
+|<code style="text-indent: 0em;">standard_parallel_2</code>|[-90°, 90°]|The second standard parallels latitude of correct scale.|
 
 ## Method
 
@@ -62,28 +59,31 @@ Mercator
 
 <p>Aitoff projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.Aitoff(central_meridian=135)
+method = crs.ProjMethods.Aitoff(central_meridian=105,
+                                false_easting=500000)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_Aitoff', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 Aitoff
-{'central_meridian': 135, 'false_easting': 0, 'false_northing': 0}
-Aitoff
+{'central_meridian': 105, 'false_easting': 500000, 'false_northing': 0}
 ```
-
 
 ### AlbersConicEqualArea
 
@@ -91,28 +91,37 @@ Aitoff
 
 <p>Albers Conic Equal Area projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>longitude_of_center</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central longitude.</p>
+<p style="margin-left: 2em;"><b>latitude_of_center</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central latitude.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>standard_parallel_1</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 25</span>. </p>
+<p style="margin-left: 4em;">The first standard parallels latitude of correct scale.</p>
+<p style="margin-left: 2em;"><b>standard_parallel_2</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 47</span>. </p>
+<p style="margin-left: 4em;">The second standard parallels latitude of correct scale.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.AlbersConicEqualArea(longitude_of_center=135, latitude_of_center=-25, standard_parallel_1=-18, standard_parallel_2=-36)
+method = crs.ProjMethods.AlbersConicEqualArea(longitude_of_center=105,
+                                              latitude_of_center=25)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_AlbersConicEqualArea', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 AlbersConicEqualArea
-{'longitude_of_center': 135, 'latitude_of_center': -25, 'false_easting': 0, 'false_northing': 0, 'standard_parallel_1': -18, 'standard_parallel_2': -36}
-Albers_Conic_Equal_Area
+{'longitude_of_center': 105, 'latitude_of_center': 25, 'false_easting': 0, 'false_northing': 0, 'standard_parallel_1': 25, 'standard_parallel_2': 47}
 ```
-
 
 ### AzimuthalEquidistant
 
@@ -120,28 +129,33 @@ Albers_Conic_Equal_Area
 
 <p>Azimuthal equidistant projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>longitude_of_center</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central longitude.</p>
+<p style="margin-left: 2em;"><b>latitude_of_center</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 90</span>. </p>
+<p style="margin-left: 4em;">The central latitude.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.AzimuthalEquidistant(longitude_of_center=135, latitude_of_center=-25)
+method = crs.ProjMethods.AzimuthalEquidistant(longitude_of_center=105,
+                                              latitude_of_center=25)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_AzimuthalEquidistant', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 AzimuthalEquidistant
-{'longitude_of_center': 135, 'latitude_of_center': -25, 'false_easting': 0, 'false_northing': 0}
-Azimuthal_Equidistant
+{'longitude_of_center': 105, 'latitude_of_center': 25, 'false_easting': 0, 'false_northing': 0}
 ```
-
 
 ### Bonne
 
@@ -149,28 +163,33 @@ Azimuthal_Equidistant
 
 <p>Bonne projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>standard_parallel_1</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 60</span>. </p>
+<p style="margin-left: 4em;">The first standard parallels latitude of correct scale.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.Bonne(central_meridian=135, standard_parallel_1=-25)
+method = crs.ProjMethods.Bonne(central_meridian=105,
+                               standard_parallel_1=25)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_Bonne', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 Bonne
-{'central_meridian': 135, 'standard_parallel_1': -25, 'false_easting': 0, 'false_northing': 0}
-Bonne
+{'central_meridian': 105, 'standard_parallel_1': 25, 'false_easting': 0, 'false_northing': 0}
 ```
-
 
 ### CassiniSoldner
 
@@ -178,28 +197,33 @@ Bonne
 
 <p>Cassini soldner projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>latitude_of_origin</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The origin latitude.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.CassiniSoldner(central_meridian=135, latitude_of_origin=-25)
+method = crs.ProjMethods.CassiniSoldner(central_meridian=105,
+                                        latitude_of_origin=25)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_CassiniSoldner', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 CassiniSoldner
-{'latitude_of_origin': -25, 'central_meridian': 135, 'false_easting': 0, 'false_northing': 0}
-Cassini_Soldner
+{'latitude_of_origin': 25, 'central_meridian': 105, 'false_easting': 0, 'false_northing': 0}
 ```
-
 
 ### CompactMiller
 
@@ -207,28 +231,31 @@ Cassini_Soldner
 
 <p>Compact Miller projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.CompactMiller(central_meridian=135)
+method = crs.ProjMethods.CompactMiller(central_meridian=105,
+                                       false_easting=500000)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_CompactMiller', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 CompactMiller
-{'central_meridian': 135, 'false_easting': 0, 'false_northing': 0}
-Compact_Miller
+{'central_meridian': 105, 'false_easting': 500000, 'false_northing': 0}
 ```
-
 
 ### CylindricalEqualArea
 
@@ -236,28 +263,33 @@ Compact_Miller
 
 <p>Cylindrical equal area projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>standard_parallel_1</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 30</span>. </p>
+<p style="margin-left: 4em;">The first standard parallels latitude of correct scale.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.CylindricalEqualArea(central_meridian=135, standard_parallel_1=-25)
+method = crs.ProjMethods.CylindricalEqualArea(central_meridian=105,
+                                              standard_parallel_1=25)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_CylindricalEqualArea', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 CylindricalEqualArea
-{'central_meridian': 135, 'standard_parallel_1': -25, 'false_easting': 0, 'false_northing': 0}
-Cylindrical_Equal_Area
+{'central_meridian': 105, 'standard_parallel_1': 25, 'false_easting': 0, 'false_northing': 0}
 ```
-
 
 ### EckertI
 
@@ -265,28 +297,31 @@ Cylindrical_Equal_Area
 
 <p>Eckert I projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.EckertI(central_meridian=135)
+method = crs.ProjMethods.EckertI(central_meridian=105,
+                                 false_easting=500000)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_EckertI', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 EckertI
-{'central_meridian': 135, 'false_easting': 0, 'false_northing': 0}
-Eckert_I
+{'central_meridian': 105, 'false_easting': 500000, 'false_northing': 0}
 ```
-
 
 ### EckertII
 
@@ -294,28 +329,31 @@ Eckert_I
 
 <p>Eckert II projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.EckertII(central_meridian=135)
+method = crs.ProjMethods.EckertII(central_meridian=105,
+                                  false_easting=500000)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_EckertII', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 EckertII
-{'central_meridian': 135, 'false_easting': 0, 'false_northing': 0}
-Eckert_II
+{'central_meridian': 105, 'false_easting': 500000, 'false_northing': 0}
 ```
-
 
 ### EckertIII
 
@@ -323,28 +361,31 @@ Eckert_II
 
 <p>Eckert III projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.EckertIII(central_meridian=135)
+method = crs.ProjMethods.EckertIII(central_meridian=105,
+                                   false_easting=500000)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_EckertIII', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 EckertIII
-{'central_meridian': 135, 'false_easting': 0, 'false_northing': 0}
-Eckert_III
+{'central_meridian': 105, 'false_easting': 500000, 'false_northing': 0}
 ```
-
 
 ### EckertIV
 
@@ -352,28 +393,31 @@ Eckert_III
 
 <p>Eckert IV projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.EckertIV(central_meridian=135)
+method = crs.ProjMethods.EckertIV(central_meridian=105,
+                                  false_easting=500000)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_EckertIV', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 EckertIV
-{'central_meridian': 135, 'false_easting': 0, 'false_northing': 0}
-Eckert_IV
+{'central_meridian': 105, 'false_easting': 500000, 'false_northing': 0}
 ```
-
 
 ### EckertV
 
@@ -381,28 +425,31 @@ Eckert_IV
 
 <p>Eckert V projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.EckertV(central_meridian=135)
+method = crs.ProjMethods.EckertV(central_meridian=105,
+                                 false_easting=500000)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_EckertV', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 EckertV
-{'central_meridian': 135, 'false_easting': 0, 'false_northing': 0}
-Eckert_V
+{'central_meridian': 105, 'false_easting': 500000, 'false_northing': 0}
 ```
-
 
 ### EckertVI
 
@@ -410,28 +457,31 @@ Eckert_V
 
 <p>Eckert VI projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.EckertVI(central_meridian=135)
+method = crs.ProjMethods.EckertVI(central_meridian=105,
+                                  false_easting=500000)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_EckertVI', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 EckertVI
-{'central_meridian': 135, 'false_easting': 0, 'false_northing': 0}
-Eckert_VI
+{'central_meridian': 105, 'false_easting': 500000, 'false_northing': 0}
 ```
-
 
 ### EquidistantConic
 
@@ -439,28 +489,37 @@ Eckert_VI
 
 <p>Equidistant Conic projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>longitude_of_center</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central longitude.</p>
+<p style="margin-left: 2em;"><b>latitude_of_center</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central latitude.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>standard_parallel_1</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 60</span>. </p>
+<p style="margin-left: 4em;">The first standard parallels latitude of correct scale.</p>
+<p style="margin-left: 2em;"><b>standard_parallel_2</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 60</span>. </p>
+<p style="margin-left: 4em;">The second standard parallels latitude of correct scale.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.EquidistantConic(longitude_of_center=135, latitude_of_center=-25, standard_parallel_1=-18, standard_parallel_2=-36)
+method = crs.ProjMethods.EquidistantConic(longitude_of_center=105,
+                                          latitude_of_center=25)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_EquidistantConic', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 EquidistantConic
-{'longitude_of_center': 135, 'latitude_of_center': -25, 'false_easting': 0, 'false_northing': 0, 'standard_parallel_1': -18, 'standard_parallel_2': -36}
-Equidistant_Conic
+{'longitude_of_center': 105, 'latitude_of_center': 25, 'false_easting': 0, 'false_northing': 0, 'standard_parallel_1': 60, 'standard_parallel_2': 60}
 ```
-
 
 ### Equirectangular
 
@@ -468,28 +527,33 @@ Equidistant_Conic
 
 <p>Equirectangular projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>standard_parallel_1</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The first standard parallels latitude of correct scale.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.Equirectangular(central_meridian=135, standard_parallel_1=0)
+method = crs.ProjMethods.Equirectangular(central_meridian=105,
+                                         standard_parallel_1=25)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_Equirectangular', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 Equirectangular
-{'central_meridian': 135, 'standard_parallel_1': 0, 'false_easting': 0, 'false_northing': 0}
-Equirectangular
+{'central_meridian': 105, 'standard_parallel_1': 25, 'false_easting': 0, 'false_northing': 0}
 ```
-
 
 ### GallStereographic
 
@@ -497,28 +561,31 @@ Equirectangular
 
 <p>Gall Stereographic projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.GallStereographic(central_meridian=135)
+method = crs.ProjMethods.GallStereographic(central_meridian=105,
+                                           false_easting=500000)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_GallStereographic', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 GallStereographic
-{'central_meridian': 135, 'false_easting': 0, 'false_northing': 0}
-Gall_Stereographic
+{'central_meridian': 105, 'false_easting': 500000, 'false_northing': 0}
 ```
-
 
 ### GoodeHomolosine
 
@@ -526,28 +593,31 @@ Gall_Stereographic
 
 <p>Goode Homolosine projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.GoodeHomolosine(central_meridian=135)
+method = crs.ProjMethods.GoodeHomolosine(central_meridian=105,
+                                         false_easting=500000)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_GoodeHomolosine', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 GoodeHomolosine
-{'central_meridian': 135, 'false_easting': 0, 'false_northing': 0}
-Goode_Homolosine
+{'central_meridian': 105, 'false_easting': 500000, 'false_northing': 0}
 ```
-
 
 ### LambertAzimuthalEqualArea
 
@@ -555,28 +625,33 @@ Goode_Homolosine
 
 <p>Lambert Azimuthal Equal Area projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>longitude_of_center</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central longitude.</p>
+<p style="margin-left: 2em;"><b>latitude_of_center</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 90</span>. </p>
+<p style="margin-left: 4em;">The central latitude.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.LambertAzimuthalEqualArea(longitude_of_center=135, latitude_of_center=-25)
+method = crs.ProjMethods.LambertAzimuthalEqualArea(longitude_of_center=105,
+                                                   latitude_of_center=25)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_LambertAzimuthalEqualArea', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 LambertAzimuthalEqualArea
-{'longitude_of_center': 135, 'latitude_of_center': -25, 'false_easting': 0, 'false_northing': 0}
-Lambert_Azimuthal_Equal_Area
+{'longitude_of_center': 105, 'latitude_of_center': 25, 'false_easting': 0, 'false_northing': 0}
 ```
-
 
 ### LambertConformalConic2SP
 
@@ -584,28 +659,37 @@ Lambert_Azimuthal_Equal_Area
 
 <p>Lambert Conformal Conic 2SP projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>latitude_of_origin</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The origin latitude.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>standard_parallel_1</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 60</span>. </p>
+<p style="margin-left: 4em;">The first standard parallels latitude of correct scale.</p>
+<p style="margin-left: 2em;"><b>standard_parallel_2</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 60</span>. </p>
+<p style="margin-left: 4em;">The second standard parallels latitude of correct scale.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.LambertConformalConic2SP(central_meridian=135, latitude_of_origin=-25, standard_parallel_1=-18, standard_parallel_2=-36)
+method = crs.ProjMethods.LambertConformalConic2SP(central_meridian=105,
+                                                  latitude_of_origin=25)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_LambertConformalConic2SP', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 LambertConformalConic2SP
-{'central_meridian': 135, 'latitude_of_origin': -25, 'false_easting': 0, 'false_northing': 0, 'standard_parallel_1': -18, 'standard_parallel_2': -36}
-Lambert_Conformal_Conic_2SP
+{'central_meridian': 105, 'latitude_of_origin': 25, 'false_easting': 0, 'false_northing': 0, 'standard_parallel_1': 60, 'standard_parallel_2': 60}
 ```
-
 
 ### Loximuthal
 
@@ -613,28 +697,33 @@ Lambert_Conformal_Conic_2SP
 
 <p>Loximuthal projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>latitude_of_origin</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The origin latitude.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.Loximuthal(central_meridian=135, latitude_of_origin=-25)
+method = crs.ProjMethods.Loximuthal(central_meridian=105,
+                                    latitude_of_origin=25)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_Loximuthal', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 Loximuthal
-{'central_meridian': 135, 'latitude_of_origin': -25, 'false_easting': 0, 'false_northing': 0}
-Loximuthal
+{'central_meridian': 105, 'latitude_of_origin': 25, 'false_easting': 0, 'false_northing': 0}
 ```
-
 
 ### Mercator
 
@@ -642,28 +731,33 @@ Loximuthal
 
 <p>Mercator 1sp projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>scale_factor</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 1</span>. </p>
+<p style="margin-left: 4em;">The scale factor.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.Mercator(central_meridian=135)
+method = crs.ProjMethods.Mercator(central_meridian=105,
+                                  false_easting=500000)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_Mercator', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 Mercator
-{'central_meridian': 135, 'false_easting': 0, 'false_northing': 0, 'scale_factor': 1}
-Mercator_1SP
+{'central_meridian': 105, 'false_easting': 500000, 'false_northing': 0, 'scale_factor': 1}
 ```
-
 
 ### Mercator2SP
 
@@ -671,28 +765,33 @@ Mercator_1SP
 
 <p>Mercator 2SP projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>standard_parallel_1</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 60</span>. </p>
+<p style="margin-left: 4em;">The first standard parallels latitude of correct scale.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.Mercator2SP(central_meridian=135, standard_parallel_1=-25)
+method = crs.ProjMethods.Mercator2SP(central_meridian=105,
+                                     standard_parallel_1=25)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_Mercator2SP', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 Mercator2SP
-{'central_meridian': 135, 'standard_parallel_1': -25, 'false_easting': 0, 'false_northing': 0}
-Mercator_2SP
+{'central_meridian': 105, 'standard_parallel_1': 25, 'false_easting': 0, 'false_northing': 0}
 ```
-
 
 ### Mollweide
 
@@ -700,28 +799,31 @@ Mercator_2SP
 
 <p>Mollweide projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>longitude_of_center</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central longitude.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.Mollweide(longitude_of_center=135)
+method = crs.ProjMethods.Mollweide(longitude_of_center=105,
+                                   false_easting=500000)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_Mollweide', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 Mollweide
-{'longitude_of_center': 135, 'false_easting': 0, 'false_northing': 0}
-Mollweide
+{'longitude_of_center': 105, 'false_easting': 500000, 'false_northing': 0}
 ```
-
 
 ### NaturalEarth
 
@@ -729,28 +831,31 @@ Mollweide
 
 <p>Natural earth projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.NaturalEarth(central_meridian=135)
+method = crs.ProjMethods.NaturalEarth(central_meridian=105,
+                                      false_easting=500000)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_NaturalEarth', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 NaturalEarth
-{'central_meridian': 135, 'false_easting': 0, 'false_northing': 0}
-Natural_Earth
+{'central_meridian': 105, 'false_easting': 500000, 'false_northing': 0}
 ```
-
 
 ### NaturalEarthII
 
@@ -758,28 +863,31 @@ Natural_Earth
 
 <p>Natural earth II projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.NaturalEarthII(central_meridian=135)
+method = crs.ProjMethods.NaturalEarthII(central_meridian=105,
+                                        false_easting=500000)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_NaturalEarthII', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 NaturalEarthII
-{'central_meridian': 135, 'false_easting': 0, 'false_northing': 0}
-Natural_Earth_II
+{'central_meridian': 105, 'false_easting': 500000, 'false_northing': 0}
 ```
-
 
 ### Polyconic
 
@@ -787,28 +895,33 @@ Natural_Earth_II
 
 <p>Polyconic projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>latitude_of_origin</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The origin latitude.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.Polyconic(central_meridian=135, latitude_of_origin=-25)
+method = crs.ProjMethods.Polyconic(central_meridian=105,
+                                   latitude_of_origin=25)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_Polyconic', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 Polyconic
-{'latitude_of_origin': -25, 'central_meridian': 135, 'false_easting': 0, 'false_northing': 0}
-Polyconic
+{'latitude_of_origin': 25, 'central_meridian': 105, 'false_easting': 0, 'false_northing': 0}
 ```
-
 
 ### Robinson
 
@@ -816,28 +929,31 @@ Polyconic
 
 <p>Robinson projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>longitude_of_center</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central longitude.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.Robinson(longitude_of_center=135)
+method = crs.ProjMethods.Robinson(longitude_of_center=105,
+                                  false_easting=500000)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_Robinson', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 Robinson
-{'longitude_of_center': 135, 'false_easting': 0, 'false_northing': 0}
-Robinson
+{'longitude_of_center': 105, 'false_easting': 500000, 'false_northing': 0}
 ```
-
 
 ### Sinusoidal
 
@@ -845,28 +961,31 @@ Robinson
 
 <p>Sinusoidal projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>longitude_of_center</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central longitude.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.Sinusoidal(longitude_of_center=135)
+method = crs.ProjMethods.Sinusoidal(longitude_of_center=105,
+                                    false_easting=500000)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_Sinusoidal', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 Sinusoidal
-{'longitude_of_center': 135, 'false_easting': 0, 'false_northing': 0}
-Sinusoidal
+{'longitude_of_center': 105, 'false_easting': 500000, 'false_northing': 0}
 ```
-
 
 ### Times
 
@@ -874,28 +993,31 @@ Sinusoidal
 
 <p>Times projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.Times(central_meridian=135)
+method = crs.ProjMethods.Times(central_meridian=105,
+                               false_easting=500000)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_Times', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 Times
-{'central_meridian': 135, 'false_easting': 0, 'false_northing': 0}
-Times
+{'central_meridian': 105, 'false_easting': 500000, 'false_northing': 0}
 ```
-
 
 ### TransverseMercator
 
@@ -903,28 +1025,35 @@ Times
 
 <p>Transverse Mercator projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>latitude_of_origin</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The origin latitude.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>scale_factor</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 1</span>. </p>
+<p style="margin-left: 4em;">The scale factor.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.TransverseMercator(central_meridian=135, latitude_of_origin=0, scale_factor=0.9996)
+method = crs.ProjMethods.TransverseMercator(central_meridian=105,
+                                            latitude_of_origin=25)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_TransverseMercator', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 TransverseMercator
-{'latitude_of_origin': 0, 'central_meridian': 135, 'false_easting': 0, 'false_northing': 0, 'scale_factor': 0.9996}
-Transverse_Mercator
+{'latitude_of_origin': 25, 'central_meridian': 105, 'false_easting': 0, 'false_northing': 0, 'scale_factor': 1}
 ```
-
 
 ### VanDerGrinten
 
@@ -932,28 +1061,31 @@ Transverse_Mercator
 
 <p>Van der Grinten projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.VanDerGrinten(central_meridian=135)
+method = crs.ProjMethods.VanDerGrinten(central_meridian=105,
+                                       false_easting=500000)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_VanDerGrinten', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 VanDerGrinten
-{'central_meridian': 135, 'false_easting': 0, 'false_northing': 0}
-VanDerGrinten
+{'central_meridian': 105, 'false_easting': 500000, 'false_northing': 0}
 ```
-
 
 ### WinkelI
 
@@ -961,28 +1093,33 @@ VanDerGrinten
 
 <p>Winkel I projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>standard_parallel_1</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 60</span>. </p>
+<p style="margin-left: 4em;">The first standard parallels latitude of correct scale.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.WinkelI(central_meridian=135, standard_parallel_1=-25)
+method = crs.ProjMethods.WinkelI(central_meridian=105,
+                                 standard_parallel_1=25)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_WinkelI', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 WinkelI
-{'central_meridian': 135, 'standard_parallel_1': -25, 'false_easting': 0, 'false_northing': 0}
-Winkel_I
+{'central_meridian': 105, 'standard_parallel_1': 25, 'false_easting': 0, 'false_northing': 0}
 ```
-
 
 ### WinkelII
 
@@ -990,28 +1127,33 @@ Winkel_I
 
 <p>Winkel II projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>standard_parallel_1</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 60</span>. </p>
+<p style="margin-left: 4em;">The first standard parallels latitude of correct scale.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.WinkelII(central_meridian=135, standard_parallel_1=-25)
+method = crs.ProjMethods.WinkelII(central_meridian=105,
+                                  standard_parallel_1=25)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_WinkelII', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 WinkelII
-{'central_meridian': 135, 'standard_parallel_1': -25, 'false_easting': 0, 'false_northing': 0}
-Winkel_II
+{'central_meridian': 105, 'standard_parallel_1': 25, 'false_easting': 0, 'false_northing': 0}
 ```
-
 
 ### WinkelTripel
 
@@ -1019,24 +1161,30 @@ Winkel_II
 
 <p>Winkel Tripel projection method.</p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+
+<p style="margin-left: 2em;"><b>central_meridian</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">The central meridian.</p>
+<p style="margin-left: 2em;"><b>standard_parallel_1</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 60</span>. </p>
+<p style="margin-left: 4em;">The first standard parallels latitude of correct scale.</p>
+<p style="margin-left: 2em;"><b>false_easting</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">X offset from planar origin.</p>
+<p style="margin-left: 2em;"><b>false_northing</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0</span>. </p>
+<p style="margin-left: 4em;">Y offset from planar origin.</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
 from gma import crs
 
-method = crs.ProjMethods.WinkelTripel(central_meridian=135, standard_parallel_1=-25)
+method = crs.ProjMethods.WinkelTripel(central_meridian=105,
+                                      standard_parallel_1=25)
 
 print(method.name)
 print(method.pars)
-
-# The method can be used to build a projected coordinate system
-pcs = crs.ProjectedCoordinateSystem(name='Aus_WinkelTripel', proj_method=method)
-
-print(pcs.proj_method)
 ```
 
 ```text
 WinkelTripel
-{'central_meridian': 135, 'standard_parallel_1': -25, 'false_easting': 0, 'false_northing': 0}
-Winkel_Tripel
+{'central_meridian': 105, 'standard_parallel_1': 25, 'false_easting': 0, 'false_northing': 0}
 ```

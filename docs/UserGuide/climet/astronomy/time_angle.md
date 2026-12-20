@@ -33,26 +33,21 @@ during the night and positive during the day.</p>
 
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>
 
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">References:</p>
+
+<p style="text-indent: 2em;">Allen, Richard et al (1998) Crop evapotranspiration - Guidelines for computing crop water requirements - FAO Irrigation and drainage paper 56 ISBN 92-5-104219-5</p>
+
 ## Example
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
-from gma import climet
-import numpy as np
+from gma.climet import astronomy
 
-lat = 43.8256
-for day in (1, 172, 355):
-    value = np.asarray(climet.astronomy.time_angle(day, lat)).ravel()[0]
-    print('day %3d -> %.6f rad' % (day, value))
+day = [15, 46, 74, 105, 135]
+print(astronomy.time_angle(day, 39.5).ravel().round(2))
 ```
 
 ```text
-day   1 -> 1.151686 rad
-day 172 -> 1.999870 rad
-day 355 -> 1.141742 rad
+[1.25 1.38 1.53 1.71 1.86]
 ```
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">References:</p>
-
-<p style="text-indent: 2em;">Allen, Richard et al (1998) Crop evapotranspiration - Guidelines for computing crop water requirements - FAO Irrigation and drainage paper 56 ISBN 92-5-104219-5</p>

@@ -1,12 +1,12 @@
 ---
 title: CoordinateReferenceSystem
-date: 2026-11-20
+date: 2026-12-20
 ---
 
 
 <p style="font-size: 120%;font-weight: bold;">gma.crs.CoordinateReferenceSystem</p><span style="background-color:#EFF0FC;display: block;line-height:1.6;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[class] </span><span style="color: #616AE5; font-weight: bold;font-size: 150%;">CoordinateReferenceSystem</span><span style="font-style: italic; color: black;font-size: 130%;">(crs = <span style="color:#48566B">"WGS84"</span>):</span></span>
 
-<p>Coordinate system!</p>
+<p>A coordinate reference system of any type.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
 <p style="margin-left: 2em;"><b>crs</b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'WGS84'</span>. </p>
 <p style="margin-left: 4em;">Coordinate system. Can be EPSG, WKT, Proj4 and other types of coordinate characters, or a CoordinateReferenceSystem object.</p>
@@ -14,26 +14,29 @@ date: 2026-11-20
 ## Example
 
 ```python
-from gma import crs, gio
+from gma import crs
 
-# The CRS carried by the sample data
-ly = gio.open_vector('Australia.shp')
-crs_obj = ly.crs
+# A geographic system, from its EPSG code
+geo = crs.CoordinateReferenceSystem('EPSG:4326')
+print(geo)
+print(geo.name, '|', geo.type)
 
-print(crs_obj)
-print(crs_obj.name, '|', crs_obj.type)
+# A projected one, the system of the sample data
+proj = crs.CoordinateReferenceSystem('EPSG:32646')
+print(proj.name, '|', proj.type)
 ```
 
 ```text
 <CoordinateReferenceSystem:WGS 84>
 WGS 84 | geographic
+WGS 84 / UTM zone 46N | projected
 ```
 
 ## Method
 
 ### copy<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
 
-<p>Clone crs. --> <code style="text-indent: 0em;">CoordinateReferenceSystem</code></p>
+<p>Clone crs. -> <code style="text-indent: 0em;">CoordinateReferenceSystem</code></p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">CoordinateReferenceSystem</code>. </p>
@@ -42,10 +45,9 @@ WGS 84 | geographic
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
-from gma import crs, gio
+from gma import crs
 
-ly = gio.open_vector('Australia.shp')
-crs_obj = ly.crs
+crs_obj = crs.CoordinateReferenceSystem('EPSG:32646')
 
 clone = crs_obj.copy()
 
@@ -55,8 +57,8 @@ print('same object?', clone is crs_obj)
 ```
 
 ```text
-clone : <CoordinateReferenceSystem:WGS 84>
-name  : WGS 84
+clone : <CoordinateReferenceSystem:WGS 84 / UTM zone 46N>
+name  : WGS 84 / UTM zone 46N
 same object? False
 ```
 
@@ -98,31 +100,29 @@ False northing                   = 0 metre
 
 <p>Make area of use of the CoordinateReferenceSystem in world.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>ax</b> = <code style="text-indent: 0em;">None or matplotlib.~.AxesSubplot</code>. <span style="color:#48566B;"> Default None</span>. </p>
+<p style="margin-left: 2em;"><b>ax</b> = <code style="text-indent: 0em;">None or matplotlib.axes.Axes</code>. <span style="color:#48566B;"> Default None</span>. </p>
 <p style="margin-left: 4em;">A matplotlib subplot. If None, a default axes will be created.</p>
 <p style="margin-left: 2em;"><b>**kwargs</b>: </p>
 <p style="margin-left: 4em;">Other plotting parameters of CoordinateReferenceSystem's geometry. For more, see:</p>
-<p style="margin-left: 4em;">~.carto.utils.PolyCollection.</p>
+<p style="margin-left: 4em;">matplotlib.collections.PolyCollection.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">matplotlib.~.AxesSubplot</code>. </p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">matplotlib.axes.Axes</code>. </p>
 <p style="margin-left: 4em;">The axes with the area of use drawn on a world map.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
+from gma import crs
 import matplotlib.pyplot as plt
-from gma import crs, gio
 
 fig, axs = plt.subplots(1, 2, figsize=(12, 4.2))
 
 # The area of use of a global CRS ...
 crs.CoordinateReferenceSystem('EPSG:4326').plot(ax=axs[0])
 
-# ... and of a regional one, with the sample data on top
-crs.CoordinateReferenceSystem('EPSG:32654').plot(ax=axs[1])
-gio.open_vector('Australia.shp').plot(ax=axs[1], facecolor='none',
-                                       edgecolor='#d7301f', linewidth=1.2)
+# ... and of a regional one
+crs.CoordinateReferenceSystem('EPSG:32646').plot(ax=axs[1])
 
 print('axes:', type(axs[0]).__name__)
 ```
@@ -241,387 +241,65 @@ keys  : ['$schema', 'type', 'name', 'base_crs', 'conversion', 'coordinate_system
 
 ## Property
 
-### angular_units
-
-<p style="margin-left: 2em;">Angular units. --> <code style="text-indent: 0em;">tuple(float, str)</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import crs
-
-value, unit = crs.CoordinateReferenceSystem('EPSG:4326').angular_units
-
-print('value:', value)
-print('unit :', unit)
-```
-
-```text
-value: 0.017453292519943295
-unit : degree
-```
-
-
-### area_of_use
-
-<p style="margin-left: 2em;">Get the area where the coordinate system is used. --> <code style="text-indent: 0em;">tuple(West, South, East, North in degree).</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+|Property|Type|Description|
+| --- | --- | --- |
+| `angular_units` | tuple(float, str) | Angular unit factor and its name |
+| `area_of_use` | tuple(West, South, East, North in degree) | Get the area where the coordinate system is used |
+| `area_of_interest` | Geometry | The area of use's geometry of the crs in WGS84 |
+| `axes_count` | int | Number of coordinate axes |
+| `central_longitude` | float | Longitude of the central meridian, in degree |
+| `change_longitude` | float | Offset from the central meridian to the date line, in degree |
+| `datum_name` | str | Datum name |
+| `gcs` | CoordinateReferenceSystem | The geographic coordinate system the projected one is based on |
+| `inv_flattening` | float | Inverse flattening |
+| `linear_units` | tuple(float, str) | Linear unit factor and its name |
+| `name` | str | Name of the coordinate system |
+| `planet` | str | The planet of the coordinate system |
+| `primem` | tuple(float, str) | The prime meridian and name |
+| `proj_method` | str | The projection method name |
+| `radius` | float | Mean radius of the ellipsoid, in metre |
+| `semi_major` | float | Semi-major axis |
+| `semi_minor` | float | Semi-minor axis |
+| `spheroid_name` | str | Spheroid name |
+| `type` | str | Type of the coordinate system: geographic, projected or custom |
+| `WKID` | tuple(str, str) | Well-known ID code and its authority |
 
 ```python
 from gma import crs
 
-west, south, east, north = crs.CoordinateReferenceSystem('EPSG:32654').area_of_use
+crs_obj = crs.CoordinateReferenceSystem('EPSG:32646')
 
-print('west :', west)
-print('south:', south)
-print('east :', east)
-print('north:', north)
+print('name   :', crs_obj.name)
+print('type   :', crs_obj.type)
+print('WKID   :', crs_obj.WKID)
+print('area   :', crs_obj.area_of_use)
+print('axes   :', crs_obj.axes_count, crs_obj.central_longitude)
+print('units  :', crs_obj.linear_units, crs_obj.angular_units)
+print('proj   :', crs_obj.proj_method, crs_obj.change_longitude)
+print('datum  :', crs_obj.datum_name, crs_obj.spheroid_name)
+print('ellipse:', crs_obj.semi_major, crs_obj.inv_flattening)
+print('minor  :', crs_obj.semi_minor)
+print('planet :', crs_obj.planet, crs_obj.radius)
+print('gcs    :', crs_obj.gcs)
+print('primem :', crs_obj.primem)
+print('aoi    :', crs_obj.area_of_interest.gtype)
+print('bounds :', crs_obj.area_of_interest.bounds)
 ```
 
 ```text
-west : 138.0
-south: 0.0
-east : 144.0
-north: 84.0
-```
-
-
-### area_of_interest
-
-<p style="margin-left: 2em;">The area of use's geometry of the crs in WGS84. --> <code style="text-indent: 0em;">Geometry.</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import crs
-
-aoi = crs.CoordinateReferenceSystem('EPSG:32654').area_of_interest
-
-print('type  :', type(aoi).__name__)
-print('gtype :', aoi.gtype)
-print('bounds:', aoi.bounds)
-```
-
-```text
-type  : Geometry
-gtype : Polygon
-bounds: (138.0, 0.0, 144.0, 84.0)
-```
-
-
-### axes_count
-
-<p style="margin-left: 2em;">Number of coordinate axes. --> <code style="text-indent: 0em;">int</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import crs
-
-print(crs.CoordinateReferenceSystem('EPSG:4326').axes_count)
-print(crs.CoordinateReferenceSystem('EPSG:32654').axes_count)
-```
-
-```text
-2
-2
-```
-
-
-### central_longitude
-
-<p style="margin-left: 2em;">Get the longitude of the central meridian. --> <code style="text-indent: 0em;">float</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import crs
-
-print(crs.CoordinateReferenceSystem('EPSG:4326').central_longitude)
-print(crs.CoordinateReferenceSystem('EPSG:32654').central_longitude)
-```
-
-```text
-0.0
-141
-```
-
-
-### change_longitude
-
-<p style="margin-left: 2em;">Date Line --> <code style="text-indent: 0em;">float</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import crs
-
-print(crs.CoordinateReferenceSystem('EPSG:4326').change_longitude)
-```
-
-```text
-180.0
-```
-
-
-### datum_name
-
-<p style="margin-left: 2em;">Datum name. --> <code style="text-indent: 0em;">str</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import crs
-
-print(crs.CoordinateReferenceSystem('EPSG:4326').datum_name)
-print(crs.CoordinateReferenceSystem('EPSG:32654').datum_name)
-```
-
-```text
-WGS_1984
-WGS_1984
-```
-
-
-### gcs
-
-<p style="margin-left: 2em;">Get projection parameters. --> <code style="text-indent: 0em;">CoordinateReferenceSystem</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import crs
-
-gcs = crs.CoordinateReferenceSystem('EPSG:32654').gcs
-
-print('type:', type(gcs).__name__)
-print('name:', gcs.name)
-```
-
-```text
-type: CoordinateReferenceSystem
-name: WGS 84
-```
-
-
-### inv_flattening
-
-<p style="margin-left: 2em;">Inverse flattening. --> <code style="text-indent: 0em;">float</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import crs
-
-print(crs.CoordinateReferenceSystem('EPSG:4326').inv_flattening)
-```
-
-```text
-298.257223563
-```
-
-
-### linear_units
-
-<p style="margin-left: 2em;">Linear units and name. --> <code style="text-indent: 0em;">tuple(float, str).</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import crs
-
-value, unit = crs.CoordinateReferenceSystem('EPSG:32654').linear_units
-
-print('value:', value)
-print('unit :', unit)
-```
-
-```text
-value: 1.0
-unit : metre
-```
-
-
-### name
-
-<p style="margin-left: 2em;">Name of the coordinate system. --> <code style="text-indent: 0em;">str</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import crs
-
-print(crs.CoordinateReferenceSystem('EPSG:4326').name)
-print(crs.CoordinateReferenceSystem('EPSG:32654').name)
-```
-
-```text
-WGS 84
-WGS 84 / UTM zone 54N
-```
-
-
-### planet
-
-<p style="margin-left: 2em;">The planet of the coordinate system. --> <code style="text-indent: 0em;">str</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import crs
-
-print(crs.CoordinateReferenceSystem('EPSG:4326').planet)
-```
-
-```text
-Earth
-```
-
-
-### primem
-
-<p style="margin-left: 2em;">The prime meridian and name. --> <code style="text-indent: 0em;">tuple(float, str)</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import crs
-
-value, name = crs.CoordinateReferenceSystem('EPSG:4326').primem
-
-print('value:', value)
-print('name :', name)
-```
-
-```text
-value: 0.0
-name : Greenwich
-```
-
-
-### proj_method
-
-<p style="margin-left: 2em;">The project method name. --> <code style="text-indent: 0em;">str</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import crs
-
-print(crs.CoordinateReferenceSystem('EPSG:4326').proj_method)
-print(crs.CoordinateReferenceSystem('EPSG:32654').proj_method)
-```
-
-```text
-None
-Transverse_Mercator
-```
-
-
-### radius
-
-<p style="margin-left: 2em;">Ellipsoid radius. --> <code style="text-indent: 0em;">float</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import crs
-
-print(crs.CoordinateReferenceSystem('EPSG:4326').radius)
-```
-
-```text
-6367444.65712259
-```
-
-
-### semi_major
-
-<p style="margin-left: 2em;">Semi-major axis. --> <code style="text-indent: 0em;">float</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import crs
-
-print(crs.CoordinateReferenceSystem('EPSG:4326').semi_major)
-```
-
-```text
-6378137.0
-```
-
-
-### semi_minor
-
-<p style="margin-left: 2em;">Semi-minor axis. --> <code style="text-indent: 0em;">float</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import crs
-
-print(crs.CoordinateReferenceSystem('EPSG:4326').semi_minor)
-```
-
-```text
-6356752.314245179
-```
-
-
-### spheroid_name
-
-<p style="margin-left: 2em;">Spheroid name. --> <code style="text-indent: 0em;">str</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import crs
-
-print(crs.CoordinateReferenceSystem('EPSG:4326').spheroid_name)
-```
-
-```text
-WGS 84
-```
-
-
-### type
-
-<p style="margin-left: 2em;">Space Reference Type. --> <code style="text-indent: 0em;">str</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import crs
-
-print(crs.CoordinateReferenceSystem('EPSG:4326').type)
-print(crs.CoordinateReferenceSystem('EPSG:32654').type)
-```
-
-```text
-geographic
-projected
-```
-
-
-### WKID
-
-<p style="margin-left: 2em;">Well-known ID Code and name. --> <code style="text-indent: 0em;">tuple(float, str)</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import crs
-
-code, authority = crs.CoordinateReferenceSystem('EPSG:32654').WKID
-
-print('code     :', code)
-print('authority:', authority)
-```
-
-```text
-code     : 32654
-authority: EPSG
+name   : WGS 84 / UTM zone 46N
+type   : projected
+WKID   : ('32646', 'EPSG')
+area   : (90.0, 0.0, 96.0, 84.0)
+axes   : 2 93
+units  : (1.0, 'metre') (0.017453292519943295, 'degree')
+proj   : Transverse_Mercator -87
+datum  : WGS_1984 WGS 84
+ellipse: 6378137.0 298.257223563
+minor  : 6356752.314245179
+planet : Earth 6367444.65712259
+gcs    : <CoordinateReferenceSystem:WGS 84>
+primem : (0.0, 'Greenwich')
+aoi    : Polygon
+bounds : (90.0, 0.0, 96.0, 84.0)
 ```

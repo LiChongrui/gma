@@ -5,8 +5,6 @@ date: 2026-11-21
 
 <p style="font-size: 120%;font-weight: bold;">gma.climet.et0.Thornthwaite</p><span style="background-color:#F4F4F5;display: block;line-height:1.5;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[function] </span><span style="color: #616AE5; font-weight: bold;font-size: 125%;">Thornthwaite</span><span style="font-style: italic; color: black;font-size: 120%;">(tem, lat = <span style="color:#48566B">34.6</span>, axis = <span style="color:#48566B">None</span>, start_year = <span style="color:#48566B">1992</span>, start_month = <span style="color:#48566B">1</span>):</span></span>
 
-<p style="font-size: 110%;color:#616AE5;">Example data: <a href="/data/monthly_ERA5_1991-2020.csv">monthly_ERA5_1991-2020.csv</a> (ERA5 reanalysis, monthly, 360 months; Urumqi 43.83&deg;N / 87.55&deg;E / 836 m, 1991&ndash;2020).</p>
-
 <p>Calculate monthly potential evapotranspiration based on the Thornthwaite (1948) method.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
@@ -54,35 +52,30 @@ temperature; <b>a</b>: the exponent derived from I.</p>
 
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">array</code>. </p>
 
-## Example
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import climet
-import numpy as np
-import csv
-
-with open('data/monthly_ERA5_1991-2020.csv', newline='', encoding='utf-8') as f:
-    rows = list(csv.DictReader(f))
-tem = np.array([float(r['tmean']) for r in rows])
-
-pet = np.asarray(climet.et0.Thornthwaite(tem, lat=43.8256, axis=0,
-                                          start_year=1991, start_month=1)).ravel()
-print('first 12 months (1991):', pet[:12].round(2))
-print('annual total 1991 : %.1f mm' % pet[:12].sum())
-print('mean annual PET  : %.1f mm' % pet.reshape(30, 12).sum(axis=1).mean())
-```
-
-```text
-first 12 months (1991): [  0.     0.     0.    43.85  95.   129.39 150.31 121.07  83.09  33.4
-   0.     0.  ]
-annual total 1991 : 656.1 mm
-mean annual PET  : 666.9 mm
-```
-
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">References:</p>
 
 <p style="text-indent: 2em;">Thornthwaite, C.W. (1948) An approach toward a rational classification of climate. Geographical Review, Vol. 38, 55-94.</p>
 <p style="text-indent: 2em;">Thornthwaite, C.W. 1948. An approach toward a rational classification of climate. Geographical Review 38: 55-94.</p>
 <p style="text-indent: 2em;">Thornthwaite, C.W. & Mather, J.J. 1957. Problems in the climatological interpretation of moisture balance. In: The Theory and Practice of Water Resources Planning (WMO Bulletin No. 9), World Meteorological Organization, Geneva, pp. 57-63.</p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import sample_data
+from gma.climet import et0
+
+d = sample_data.get('monthly')
+site = d.meta['site']
+lat = site['lat']
+tmean = d.data['tmean']
+th = et0.Thornthwaite(tmean, lat, start_year = 1992)
+print(th.round(2)[6:10])
+print('annual %.1f mm' % th[:12].sum())
+```
+
+```text
+[124.53 108.36  70.26  33.48]
+annual 582.6 mm
+```

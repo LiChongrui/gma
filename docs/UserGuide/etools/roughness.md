@@ -19,6 +19,7 @@ date: 2026-08-15
 <p style="margin-left: 4em;">Number of the element calculation band. Start with 1.</p>
 <p style="margin-left: 2em;"><b>**kwargs</b>: </p>
 <p style="margin-left: 4em;">Other parameters passed to translate.</p>
+
 ## Formula
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
@@ -39,3 +40,19 @@ between the center cell and its eight neighbors.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">DataSet</code>. </p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import etools, sample_data
+
+dem = sample_data.path('dem')
+ds = etools.roughness(dem, 'roughness.tif')
+print(ds.shape, round(ds.stats['Band1']['max'], 1))
+```
+
+```text
+(1, 120, 120) 6.0
+```

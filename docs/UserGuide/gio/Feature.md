@@ -1,53 +1,56 @@
 ---
 title: Feature
-date: 2026-08-15
+date: 2026-12-20
 ---
 
 <p style="font-size: 120%;font-weight: bold;">gma.gio.Feature</p><span style="background-color:#EFF0FC;display: block;line-height:1.6;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[class] </span><span style="color: #616AE5; font-weight: bold;font-size: 150%;">Feature</span><span style="font-style: italic; color: black;font-size: 130%;">(geom = <span style="color:#48566B">None</span>, values = <span style="color:#48566B">[]</span>, gtype = <span style="color:#48566B">None</span>, ftypes = <span style="color:#48566B">None</span>, crs = <span style="color:#48566B">None</span>):</span></span>
 
-<p>Create a Feature object.</p>
+<p>One feature of a layer: a geometry and its field values.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>geom </b> = <code style="text-indent: 0em;">None||Geometry</code>. <span style="color:#48566B;"> Default None</span>. </p>
-<p style="margin-left: 4em;">The geometry of the feature. If None, create an empty geometry.</p>
-<p style="margin-left: 2em;"><b>values </b> = <code style="text-indent: 0em;">list</code>. <span style="color:#48566B;"> Default []</span>. </p>
-<p style="margin-left: 4em;">The field values of the feature.</p>
-<p style="margin-left: 2em;"><b>gtype </b> = <code style="text-indent: 0em;">str||None</code>. <span style="color:#48566B;"> Default None</span>. </p>
-<p style="margin-left: 4em;">The geometry type of the feature. See `dtypes.DefinedGeomTypes` for valid types. If None, use the geometry type of `geom`.</p>
-<p style="margin-left: 2em;"><b>ftypes </b> = <code style="text-indent: 0em;">None||list of FieldType</code>. <span style="color:#48566B;"> Default None</span>. </p>
-<p style="margin-left: 4em;">The FieldTypes of the feature. If None, create an empty FieldTypes.</p>
-<p style="margin-left: 2em;"><b>crs </b> = <code style="text-indent: 0em;">str||int||None</code>. <span style="color:#48566B;"> Default None</span>. </p>
-<p style="margin-left: 4em;">The projection of the geometry. If None, no projection is set.</p>
+<p style="margin-left: 2em;"><b>geom</b> = <code style="text-indent: 0em;">Geometry or None</code>. <span style="color:#48566B;"> Default None</span>. </p>
+<p style="margin-left: 4em;">Geometry of the feature. None for an empty geometry.</p>
+<p style="margin-left: 2em;"><b>values</b> = <code style="text-indent: 0em;">list</code>. <span style="color:#48566B;"> Default []</span>. </p>
+<p style="margin-left: 4em;">Field values, in the order of ftypes.</p>
+<p style="margin-left: 2em;"><b>gtype</b> = <code style="text-indent: 0em;">str or None</code>. <span style="color:#48566B;"> Default None</span>. </p>
+<p style="margin-left: 4em;">Geometry type, such as 'Point', 'Line' or 'Polygon'. None for the</p>
+<p style="margin-left: 4em;">type of geom.</p>
+<p style="margin-left: 2em;"><b>ftypes</b> = <code style="text-indent: 0em;">FieldTypes or None</code>. <span style="color:#48566B;"> Default None</span>. </p>
+<p style="margin-left: 4em;">Field definitions. None to build them from values.</p>
+<p style="margin-left: 2em;"><b>crs</b> = <code style="text-indent: 0em;">str, int or None</code>. <span style="color:#48566B;"> Default None</span>. </p>
+<p style="margin-left: 4em;">Coordinate reference system of the geometry. None for no CRS.</p>
+
+<p>Field values are read and written by name or by index: <code>ft['NAME']</code>, <code>ft[0]</code>, <code>'NAME' in ft</code>, and iteration gives (name, value) pairs.</p>
 
 ## Example
 
 ```python
-from gma import gio
+from gma import gio, sample_data
 
-ly = gio.open_vector('Australia.shp')
-ft = ly.get_feature(0)                          # Western Australia
+ly = gio.open_vector(sample_data.path('counties'))
+ft = ly[0]
 
-print('fid     :', ft.fid)
-print('name    :', ft.fields['name'])
-print('geometry:', ft.geom.gtype)
+print(ft, ft.fid, len(ft.fields))
+print(ft.geom.gtype)
+print(tuple(round(v, 1) for v in ft.geom.bounds))
 
-# Build a new Feature from the geometry and fields of an existing one
-new_ft = gio.Feature(geom=ft.geom, values=list(ft.fields.values()), ftypes=ft.ftypes)
-print('new ft  :', new_ft.fid, new_ft.fields['name'], repr(new_ft.crs))
+new = gio.Feature(geom=ft.geom,
+                  values=list(ft.fields.values()),
+                  ftypes=ft.ftypes)
+print(new, new.fields['NAME'], new.fid)
 ```
 
 ```text
-fid     : 0
-name    : Western Australia
-geometry: MultiPolygon
-new ft  : -1 Western Australia <CoordinateReferenceSystem:WGS 84>
+<Feature:Polygon> 0 3
+Polygon
+(584180.0, 4372740.0, 585380.0, 4374540.0)
+<Feature:Polygon> County 1 -1
 ```
 
 ## Method
 
 ### copy<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">()</span>
 
-<p style="margin-left: 2em;">copy self. --> <code style="text-indent: 0em;">Feature</code></p>
-
+<p>Copy this feature.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Feature</code>. </p>
 <p style="margin-left: 4em;">An independent copy of this feature.</p>
@@ -55,50 +58,53 @@ new ft  : -1 Western Australia <CoordinateReferenceSystem:WGS 84>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
-from gma import gio
+from gma import gio, sample_data
 
-ft = gio.open_vector('Australia.shp').get_feature(0)
+ft = gio.open_vector(sample_data.path('counties'))[0]
 cp = ft.copy()
 cp.set_fid(999)
+cp['NAME'] = 'Copy of ' + ft['NAME']
 
-print('original:', ft.fid, ft.fields['name'])
-print('copy    :', cp.fid, cp.fields['name'])
-print('same object:', cp is ft)
+print('original:', ft.fid, ft['NAME'])
+print('copy    :', cp.fid, cp['NAME'])
+print('same    :', cp is ft)
 ```
 
 ```text
-original: 0 Western Australia
-copy    : 999 Western Australia
-same object: False
+original: 0 County 1
+copy    : 999 Copy of County 1
+same    : False
 ```
-
 
 ### plot<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(ax = None, **kwargs)</span>
 
-<p>Make plots of Geometry.</p>
+<p>Draw the geometry of this feature.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>ax </b> = <code style="text-indent: 0em;">None||matplotlib</code>. <span style="color:#48566B;">~.AxesSubplot. Default None</span>. </p>
-<p style="margin-left: 4em;">A matplotlib subplot. If None, a default axes will be created.</p>
+<p style="margin-left: 2em;"><b>ax</b> = <code style="text-indent: 0em;">Axes or None</code>. <span style="color:#48566B;"> Default None</span>. </p>
+<p style="margin-left: 4em;">Axes to draw on. None for a new one.</p>
 <p style="margin-left: 2em;"><b>**kwargs</b></p>
-<p style="margin-left: 4em;">Other plotting parameters. For more, see:</p>
-<p style="margin-left: 6em;">~.carto.utils.PolyCollection/LineCollection/PointCollection.</p>
+<p style="margin-left: 4em;">Style of the collection, see matplotlib.collections.</p>
+<p style="margin-left: 4em;">PolyCollection, LineCollection and PointCollection.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Axes</code>. </p>
-<p style="margin-left: 4em;">The matplotlib axes with the feature geometry plotted on it.</p>
+<p style="margin-left: 4em;">The axes the feature is drawn on.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
+from gma import gio, sample_data
 import matplotlib.pyplot as plt
-from gma import gio
 
-ly = gio.open_vector('Australia.shp')
-ft = ly.get_feature(0)
+ly = gio.open_vector(sample_data.path('counties'))
+ly = ly.to_crs('EPSG:4326')
+ft = ly[2]
 
-fig, ax = plt.subplots(figsize=(6, 4.5))
-ly.plot(ax=ax, facecolor='none', edgecolor='gray')                 # all features
-ax = ft.plot(ax=ax, facecolor='none', edgecolor='red', linewidth=1.5)  # highlight one
+fig, ax = plt.subplots(figsize=(5, 4))
+ly.plot(ax=ax, facecolor='#EFF0FC', edgecolor='gray')
+ft.plot(ax=ax, facecolor='#FFD9D9', edgecolor='red', linewidth=1.5)
+ax.set_aspect('equal')
+ax.xaxis.set_major_locator(plt.MaxNLocator(4))
 
 print(type(ax).__name__)
 ```
@@ -107,212 +113,116 @@ print(type(ax).__name__)
 Axes
 ```
 
-![Feature 0 (Western Australia) highlighted among all features](/img/gio/feature_plot.png)
-
+![County 3 highlighted among all counties](/img/gio/feature_plot.png)
 
 ### set_fid<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(fid)</span>
 
-<p>Set the feature identifier.</p>
+<p>Set the identifier of this feature.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
 <p style="margin-left: 2em;"><b>fid</b>: <code style="text-indent: 0em;">int</code>. </p>
-<p style="margin-left: 4em;">the new feature identifier value to assign.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">None</code>. </p>
-<p style="margin-left: 4em;">Modify the feature identifier in place.</p>
+<p style="margin-left: 4em;">The new identifier.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
-from gma import gio
+from gma import gio, sample_data
 
-ft = gio.open_vector('Australia.shp').get_feature(0)
+ft = gio.open_vector(sample_data.path('counties'))[0]
 
-print('Before:', ft.fid)
+print('before:', ft.fid)
 ft.set_fid(999)
-print('After :', ft.fid)
+print('after :', ft.fid)
 ```
 
 ```text
-Before: 0
-After : 999
+before: 0
+after : 999
 ```
-
 
 ### set_geom<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(geom)</span>
 
-<p>Set feature geometry. This function updates the features geometry, except that this function does not assume ownership of the passed geometry, but instead makes a copy of it.</p>
+<p>Set the geometry of this feature.</p>
+<p>The geometry is copied, so this feature does not take ownership of <code>geom</code>. Field values are kept.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
 <p style="margin-left: 2em;"><b>geom</b>: <code style="text-indent: 0em;">Geometry</code>. </p>
-<p style="margin-left: 4em;">new geometry to apply to feature.</p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">None</code>. </p>
-<p style="margin-left: 4em;">Replace the geometry in place; field values are unchanged.</p>
+<p style="margin-left: 4em;">The new geometry.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
-from gma import gio
+from gma import gio, sample_data
 
-ly = gio.open_vector('Australia.shp')
-ft = ly.get_feature(0)                  # Western Australia
-new_geom = ly.get_feature(1).geom       # Northern Territory
+ly = gio.open_vector(sample_data.path('counties'))
+ft = ly[0]
 
-print('Before:', ft.fields['name'], tuple(round(v, 2) for v in ft.geom.bounds))
-ft.set_geom(new_geom)
-print('After :', ft.fields['name'], tuple(round(v, 2) for v in ft.geom.bounds))
+print('before:', ft.geom.gtype,
+      tuple(round(v, 1) for v in ft.geom.bounds))
+ft.set_geom(ly[1].geom)
+print('after :', ft.geom.gtype,
+      tuple(round(v, 1) for v in ft.geom.bounds))
+print('name  :', ft['NAME'])
 ```
 
 ```text
-Before: Western Australia (112.91, -35.1, 129.0, -13.74)
-After : Western Australia (129.0, -26.0, 138.0, -10.97)
+before: Polygon (584180.0, 4372740.0, 585380.0, 4374540.0)
+after : Polygon (585380.0, 4372740.0, 586580.0, 4374540.0)
+name  : County 1
 ```
-
-![Before / after replacing the geometry](/img/gio/feature_set_geom.png)
-
 
 ### update<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(other)</span>
 
-<p>Set one feature from another. Overwrite the contents of this feature from the geometry and attributes of another.</p>
+<p>Overwrite the geometry and field values of this feature with those of another one.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
 <p style="margin-left: 2em;"><b>other</b>: <code style="text-indent: 0em;">Feature</code>. </p>
-<p style="margin-left: 4em;">feature from which geometry and field values will be copied.</p>
+<p style="margin-left: 4em;">The feature to copy from.</p>
 
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">None</code>. </p>
-<p style="margin-left: 4em;">Overwrite geometry and field values in place. The fid is not copied (-1).</p>
-
+<p>The identifier is not copied, so it becomes -1.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
 ```python
-from gma import gio
+from gma import gio, sample_data
 
-ly = gio.open_vector('Australia.shp')
-ft = ly.get_feature(0)                  # Western Australia
-other = ly.get_feature(2)               # South Australia
+ly = gio.open_vector(sample_data.path('counties'))
+ft = ly[0].copy()
+ft.update(ly[3])
 
-print('Before:', ft.fields['name'], tuple(round(v, 2) for v in ft.geom.bounds))
-ft.update(other)
-print('After :', ft.fields['name'], tuple(round(v, 2) for v in ft.geom.bounds))
+print('name  :', ft['NAME'])
 print('fid   :', ft.fid)
+print('bounds:', tuple(round(v, 1) for v in ft.geom.bounds))
 ```
 
 ```text
-Before: Western Australia (112.91, -35.1, 129.0, -13.74)
-After : South Australia (129.0, -38.07, 141.03, -26.0)
+name  : County 4
 fid   : -1
+bounds: (584180.0, 4370940.0, 585380.0, 4372740.0)
 ```
-
-![Before / after overwriting geometry and fields](/img/gio/feature_update.png)
-
 
 ## Property
 
-### crs
-
-<p style="margin-left: 2em;">Get coordinate reference system. --> <code style="text-indent: 0em;">CoordinateReferenceSystem</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+|Property|Type|Description|
+| --- | --- | --- |
+| `fid` | int | Identifier of the feature |
+| `geom` | Geometry | Geometry of the feature |
+| `crs` | CoordinateReferenceSystem | Coordinate system of the geometry |
+| `fields` | dict | Field values as a name to value dict |
+| `ftypes` | FieldTypes | Field definitions of the feature |
 
 ```python
-from gma import gio
+from gma import gio, sample_data
 
-ft = gio.open_vector('Australia.shp').get_feature(0)
+ft = gio.open_vector(sample_data.path('counties'))[0]
 
-print(ft.crs)
+print('fid   :', ft.fid)
+print('geom  :', ft.geom.gtype, len(ft.geom.bounds))
+print('crs   :', ft.crs.name)
+print('fields:', list(ft.fields))
+print('ftypes:', ft.ftypes.names)
 ```
 
 ```text
-<CoordinateReferenceSystem:WGS 84>
-```
-
-
-### fid
-
-<p style="margin-left: 2em;">Get feature identifier. --> <code style="text-indent: 0em;">int</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-ft = gio.open_vector('Australia.shp').get_feature(0)
-
-print(ft.fid)
-```
-
-```text
-0
-```
-
-
-### fields
-
-<p style="margin-left: 2em;">Get fields for feature. --> <code style="text-indent: 0em;">dict</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-ft = gio.open_vector('Australia.shp').get_feature(0)
-
-print('number of fields:', len(ft.fields))
-for key in ('name', 'iso_3166_2', 'type', 'scalerank'):
-    print(key, ':', ft.fields[key])
-```
-
-```text
-number of fields: 123
-name : Western Australia
-iso_3166_2 : AU-WA
-type : State
-scalerank : 2
-```
-
-
-### ftypes
-
-<p style="margin-left: 2em;">Get field types for feature. --> <code style="text-indent: 0em;">FieldTypes</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-ft = gio.open_vector('Australia.shp').get_feature(0)
-
-print('number of field types:', len(ft.ftypes.names))
-print('first five names     :', ft.ftypes.names[:5])
-print('first field type     :', ft.ftypes[0])
-```
-
-```text
-number of field types: 123
-first five names     : ['featurecla', 'scalerank', 'adm1_code', 'diss_me', 'iso_3166_2']
-first field type     : "featurecla" - Type:"String", Width:80, Precision:0
-```
-
-
-### geom
-
-<p style="margin-left: 2em;">Get geometry for feature. --> <code style="text-indent: 0em;">Geometry</code></p>
-
-<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
-
-```python
-from gma import gio
-
-ft = gio.open_vector('Australia.shp').get_feature(0)
-
-print('type  :', ft.geom.gtype)
-print('bounds:', tuple(round(v, 2) for v in ft.geom.bounds))
-print('area  :', round(ft.geom.get_area(), 2))
-```
-
-```text
-type  : MultiPolygon
-bounds: (112.91, -35.1, 129.0, -13.74)
-area  : 227.81
+fid   : 0
+geom  : Polygon 4
+crs   : WGS 84 / UTM zone 46N
+fields: ['NAME', 'CODE', 'AREA_KM2']
+ftypes: ['NAME', 'CODE', 'AREA_KM2']
 ```

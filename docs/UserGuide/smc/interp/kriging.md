@@ -3,7 +3,7 @@ title: kriging
 date: 2026-08-15
 ---
 
-<p style="font-size: 120%;font-weight: bold;">gma.smc.interp.kriging</p><span style="background-color:#F4F4F5;display: block;line-height:1.5;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[function] </span><span style="color: #616AE5; font-weight: bold;font-size: 125%;">kriging</span><span style="font-style: italic; color: black;font-size: 120%;">(points, values, bounds = <span style="color:#48566B">None</span>, resolution = <span style="color:#48566B">None</span>, search_radius = <span style="color:#48566B">12</span>, crs = <span style="color:#48566B">None</span>, variogram_model = <span style="color:#48566B">"Linear"</span>, variogram_parameters = <span style="color:#48566B">None</span>, method = <span style="color:#48566B">"Ordinary"</span>, **kwargs):</span></span>
+<p style="font-size: 120%;font-weight: bold;">gma.smc.interp.kriging</p><span style="background-color:#F4F4F5;display: block;line-height:1.5;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[function] </span><span style="color: #616AE5; font-weight: bold;font-size: 125%;">kriging</span><span style="font-style: italic; color: black;font-size: 120%;">(points, values, bounds = <span style="color:#48566B">None</span>, resolution = <span style="color:#48566B">None</span>, crs = <span style="color:#48566B">None</span>, n_neighbors = <span style="color:#48566B">12</span>, variogram_model = <span style="color:#48566B">"Linear"</span>, variogram_parameters = <span style="color:#48566B">None</span>, method = <span style="color:#48566B">"Ordinary"</span>, var_max_points = <span style="color:#48566B">None</span>, **kwargs):</span></span>
 
 <p>Use Ordinary Kriging or Universal Kriging method to interpolate points into a 2D array.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
@@ -16,7 +16,7 @@ date: 2026-08-15
 <p style="margin-left: 4em;">The four boundaries of the interpolation result are the minimum longitude (left), the minimum latitude (bottom), the maximum longitude (right), and the maximum latitude (top). The default (None) is to extract the range from the input coordinate points.</p>
 <p style="margin-left: 2em;"><b>resolution </b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default None</span>. </p>
 <p style="margin-left: 4em;">The resolution of the interpolation result. The default (None) is 1/10 of the minimum bounds X and Y difference.</p>
-<p style="margin-left: 2em;"><b>search_radius </b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 12</span>. </p>
+<p style="margin-left: 2em;"><b>n_neighbors </b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 12</span>. </p>
 <p style="margin-left: 4em;">Specifies the number of nearest input sample points to use to perform interpolation.</p>
 <p style="margin-left: 2em;"><b>crs </b> = <code style="text-indent: 0em;">str||int||CoordinateReferenceSystem</code>. <span style="color:#48566B;"> Default None</span>. </p>
 <p style="margin-left: 4em;">Coordinate system. Can be EPSG, WKT, Proj4, and other types of coordinate characters or CoordinateReferenceSystem.</p>
@@ -28,11 +28,14 @@ date: 2026-08-15
 <p style="margin-left: 6em;">'Linear': 'Slope', 'Nugget' 'power': 'Scale', 'Exponent', 'Nugget' 'Gaussian': 'PSill', 'Range', 'Nugget' 'Spherical': 'PSill', 'Range', 'Nugget' 'Exponential': 'PSill', 'Range', 'Nugget' 'HoleEffect': 'PSill', 'Range', 'Nugget'</p>
 <p style="margin-left: 2em;"><b>method </b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'Ordinary'</span>. </p>
 <p style="margin-left: 4em;">Kriging method. Include 'Ordinary' or 'Universal'.</p>
+<p style="margin-left: 2em;"><b>var_max_points </b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default None</span>. </p>
+<p style="margin-left: 4em;">Upper limit of sample points used to fit the experimental variogram, subsampled with a fixed seed. The default (None) uses all points.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Other parameters(Effective when variogram_parameters = None):</p>
 <p style="margin-left: 2em;"><b>n_lags </b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 6</span>. </p>
 <p style="margin-left: 4em;">The mean number of bins for the semivariogram.</p>
 <p style="margin-left: 2em;"><b>weight </b> = <code style="text-indent: 0em;">bool</code>. <span style="color:#48566B;"> Default False</span>. </p>
 <p style="margin-left: 4em;">Specifies whether the semivariance for smaller lags should be weighted.</p>
+
 ## Formula
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
@@ -107,7 +110,7 @@ configured semivariogram models, then used in the kriging system.</p>
 <p style="margin-left: 2em;">For universal kriging, the normalized nearest-neighbor weights
 are used:</p>
 
-<p style="margin-left: 2em;"><b>N</b>: set of the k nearest samples (search_radius).</p>
+<p style="margin-left: 2em;"><b>N</b>: set of the k nearest samples (n_neighbors).</p>
 <p style="margin-left: 2em;"><b>w<sub>i</sub></b>: normalized weight;
 <b>&sigma;<sup>2</sup></b>: kriging variance returned as sigma_sq.</p>
 
@@ -117,3 +120,27 @@ are used:</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">References:</p>
 <p style="text-indent: 2em;">[1] P.K. Kitanidis, Introduction to Geostatistcs: Applications in Hydrogeology, Cambridge University Press, 1997(p272).</p>
 <p style="text-indent: 2em;">[2] N. Cressie, Statistics for spatial data, Wiley Series in Probability and Statistics, 1993(p137).</p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import sample_data
+from gma.smc import interp
+
+sites = sample_data.get('sites')
+pts = list(zip(sites.data['x'], sites.data['y']))
+pr = list(sites.data['pr'])
+extent = (584000, 4371000, 588000, 4374600)
+grid = interp.kriging(pts, pr, bounds = extent,
+                      resolution = 10, crs = 'EPSG:32646',
+                      variogram_model = 'Spherical')
+print(grid.data.shape)
+print(grid.data[180, 200:203].round(1))
+```
+
+```text
+(360, 400)
+[257.7 257.7 257.6]
+```

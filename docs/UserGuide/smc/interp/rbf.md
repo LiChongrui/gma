@@ -3,7 +3,7 @@ title: rbf
 date: 2026-08-15
 ---
 
-<p style="font-size: 120%;font-weight: bold;">gma.smc.interp.rbf</p><span style="background-color:#F4F4F5;display: block;line-height:1.5;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[function] </span><span style="color: #616AE5; font-weight: bold;font-size: 125%;">rbf</span><span style="font-style: italic; color: black;font-size: 120%;">(points, values, bounds = <span style="color:#48566B">None</span>, resolution = <span style="color:#48566B">None</span>, crs = <span style="color:#48566B">None</span>, kernel = <span style="color:#48566B">"thin_plate_spline"</span>, search_radius = <span style="color:#48566B">12</span>, **kwargs):</span></span>
+<p style="font-size: 120%;font-weight: bold;">gma.smc.interp.rbf</p><span style="background-color:#F4F4F5;display: block;line-height:1.5;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[function] </span><span style="color: #616AE5; font-weight: bold;font-size: 125%;">rbf</span><span style="font-style: italic; color: black;font-size: 120%;">(points, values, bounds = <span style="color:#48566B">None</span>, resolution = <span style="color:#48566B">None</span>, crs = <span style="color:#48566B">None</span>, kernel = <span style="color:#48566B">"thin_plate_spline"</span>, n_neighbors = <span style="color:#48566B">12</span>, **kwargs):</span></span>
 
 <p>Use Radial Basis Function method to interpolate points into a 2D array.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
@@ -28,8 +28,9 @@ date: 2026-08-15
 <p style="margin-left: 6em;">'inverse_multiquadric' : 1/sqrt(1 + r**2).</p>
 <p style="margin-left: 6em;">'inverse_quadratic'    : 1/(1 + r**2).</p>
 <p style="margin-left: 6em;">'gaussian'             : exp(-r**2).</p>
-<p style="margin-left: 2em;"><b>search_radius </b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 12</span>. </p>
+<p style="margin-left: 2em;"><b>n_neighbors </b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 12</span>. </p>
 <p style="margin-left: 4em;">The value of the interpolant at each evaluation point will be computed using only this many nearest data points.</p>
+
 ## Formula
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Formula:</p>
@@ -59,7 +60,7 @@ $$
 <p style="margin-left: 2em;"><b>&phi;</b>: radial kernel selected by kernel. The supported
 kernels are:</p>
 
-<p style="margin-left: 2em;">Each evaluation uses the search_radius nearest samples.</p>
+<p style="margin-left: 2em;">Each evaluation uses the n_neighbors nearest samples.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">namedtuple</code>. </p>
@@ -69,3 +70,27 @@ kernels are:</p>
 <p style="text-indent: 2em;">[2] http://amadeus.math.iit.edu/~fass/603_ch3.pdf</p>
 <p style="text-indent: 2em;">[3] Wahba, G., 1990. Spline Models for Observational Data. SIAM.</p>
 <p style="text-indent: 2em;">[4] http://pages.stat.wisc.edu/~wahba/stat860public/lect/lect8/lect8.pdf</p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import sample_data
+from gma.smc import interp
+
+sites = sample_data.get('sites')
+pts = list(zip(sites.data['x'], sites.data['y']))
+pr = list(sites.data['pr'])
+extent = (584000, 4371000, 588000, 4374600)
+grid = interp.rbf(pts, pr, bounds = extent,
+                  resolution = 10, crs = 'EPSG:32646',
+                  kernel = 'linear')
+print(grid.data.shape)
+print(grid.data[180, 200:203].round(1))
+```
+
+```text
+(360, 400)
+[256.6 256.7 256.9]
+```

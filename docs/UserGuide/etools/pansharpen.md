@@ -35,9 +35,17 @@ date: 2026-08-15
 
 ## Example
 
-```python
-from gma import etools
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
-# Pansharpening: fuse a panchromatic band with multispectral bands
-etools.pansharpen('GF1_PAN.tif', 'GF1_MSS.tif', 'GF1_Fused.tif', resample = 'Cubic')
+```python
+from gma import etools, sample_data
+
+pan = sample_data.path('dem')
+ms = sample_data.path('ms')
+ds = etools.pansharpen(pan, ms, 'pansharp.tif', bands = [1, 2, 3])
+print(ds.shape)
+```
+
+```text
+(3, 120, 120)
 ```

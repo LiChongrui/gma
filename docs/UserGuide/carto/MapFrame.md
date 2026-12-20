@@ -7,9 +7,8 @@ date: 2026-11-20
 <p style="font-size: 120%;font-weight: bold;">gma.carto.plot.MapFrame</p><span style="background-color:#EFF0FC;display: block;line-height:1.6;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[class] </span><span style="color: #616AE5; font-weight: bold;font-size: 150%;">MapFrame</span><span style="font-style: italic; color: black;font-size: 130%;">(ax = <span style="color:#48566B">None</span>, crs = <span style="color:#48566B">"WGS84"</span>, bounds = <span style="color:#48566B">None</span>):</span></span>
 
 <p>Main entry of cartography: <code>from gma.carto.plot import MapFrame</code>.</p>
-<p>Initialize a map frame for plotting a map!</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>ax</b> = <code style="text-indent: 0em;">None or matplotlib.~.AxesSubplot</code>. <span style="color:#48566B;"> Default None</span>. </p>
+<p style="margin-left: 2em;"><b>ax</b> = <code style="text-indent: 0em;">None or matplotlib.axes.Axes</code>. <span style="color:#48566B;"> Default None</span>. </p>
 <p style="margin-left: 4em;">A matplotlib subplot. If None, a default axes will be created.</p>
 <p style="margin-left: 2em;"><b>crs</b> = <code style="text-indent: 0em;">str, int or a class of SpatRef/SpatialReference</code>. <span style="color:#48566B;"> Default 'WGS84'</span>. </p>
 <p style="margin-left: 4em;">Base map coordinate system. All data that added to this frame will be reprojected</p>
@@ -27,15 +26,15 @@ date: 2026-11-20
 <p>Add a map appearance to this map frame.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
 <p style="margin-left: 2em;"><b>map_app</b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'CompassNormal1'</span>. </p>
-<p style="margin-left: 4em;">Map appearance type. For more, see ~.appearance.MapAppearance.</p>
+<p style="margin-left: 4em;">Map appearance type. For more, see MapAppearance.</p>
 <p style="margin-left: 2em;"><b>loc</b> = <code style="text-indent: 0em;">tuple</code>. <span style="color:#48566B;"> Default (0, 0)</span>. </p>
 <p style="margin-left: 4em;">The location of the map appearance. The coordinate system is the same as the map frame.</p>
 <p style="margin-left: 2em;"><b>size</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0.3</span>. </p>
 <p style="margin-left: 4em;">The size of the map appearance. The unit is the same as the map frame.</p>
 <p style="margin-left: 2em;"><b>**kwargs</b>: </p>
-<p style="margin-left: 4em;">Other parameters passed to ~.appearance.MapAppearance.plot.</p>
+<p style="margin-left: 4em;">Other parameters passed to MapAppearance.plot.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">~.appearance.MapAppearance</code>. </p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">MapAppearance</code>. </p>
 
 ### add_graticule<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(lon_range = range(-180, 180, 30), lat_range = range(-90, 90, 15))</span>
 
@@ -84,7 +83,7 @@ date: 2026-11-20
 <p style="margin-left: 2em;"><b>**kwargs</b>: </p>
 <p style="margin-left: 4em;">Other parameters passed to matplotlib.collections.Collections.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">~.vector.PlotVector</code>. </p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">PlotVector</code>. </p>
 
 ### add_raster<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(raster, bands = None, cmap = None)</span>
 
@@ -106,7 +105,51 @@ date: 2026-11-20
 <p style="margin-left: 2em;"><b>**kwargs</b>: </p>
 <p style="margin-left: 4em;">Other parameters passed to matplotlib.image.AxesImage.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
-<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">~.raster.PlotRaster</code>. </p>
+<p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">PlotRaster</code>. </p>
 
 
 <p>Inherits all methods from <code>MapFrameBase</code>.</p>
+
+## Example
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio, sample_data
+from gma.carto import inres
+from gma.carto.plot import MapFrame
+
+mf = MapFrame(bounds = [72, 16, 136, 54])
+print(mf, [round(v) for v in mf.bounds])
+
+pv = mf.add_vector(inres.WorldLayer.Country)
+gl = mf.add_graticule(lon_range = range(70, 140, 15),
+                      lat_range = range(15, 60, 10))
+tk = gl.set_ticks()
+lb = gl.set_labels()
+print(len(pv.info), sorted(tk['bottom']), sorted(lb['left']))
+
+ma = mf.add_appearance(inres.Composs.Normal1,
+                       loc = (0.04, 0.86), size = 0.06)
+sb = mf.add_appearance(inres.ScaleBar.Normal1,
+                       loc = (0.66, 0.10), size = 0.30)
+print(ma)
+print(sb)
+fig = mf.ax.figure
+fig.savefig('country.png', dpi = 300, bbox_inches = 'tight')
+
+ds = gio.open_raster(sample_data.path('lst'))
+mf = MapFrame(bounds = [93.975, 39.478, 94.025, 39.522])
+pr = mf.add_raster(ds, cmap = 'Spectral_r')
+lgd = pr.add_legend(loc = (0.74, 0.06), title = 'LST (K)')
+print(pr, [round(v, 3) for v in mf.bounds])
+lgd.ax.figure.savefig('lst.png', dpi = 300, bbox_inches = 'tight')
+```
+
+```text
+<MapFrame:WGS 84> [72, 16, 136, 54]
+22 [85, 100, 115, 130] [25, 35, 45]
+<MapAppearance:compass-CompassNormal1>
+<MapAppearance:scale bar-ScaleBarNormal1>
+<PlotRaster:grid_lst> [93.975, 39.478, 94.025, 39.522]
+```
