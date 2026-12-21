@@ -1,11 +1,11 @@
 ---
-title: from_xarray
+title: read_xarray
 date: 2026-12-21
 ---
 
-<p style="font-size: 120%;font-weight: bold;">gma.gio.from_xarray</p><span style="background-color:#F4F4F5;display: block;line-height:1.5;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[function] </span><span style="color: #616AE5; font-weight: bold;font-size: 125%;">from_xarray</span><span style="font-style: italic; color: black;font-size: 120%;">(obj, variable = <span style="color:#48566B">None</span>, crs = <span style="color:#48566B">None</span>, geo_transform = <span style="color:#48566B">None</span>, nodata = <span style="color:#48566B">None</span>, x_dim = <span style="color:#48566B">None</span>, y_dim = <span style="color:#48566B">None</span>):</span></span>
+<p style="font-size: 120%;font-weight: bold;">gma.gio.read_xarray</p><span style="background-color:#F4F4F5;display: block;line-height:1.5;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[function] </span><span style="color: #616AE5; font-weight: bold;font-size: 125%;">read_xarray</span><span style="font-style: italic; color: black;font-size: 120%;">(obj, variable = <span style="color:#48566B">None</span>, crs = <span style="color:#48566B">None</span>, geo_transform = <span style="color:#48566B">None</span>, nodata = <span style="color:#48566B">None</span>, x_dim = <span style="color:#48566B">None</span>, y_dim = <span style="color:#48566B">None</span>):</span></span>
 
-<p>Create a raster dataset from an xarray object.</p>
+<p>Read an xarray object as a raster dataset.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
 <p style="margin-left: 2em;"><b>obj</b>: <code style="text-indent: 0em;">DataArray or Dataset</code>. </p>
 <p style="margin-left: 4em;">The xarray object to convert.</p>
@@ -42,7 +42,7 @@ da = xr.DataArray(np.arange(12).reshape(3, 4).astype('float32'),
                   dims=('y', 'x'),
                   coords={'x': [0.5, 1.5, 2.5, 3.5],
                           'y': [2.5, 1.5, 0.5]})
-ds = gio.from_xarray(da)
+ds = gio.read_xarray(da)
 
 print(ds.shape, ds.dtype, ds.resolution)
 print(tuple(round(v, 1) for v in ds.bounds))
@@ -61,7 +61,7 @@ print(ds.to_numpy()[0][0].tolist())
 from gma import gio, sample_data
 
 ds = gio.open_raster(sample_data.path('dem'))
-back = gio.from_xarray(ds.to_xarray())
+back = gio.read_xarray(ds.to_xarray())
 
 print(back.shape, back.dtype)
 print(back.crs.name)

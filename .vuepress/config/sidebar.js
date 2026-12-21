@@ -25,7 +25,7 @@ module.exports = {
                 'open_raster',
                 'open_vector',
                 'read_dataframe',
-                'from_xarray'
+                'read_xarray'
             ]
         },
     ],
