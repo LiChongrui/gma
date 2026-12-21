@@ -7,6 +7,8 @@ date: 2026-12-21
 
 `MapFrame` opens the frame, `add_vector` and `add_raster` put a layer on it, `add_graticule`, `add_appearance` and `set_border` decorate it, and `savefig` of the frame axes writes it out. `GeometryStyles` and `TextStyles` are the two style tables; the `inres` namespace holds the built-in appearance classes, marker shapes and the world base layers and datasets.
 
+For multi-panel figures, zoom windows and one region under two projections, see [Layout Patterns](/docs/UserGuide/carto/LayoutPatterns.html).
+
 |Item|Type|Description|
 |---|---|---|
 |[carto.MapFrame](/docs/UserGuide/carto/MapFrame.html)|class|A map frame that holds the axes, the layers and the decorations.|
