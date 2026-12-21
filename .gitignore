@@ -1,3 +1,6 @@
 .vuepress/.cache
 .vuepress/.temp
 node_modules
+# scratch rasters and vectors from local demos
+*.tif
+*.gpkg
