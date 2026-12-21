@@ -383,4 +383,24 @@ module.exports = {
             ]
         },
     ],
+    '/docs/Example/': [
+        {
+            text: 'Start',
+            collapsable: false,
+            children: [
+                ''
+            ]
+        },
+        {
+            text: 'Gallery',
+            collapsable: false,
+            children: [
+                'china_overview',
+                'world_layers',
+                'compass_catalog',
+                'scalebar_catalog',
+                'marker_catalog',
+            ]
+        },
+    ],
 }

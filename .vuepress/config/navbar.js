@@ -9,6 +9,11 @@ module.exports =  [
         icon: "install",
         link:"/docs/Install"
     },
+    {
+        text: 'Example',
+        icon: "use-guide",
+        link: '/docs/Example/'
+    },
 
     {
         text: 'API reference',
