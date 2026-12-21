@@ -341,13 +341,6 @@ module.exports = {
             children: [
                 "appearance/Appearance",
                 "appearance/Composs",
-                "appearance/ScaleBar",
-            ]
-        },
-        {
-            text: 'compass',
-            collapsable: true,
-            children: [
                 "appearance/CompassArrow",
                 "appearance/CompassBullseye",
                 "appearance/CompassChevron",
@@ -356,12 +349,7 @@ module.exports = {
                 "appearance/CompassNeedle",
                 "appearance/CompassRose",
                 "appearance/CompassStar",
-            ]
-        },
-        {
-            text: 'scale bar',
-            collapsable: true,
-            children: [
+                "appearance/ScaleBar",
                 "appearance/ScaleBarTicks",
                 "appearance/ScaleBarAlternating",
                 "appearance/ScaleBarDoubleAlternating",
