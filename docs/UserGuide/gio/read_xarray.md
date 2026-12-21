@@ -30,7 +30,7 @@ date: 2026-12-21
 <p style="margin-left: 2em;"><b>Type</b>: <code style="text-indent: 0em;">Dataset</code>. </p>
 <p style="margin-left: 4em;">The converted raster dataset.</p>
 
-<p>xarray is an optional dependency, imported only by this function and <b>Dataset.to_xarray</b>. The grid must be north-up: coordinates increase along x and decrease along y. Attributes other than the ones listed above are not carried.</p>
+<p>xarray is an optional dependency, imported only by this function and <b>Dataset.to_xarray</b>. The grid must be north-up: coordinates increase along x and decrease along y. Attributes other than the ones listed above are not carried. A lazy object, such as the one returned by <b>Dataset.to_xarray(chunks = ...)</b>, is accepted: its blocks are computed into memory here, since a raster dataset always holds its values.</p>
 
 ## Example
 

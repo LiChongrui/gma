@@ -764,7 +764,7 @@ print(out.shape, out.dtype, out.crs.name)
 (1, 120, 120) Float32 WGS 84 / UTM zone 46N
 ```
 
-### to_xarray<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(bands=None, mask=False, band_dim='band', y_dim='y', x_dim='x')</span>
+### to_xarray<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(bands=None, mask=False, band_dim='band', y_dim='y', x_dim='x', chunks=None)</span>
 
 <p>Export this dataset as an xarray.Dataset.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
@@ -778,12 +778,18 @@ print(out.shape, out.dtype, out.crs.name)
 <p style="margin-left: 4em;">Name of the row dimension.</p>
 <p style="margin-left: 2em;"><b>x_dim</b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'x'</span>.</p>
 <p style="margin-left: 4em;">Name of the column dimension.</p>
+<p style="margin-left: 2em;"><b>chunks</b> = <code style="text-indent: 0em;">int, tuple, dict, str or None</code>. <span style="color:#48566B;"> Default None</span>.</p>
+<p style="margin-left: 4em;">Chunk sizes that make the variable lazy. None reads everything into</p>
+<p style="margin-left: 4em;">memory at once. An int is used for every dimension, a tuple gives one</p>
+<p style="margin-left: 4em;">size per dimension in the order of the variable, a dict maps a dimension</p>
+<p style="margin-left: 4em;">name to its size and leaves the others whole, and 'auto' lets dask decide.</p>
+<p style="margin-left: 4em;">Values are read window by window only when the array is computed.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><code style="text-indent: 0em;">xarray.Dataset</code></p>
 <p style="margin-left: 4em;">One variable named 'data', with the grid at pixel centres as</p>
 <p style="margin-left: 4em;">coordinates, and nodata, transform and crs_wkt as attributes.</p>
 
-<p>All values are read into memory at once. A single band becomes a 2-dim variable, several bands become 3-dim with the band ids 1..n as coordinate. xarray is an optional dependency, imported only when this method is called.</p>
+<p>Without chunks all values are read into memory at once. A single band becomes a 2-dim variable, several bands become 3-dim with the band ids 1..n as coordinate. With chunks the variable holds a dask array whose blocks are windows read from the raster on demand, so the values are fetched only when the array is computed; dask is imported for that path only and the eager path never needs it. The blocks share one raster handle, which does not allow concurrent reads, so they are read one at a time even under a threaded scheduler, while everything around the read still runs in parallel. xarray is an optional dependency, imported only when this method is called.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
@@ -802,6 +808,25 @@ print(round(float(xds.x[0]), 1), round(float(xds.y[0]), 1))
 ('y', 'x') (120, 120)
 float32
 584295.0 4374625.0
+```
+
+<p>Passing chunks keeps the values on disk until they are needed, which is what makes a large raster usable without loading it whole.</p>
+
+```python
+from gma import gio, sample_data
+
+ds = gio.open_raster(sample_data.path('dem'))
+xds = ds.to_xarray(chunks = {'y': 64, 'x': 64})
+
+print(xds['data'].chunks)
+print(xds['data'].isel(y = 0, x = 0).compute().values)
+print(round(float(xds['data'].mean().compute()), 1))
+```
+
+```text
+((64, 56), (64, 56))
+1433.6
+1402.2
 ```
 
 ### write_array<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(ar, row_off=0, column_off=0, sel_bands=None)</span>
