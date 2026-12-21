@@ -125,7 +125,7 @@ import matplotlib.path as mpath
 from gma.carto import appearance
 from gma.carto.plot import MapFrame
 
-class CompassCross(appearance.MapAppearanceBase):
+class CompassCrosshair(appearance.MapAppearanceBase):
     '''A narrow cross of four points, with a letter above it.'''
 
     mtype = 'compass'
@@ -142,16 +142,16 @@ class CompassCross(appearance.MapAppearanceBase):
                         (0.05, 0.35)], [1, 2, 2, 2, 79])]
         return cross
 
-print(appearance.register_appearance(CompassCross))
+print(appearance.register_appearance(CompassCrosshair))
 
 mf = MapFrame(bounds = [93.9, 39.4, 94.1, 39.6])
-ma = mf.add_appearance(CompassCross, loc = (0.1, 0.7), size = 0.08)
+ma = mf.add_appearance(CompassCrosshair, loc = (0.1, 0.7), size = 0.08)
 print(ma)
 ```
 
 ```text
-('CompassCross',)
-<MapAppearance:compass-CompassCross>
+('CompassCrosshair',)
+<MapAppearance:compass-CompassCrosshair>
 ```
 
 ## Example: a custom scale bar
