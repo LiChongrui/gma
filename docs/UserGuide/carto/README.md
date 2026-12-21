@@ -17,7 +17,7 @@ For multi-panel figures, zoom windows and one region under two projections, see 
 |[carto.appearance](/docs/UserGuide/carto/appearance/Appearance.html)|module|Build and register map appearances: MapAppearanceBase, register_appearance.|
 |[carto.inres.Composs](/docs/UserGuide/carto/appearance/Composs.html)|const|Built-in compass appearances: Arrow, Bullseye, Chevron, Cross, Dial, Needle, Rose, Star.|
 |[carto.inres.ScaleBar](/docs/UserGuide/carto/appearance/ScaleBar.html)|const|Built-in scale bar appearances: Ticks, Alternating, DoubleAlternating, Hollow, Stepped, Division, DoubleDivision.|
-|[carto.inres.MarkerPath](/docs/UserGuide/carto/inres/MarkerPath.html)|const|Custom marker shapes: Flower, Spiral, Heart, Gear, Infinity.|
+|[carto.inres.MarkerPath](/docs/UserGuide/carto/inres/MarkerPath.html)|const|Built-in marker shapes: Flower, Gear, Heart, Infinity, Pin, Spiral, Star.|
 |[carto.inres.WorldLayer](/docs/UserGuide/carto/inres/WorldLayer.html)|const|World base layers: Country, Land, Ocean, River and Lake.|
 |[carto.inres.WorldDataset](/docs/UserGuide/carto/inres/WorldDataset.html)|const|World base datasets: DEM and NaturalEarth.|
 

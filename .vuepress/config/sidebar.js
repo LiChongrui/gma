@@ -364,6 +364,13 @@ module.exports = {
             collapsable: false,
             children: [
                 "inres/MarkerPath",
+                "inres/MarkerFlower",
+                "inres/MarkerGear",
+                "inres/MarkerHeart",
+                "inres/MarkerInfinity",
+                "inres/MarkerPin",
+                "inres/MarkerSpiral",
+                "inres/MarkerStar",
                 "inres/WorldLayer",
                 "inres/WorldDataset",
             ]
