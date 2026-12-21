@@ -12,20 +12,16 @@ date: 2026-12-21
 <p>Main entry: <code>from gma.carto import inres</code>.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Members:</p>
-<p style="margin-left: 2em;"><b>Ticks</b>: <code style="text-indent: 0em;">ScaleBarTicks</code>. </p>
-<p style="margin-left: 4em;">A scale line with two main ticks on the ends and one minor tick in between.</p>
-<p style="margin-left: 2em;"><b>Alternating</b>: <code style="text-indent: 0em;">ScaleBarAlternating</code>. </p>
-<p style="margin-left: 4em;">Alternating blocks in the colors pair, the first division split into cells.</p>
-<p style="margin-left: 2em;"><b>DoubleAlternating</b>: <code style="text-indent: 0em;">ScaleBarDoubleAlternating</code>. </p>
-<p style="margin-left: 4em;">Two rows of alternating blocks, the lower row in reverse colors.</p>
-<p style="margin-left: 2em;"><b>Hollow</b>: <code style="text-indent: 0em;">ScaleBarHollow</code>. </p>
-<p style="margin-left: 4em;">A white block with a black outline, divided at the main divisions.</p>
-<p style="margin-left: 2em;"><b>Stepped</b>: <code style="text-indent: 0em;">ScaleBarStepped</code>. </p>
-<p style="margin-left: 4em;">One folded line whose top edge steps between the full and half height.</p>
-<p style="margin-left: 2em;"><b>Division</b>: <code style="text-indent: 0em;">ScaleBarDivision</code>. </p>
-<p style="margin-left: 4em;">A single baseline with marks, the first division split into short marks.</p>
-<p style="margin-left: 2em;"><b>DoubleDivision</b>: <code style="text-indent: 0em;">ScaleBarDoubleDivision</code>. </p>
-<p style="margin-left: 4em;">Two parallel lines, with the marks drawn between them.</p>
+
+|Style|Shape|
+|---|---|
+|<img src="/img/carto/scalebar_ticks.png" width="300"><br>**Ticks**|A scale line with two main ticks on the ends and one minor tick in between.|
+|<img src="/img/carto/scalebar_alternating.png" width="300"><br>**Alternating**|Alternating blocks in the colors pair, the first division split into cells.|
+|<img src="/img/carto/scalebar_doublealternating.png" width="300"><br>**DoubleAlternating**|Two rows of alternating blocks, the lower row in reverse colors.|
+|<img src="/img/carto/scalebar_hollow.png" width="300"><br>**Hollow**|A white block with a black outline, divided at the main divisions.|
+|<img src="/img/carto/scalebar_stepped.png" width="300"><br>**Stepped**|One folded line whose top edge steps between the full and half height.|
+|<img src="/img/carto/scalebar_division.png" width="300"><br>**Division**|A single baseline with marks, the first division split into short marks.|
+|<img src="/img/carto/scalebar_doubledivision.png" width="300"><br>**DoubleDivision**|Two parallel lines, with the marks drawn between them.|
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional (every member):</p>
 <p style="margin-left: 2em;"><b>unit</b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'km'</span>. </p>
