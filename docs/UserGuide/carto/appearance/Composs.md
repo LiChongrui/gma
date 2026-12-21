@@ -12,26 +12,17 @@ date: 2026-12-21
 <p>Main entry: <code>from gma.carto import inres</code>.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Members:</p>
-<p style="margin-left: 2em;"><b>Arrow</b>: <code style="text-indent: 0em;">CompassArrow</code>. </p>
-<p style="margin-left: 4em;">A single north arrow in two tones, black on one side and white on the other,</p>
-<p style="margin-left: 4em;">labelled 'N'. It is the default compass of a map frame.</p>
-<p style="margin-left: 2em;"><b>Bullseye</b>: <code style="text-indent: 0em;">CompassBullseye</code>. </p>
-<p style="margin-left: 4em;">Two concentric rings around a solid arrow.</p>
-<p style="margin-left: 2em;"><b>Chevron</b>: <code style="text-indent: 0em;">CompassChevron</code>. </p>
-<p style="margin-left: 4em;">A dart shaped arrow with a V notch cut into its base.</p>
-<p style="margin-left: 2em;"><b>Cross</b>: <code style="text-indent: 0em;">CompassCross</code>. </p>
-<p style="margin-left: 4em;">Four pointed arms on the cardinal directions, east and west in white.</p>
-<p style="margin-left: 2em;"><b>Dial</b>: <code style="text-indent: 0em;">CompassDial</code>. </p>
-<p style="margin-left: 4em;">A thin rim with inward ticks and a solid arrow, the ticks are their own</p>
-<p style="margin-left: 4em;">group.</p>
-<p style="margin-left: 2em;"><b>Needle</b>: <code style="text-indent: 0em;">CompassNeedle</code>. </p>
-<p style="margin-left: 4em;">A magnetic needle, black in the north half, with a cross bar at its waist.</p>
-<p style="margin-left: 2em;"><b>Rose</b>: <code style="text-indent: 0em;">CompassRose</code>. </p>
-<p style="margin-left: 4em;">An eight point rose labelled 'N', 'W', 'S' and 'E', four arms black and four</p>
-<p style="margin-left: 4em;">white.</p>
-<p style="margin-left: 2em;"><b>Star</b>: <code style="text-indent: 0em;">CompassStar</code>. </p>
-<p style="margin-left: 4em;">A four point star, labelled 'N'. Every point is black on one side of its</p>
-<p style="margin-left: 4em;">axis and white on the other.</p>
+
+|Style|Shape|
+|---|---|
+|<img src="/img/carto/compass_arrow.png" width="90"><br>**Arrow**|A single north arrow in two tones, black on one side and white on the other. It is the default compass of a map frame.|
+|<img src="/img/carto/compass_bullseye.png" width="90"><br>**Bullseye**|Two concentric rings around a solid arrow.|
+|<img src="/img/carto/compass_chevron.png" width="90"><br>**Chevron**|A dart shaped arrow with a V notch cut into its base.|
+|<img src="/img/carto/compass_cross.png" width="90"><br>**Cross**|Four arrowheads pointing outward on the cardinal directions, kept apart from the centre by a gap.|
+|<img src="/img/carto/compass_dial.png" width="90"><br>**Dial**|A thin rim with inward ticks and a solid arrow, the ticks are their own group.|
+|<img src="/img/carto/compass_needle.png" width="90"><br>**Needle**|A magnetic needle, black in the north half, with a cross bar at its waist.|
+|<img src="/img/carto/compass_rose.png" width="90"><br>**Rose**|An eight point rose labelled N, W, S and E, four arms black and four white.|
+|<img src="/img/carto/compass_star.png" width="90"><br>**Star**|A four point star, labelled N. Every point is black on one side of its axis and white on the other.|
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional (every member):</p>
 <p style="margin-left: 2em;"><b>texts</b> = <code style="text-indent: 0em;">str or list</code>. <span style="color:#48566B;"> Default 'N'</span>. </p>
