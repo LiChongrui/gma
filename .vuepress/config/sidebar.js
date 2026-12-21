@@ -345,6 +345,33 @@ module.exports = {
             ]
         },
         {
+            text: 'compass',
+            collapsable: true,
+            children: [
+                "appearance/CompassArrow",
+                "appearance/CompassBullseye",
+                "appearance/CompassChevron",
+                "appearance/CompassCross",
+                "appearance/CompassDial",
+                "appearance/CompassNeedle",
+                "appearance/CompassRose",
+                "appearance/CompassStar",
+            ]
+        },
+        {
+            text: 'scale bar',
+            collapsable: true,
+            children: [
+                "appearance/ScaleBarTicks",
+                "appearance/ScaleBarAlternating",
+                "appearance/ScaleBarDoubleAlternating",
+                "appearance/ScaleBarHollow",
+                "appearance/ScaleBarStepped",
+                "appearance/ScaleBarDivision",
+                "appearance/ScaleBarDoubleDivision",
+            ]
+        },
+        {
             text: 'inres',
             collapsable: false,
             children: [
