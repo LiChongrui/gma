@@ -15,7 +15,7 @@ For multi-panel figures, zoom windows and one region under two projections, see 
 |[carto.GeometryStyles](/docs/UserGuide/carto/GeometryStyles.html)|class|Style table of vector geometries: polygons, lines and points.|
 |[carto.TextStyles](/docs/UserGuide/carto/TextStyles.html)|class|Style table of texts: font, color, size and position.|
 |[carto.inres.Composs](/docs/UserGuide/carto/inres/Composs.html)|const|Built-in compass appearances: Normal1, Normal2, Normal3.|
-|[carto.inres.ScaleBar](/docs/UserGuide/carto/inres/ScaleBar.html)|const|Built-in scale bar appearances: Normal1.|
+|[carto.inres.ScaleBar](/docs/UserGuide/carto/inres/ScaleBar.html)|const|Built-in scale bar appearances: Ticks, Alternating, DoubleAlternating, Hollow, Stepped, Division, DoubleDivision.|
 |[carto.inres.MarkerPath](/docs/UserGuide/carto/inres/MarkerPath.html)|const|Custom marker shapes: Flower, Spiral, Heart, Gear, Infinity.|
 |[carto.inres.WorldLayer](/docs/UserGuide/carto/inres/WorldLayer.html)|const|World base layers: Country, Land, Ocean, River and Lake.|
 |[carto.inres.WorldDataset](/docs/UserGuide/carto/inres/WorldDataset.html)|const|World base datasets: DEM and NaturalEarth.|

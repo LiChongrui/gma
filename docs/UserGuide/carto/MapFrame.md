@@ -131,8 +131,9 @@ print(len(pv.info), sorted(tk['bottom']), sorted(lb['left']))
 
 ma = mf.add_appearance(inres.Composs.Normal1,
                        loc = (0.04, 0.86), size = 0.06)
-sb = mf.add_appearance(inres.ScaleBar.Normal1,
-                       loc = (0.66, 0.10), size = 0.30)
+sb = mf.add_appearance(inres.ScaleBar.Alternating,
+                       loc = (0.66, 0.10), size = 0.30,
+                       app_kwargs = {'divisions': 5, 'unit': 'km'})
 print(ma)
 print(sb)
 fig = mf.ax.figure
@@ -150,6 +151,6 @@ lgd.ax.figure.savefig('lst.png', dpi = 300, bbox_inches = 'tight')
 <MapFrame:WGS 84> [72, 16, 136, 54]
 22 [85, 100, 115, 130] [25, 35, 45]
 <MapAppearance:compass-CompassNormal1>
-<MapAppearance:scale bar-ScaleBarNormal1>
+<MapAppearance:scale bar-ScaleBarAlternating>
 <PlotRaster:grid_lst> [93.975, 39.478, 94.025, 39.522]
 ```
