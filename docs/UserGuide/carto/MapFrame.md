@@ -21,11 +21,11 @@ date: 2026-11-20
 
 ## Method
 
-### add_appearance<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(map_app = "CompassNormal1", loc = (0, 0), size = 0.3)</span>
+### add_appearance<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(map_app = "CompassArrow", loc = (0, 0), size = 0.3)</span>
 
 <p>Add a map appearance to this map frame.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>map_app</b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'CompassNormal1'</span>. </p>
+<p style="margin-left: 2em;"><b>map_app</b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'CompassArrow'</span>. </p>
 <p style="margin-left: 4em;">Map appearance type. For more, see MapAppearance.</p>
 <p style="margin-left: 2em;"><b>loc</b> = <code style="text-indent: 0em;">tuple</code>. <span style="color:#48566B;"> Default (0, 0)</span>. </p>
 <p style="margin-left: 4em;">The location of the map appearance. The coordinate system is the same as the map frame.</p>
@@ -129,7 +129,7 @@ tk = gl.set_ticks()
 lb = gl.set_labels()
 print(len(pv.info), sorted(tk['bottom']), sorted(lb['left']))
 
-ma = mf.add_appearance(inres.Composs.Normal1,
+ma = mf.add_appearance(inres.Composs.Arrow,
                        loc = (0.04, 0.86), size = 0.06)
 sb = mf.add_appearance(inres.ScaleBar.Alternating,
                        loc = (0.66, 0.10), size = 0.30,
@@ -150,7 +150,7 @@ lgd.ax.figure.savefig('lst.png', dpi = 300, bbox_inches = 'tight')
 ```text
 <MapFrame:WGS 84> [72, 16, 136, 54]
 22 [85, 100, 115, 130] [25, 35, 45]
-<MapAppearance:compass-CompassNormal1>
+<MapAppearance:compass-CompassArrow>
 <MapAppearance:scale bar-ScaleBarAlternating>
 <PlotRaster:grid_lst> [93.975, 39.478, 94.025, 39.522]
 ```

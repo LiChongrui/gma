@@ -73,7 +73,7 @@ mf.set_border()
 ax.set_xlim(mf.bounds[0], mf.bounds[2])
 ax.set_ylim(mf.bounds[1], mf.bounds[3])
 
-mf.add_appearance('CompassNormal1', loc = (0.04, 0.84), size = 0.10)
+mf.add_appearance('CompassArrow', loc = (0.04, 0.84), size = 0.10)
 mf.add_appearance('ScaleBarAlternating', loc = (0.62, 0.06), size = 0.26,
                   app_kwargs = {'divisions': 4, 'subdivisions': 2})
 

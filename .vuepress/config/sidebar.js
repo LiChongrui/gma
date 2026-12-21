@@ -336,6 +336,13 @@ module.exports = {
             ]
         },
         {
+            text: 'appearance',
+            collapsable: false,
+            children: [
+                "Appearance",
+            ]
+        },
+        {
             text: 'inres',
             collapsable: false,
             children: [
