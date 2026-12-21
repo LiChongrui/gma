@@ -15,17 +15,16 @@ date: 2026-12-21
 
 |Style|Shape|
 |---|---|
-|<a href="./ScaleBarTicks.html"><img src="/img/carto/scalebar_ticks.png" width="300"><br><strong>Ticks</strong></a>|A scale line with a few ticks on the ends and in between.|
+|<a href="./ScaleBarTicks.html"><img src="/img/carto/scalebar_ticks.png" width="300"><br><strong>Ticks</strong></a>|A scale line with ticks on the ends and in between.|
 |<a href="./ScaleBarAlternating.html"><img src="/img/carto/scalebar_alternating.png" width="300"><br><strong>Alternating</strong></a>|A bar of alternating blocks, the first division subdivided.|
-|<a href="./ScaleBarDoubleAlternating.html"><img src="/img/carto/scalebar_doublealternating.png" width="300"><br><strong>DoubleAlternating</strong></a>|Two rows of alternating blocks, the second row in reverse colors.|
+|<a href="./ScaleBarDoubleAlternating.html"><img src="/img/carto/scalebar_doublealternating.png" width="300"><br><strong>DoubleAlternating</strong></a>|Two rows of alternating blocks, the lower row in reverse colors.|
 |<a href="./ScaleBarHollow.html"><img src="/img/carto/scalebar_hollow.png" width="300"><br><strong>Hollow</strong></a>|An outlined bar with no fill, divided at the main divisions.|
-|<a href="./ScaleBarStepped.html"><img src="/img/carto/scalebar_stepped.png" width="300"><br><strong>Stepped</strong></a>|A folded line that steps between the full and half bar height.|
-|<a href="./ScaleBarDivision.html"><img src="/img/carto/scalebar_division.png" width="300"><br><strong>Division</strong></a>|A single line with marks, the first division subdivided.|
-|<a href="./ScaleBarDoubleDivision.html"><img src="/img/carto/scalebar_doubledivision.png" width="300"><br><strong>DoubleDivision</strong></a>|Two parallel lines with the marks drawn between them.|
+|<a href="./ScaleBarStepped.html"><img src="/img/carto/scalebar_stepped.png" width="300"><br><strong>Stepped</strong></a>|One folded line that steps between the full and half bar height.|
+|<a href="./ScaleBarDivision.html"><img src="/img/carto/scalebar_division.png" width="300"><br><strong>Division</strong></a>|A single baseline with marks, the first division subdivided.|
+|<a href="./ScaleBarDoubleDivision.html"><img src="/img/carto/scalebar_doubledivision.png" width="300"><br><strong>DoubleDivision</strong></a>|Two parallel lines, with the marks drawn between them.|
 
 <p>Each picture is the real output of the member with its default</p>
-<p>parameters. A member documents the whole parameter set it takes,</p>
-<p>with its own defaults, on its own page.</p>
+<p>parameters. The parameters of a member are on its own page.</p>
 
 ## Example
 
