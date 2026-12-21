@@ -6,9 +6,7 @@ date: 2026-12-21
 
 <p style="font-size: 120%;font-weight: bold;">gma.carto.inres.Composs</p><span style="background-color:#EFF0FC;display: block;line-height:1.6;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[instance] </span><span style="color: #616AE5; font-weight: bold;font-size: 150%;">Composs</span></span>
 
-<p>Catalog of the built-in compass appearances. Every member is an appearance class, so</p>
-<p>give the member itself (not an instance) to <code>MapFrame.add_appearance</code>, or</p>
-<p>pass the extra parameters through <code>app_kwargs</code> of that method.</p>
+<p>Catalog of the built-in compass appearances. Every member is an appearance class, so give the member itself (not an instance) to <code>MapFrame.add_appearance</code>, or pass the extra parameters through <code>app_kwargs</code> of that method.</p>
 <p>Main entry: <code>from gma.carto import inres</code>.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Members:</p>
@@ -24,8 +22,7 @@ date: 2026-12-21
 |<a href="./CompassRose.html"><img src="/img/carto/compass_rose.png" width="90"><br><strong>Rose</strong></a>|An eight point rose, labelled north, west, south and east.|
 |<a href="./CompassStar.html"><img src="/img/carto/compass_star.png" width="90"><br><strong>Star</strong></a>|A four point star, every point black on one side and white on the other.|
 
-<p>Each picture is the real output of the member with its default</p>
-<p>parameters. The parameters of a member are on its own page.</p>
+<p>Each picture is the real output of the member with its default parameters. The parameters of a member are on its own page.</p>
 
 ## Example
 
@@ -50,13 +47,10 @@ print(mb)
 
 ## Custom
 
-<p>Subclass <code>MapAppearanceBase</code> and register the class, see</p>
-<p><a href="./Appearance.html">Appearance</a> for the full contract and a worked</p>
-<p>example of a hand made compass.</p>
+<p>Subclass <code>MapAppearanceBase</code> and register the class, see <a href="./Appearance.html">Appearance</a> for the full contract and a worked example of a hand made compass.</p>
 
 ## Related
 
-<p><a href="./Appearance.html">Appearance</a>: the contract behind every
-<p>appearance, and how to register one of your own.
-<p><a href="/docs/UserGuide/carto/MapFrame.html">MapFrame</a>: where an
-<p>appearance is placed.</p>
+<p><a href="./Appearance.html">Appearance</a>: the contract behind every appearance, and how to register one of your own.</p>
+<p><a href="/docs/UserGuide/carto/MapFrame.html">MapFrame</a>: where an appearance is placed.</p>
+

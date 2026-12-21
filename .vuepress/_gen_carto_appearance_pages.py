@@ -146,6 +146,15 @@ def wrap(text, width):
     return lines
 
 
+def para(text, style = None):
+    '''一个 HTML 段落：折行后的各行重新拼成通顺的一整段，避免出现未闭合的 <p>。'''
+    body = ' '.join(text.split())
+    if style:
+        return f'<p style="{style}">{body}</p>'
+
+    return f'<p>{body}</p>'
+
+
 def code_block(code):
     '''执行示例代码并取回真实输出，保证站点与实现一致。'''
 
@@ -191,7 +200,7 @@ def page_md(cls_name, catalog, member, img, app_kwargs):
             f'black;font-size: 130%;">{sig_html(cls)}</span></span>')
     body.append(head)
     body.append('')
-    body.append(f'<p>{summary}</p>')
+    body.append(para(summary))
     body.append(f'<p><img src="/img/carto/{img}" width="{width}"></p>')
 
     for name, entries in init_sections:
@@ -200,8 +209,7 @@ def page_md(cls_name, catalog, member, img, app_kwargs):
                     f'{name}:</p>')
         if name != 'Optional':
             for head, desc in entries:
-                for line in wrap(' '.join([head] + desc), 86):
-                    body.append(f'<p>{line}</p>')
+                body.append(para(' '.join([head] + desc)))
             continue
         for head, desc in entries:
             pname, ptype, default = split_param(head)
@@ -212,8 +220,7 @@ def page_md(cls_name, catalog, member, img, app_kwargs):
                     f'<p style="margin-left: 2em;"><b>{pname}</b> = '
                     f'<code style="text-indent: 0em;">{ptype}</code>. '
                     f'<span style="color:#48566B;"> Default {default}</span>. </p>')
-            for line in desc:
-                body.append(f'<p style="margin-left: 4em;">{line}</p>')
+            body.append(para(' '.join(desc), 'margin-left: 4em;'))
 
     body.append('')
     body.append('## Example')
@@ -232,11 +239,12 @@ def page_md(cls_name, catalog, member, img, app_kwargs):
     body.append('## Related')
     body.append('')
     body.extend([
-        f'<p><a href="./{catalog}.html">{catalog}</a>: the catalog every built-in',
-        f'<p>member sits in. <a href="./Appearance.html">Appearance</a>: the contract',
-        f'<p>behind every appearance. '
-        f'<a href="/docs/UserGuide/carto/MapFrame.html">MapFrame</a>:',
-        '<p>where an appearance is placed.</p>',
+        f'<p><a href="./{catalog}.html">{catalog}</a>: the catalog every built-in '
+        'member sits in.</p>',
+        '<p><a href="./Appearance.html">Appearance</a>: the contract behind every '
+        'appearance.</p>',
+        '<p><a href="/docs/UserGuide/carto/MapFrame.html">MapFrame</a>: where an '
+        'appearance is placed.</p>',
         '',
     ])
 
@@ -268,8 +276,7 @@ def catalog_md(catalog, rows, example_code, custom = None):
                 f'<span style="color: #616AE5; font-weight: bold;font-size: 150%;">'
                 f'{catalog}</span></span>')
     body.append('')
-    for line in wrap(intro, 86):
-        body.append(f'<p>{line}</p>')
+    body.append(para(intro))
     body.append('<p>Main entry: <code>from gma.carto import inres</code>.</p>')
     body.append('')
     body.append('<p style="font-size: 120%;color:#9298ED; font-weight: bold;">'
@@ -283,8 +290,8 @@ def catalog_md(catalog, rows, example_code, custom = None):
             f'|<a href="./{cls_name}.html"><img src="/img/carto/{img}" width="{w}">'
             f'<br><strong>{member}</strong></a>|{desc}|')
     body.append('')
-    body.append('<p>Each picture is the real output of the member with its default</p>')
-    body.append('<p>parameters. The parameters of a member are on its own page.</p>')
+    body.append(para('Each picture is the real output of the member with its default '
+                     'parameters. The parameters of a member are on its own page.'))
     body.append('')
     body.append('## Example')
     body.append('')
@@ -303,16 +310,18 @@ def catalog_md(catalog, rows, example_code, custom = None):
     if custom:
         body.append('## Custom')
         body.append('')
-        for line in custom:
-            body.append(f'<p>{line}</p>')
+        body.append(para(' '.join(custom)))
         body.append('')
 
     body.append('## Related')
     body.append('')
-    body.append('<p><a href="./Appearance.html">Appearance</a>: the contract behind every')
-    body.append('<p>appearance, and how to register one of your own.')
-    body.append('<p><a href="/docs/UserGuide/carto/MapFrame.html">MapFrame</a>: where an')
-    body.append('<p>appearance is placed.</p>')
+    body.extend([
+        '<p><a href="./Appearance.html">Appearance</a>: the contract behind every '
+        'appearance, and how to register one of your own.</p>',
+        '<p><a href="/docs/UserGuide/carto/MapFrame.html">MapFrame</a>: where an '
+        'appearance is placed.</p>',
+        '',
+    ])
     body.append('')
 
     md = '\n'.join(body)

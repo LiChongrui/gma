@@ -17,11 +17,9 @@ date: 2026-12-21
 <p style="margin-left: 2em;"><b>pad</b> = <code style="text-indent: 0em;">float or list</code>. <span style="color:#48566B;"> Default 0.2</span>. </p>
 <p style="margin-left: 4em;">The gap between the text and the shape, then between the other texts.</p>
 <p style="margin-left: 2em;"><b>ticks</b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 12</span>. </p>
-<p style="margin-left: 4em;">The number of ticks on the rim. It has to be a multiple of 4, so the four</p>
-<p style="margin-left: 4em;">cardinal ticks are always drawn.</p>
+<p style="margin-left: 4em;">The number of ticks on the rim. It has to be a multiple of 4, so the four cardinal ticks are always drawn.</p>
 <p style="margin-left: 2em;"><b>tick_size</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0.18</span>. </p>
-<p style="margin-left: 4em;">The length of a tick, as a fraction of the radius. The cardinal ticks are a</p>
-<p style="margin-left: 4em;">third longer.</p>
+<p style="margin-left: 4em;">The length of a tick, as a fraction of the radius. The cardinal ticks are a third longer.</p>
 <p style="margin-left: 2em;"><b>**kwargs</b>: </p>
 <p style="margin-left: 4em;">Other parameters of TextStyles, such as family, size and color.</p>
 
@@ -49,7 +47,6 @@ print(ma)
 
 ## Related
 
-<p><a href="./Composs.html">Composs</a>: the catalog every built-in
-<p>member sits in. <a href="./Appearance.html">Appearance</a>: the contract
-<p>behind every appearance. <a href="/docs/UserGuide/carto/MapFrame.html">MapFrame</a>:
-<p>where an appearance is placed.</p>
+<p><a href="./Composs.html">Composs</a>: the catalog every built-in member sits in.</p>
+<p><a href="./Appearance.html">Appearance</a>: the contract behind every appearance.</p>
+<p><a href="/docs/UserGuide/carto/MapFrame.html">MapFrame</a>: where an appearance is placed.</p>

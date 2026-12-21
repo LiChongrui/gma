@@ -11,13 +11,11 @@ date: 2026-12-21
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
 <p style="margin-left: 2em;"><b>unit</b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'km'</span>. </p>
-<p style="margin-left: 4em;">The distance unit. It is drawn at the right end of the bar, and it decides</p>
-<p style="margin-left: 4em;">how the bar is measured on the map frame.</p>
+<p style="margin-left: 4em;">The distance unit. It is drawn at the right end of the bar, and it decides how the bar is measured on the map frame.</p>
 <p style="margin-left: 2em;"><b>decimals</b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 1</span>. </p>
 <p style="margin-left: 4em;">The decimals of the labels.</p>
 <p style="margin-left: 2em;"><b>pad</b> = <code style="text-indent: 0em;">float or list</code>. <span style="color:#48566B;"> Default 0.02</span>. </p>
-<p style="margin-left: 4em;">The gap between the ticks and their labels, then between the bar and the</p>
-<p style="margin-left: 4em;">unit.</p>
+<p style="margin-left: 4em;">The gap between the ticks and their labels, then between the bar and the unit.</p>
 <p style="margin-left: 2em;"><b>length</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0.3</span>. </p>
 <p style="margin-left: 4em;">The bar length, as a fraction of the map frame width.</p>
 <p style="margin-left: 2em;"><b>height</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0.12</span>. </p>
@@ -25,8 +23,7 @@ date: 2026-12-21
 <p style="margin-left: 2em;"><b>divisions</b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 4</span>. </p>
 <p style="margin-left: 4em;">The number of divisions of the bar.</p>
 <p style="margin-left: 2em;"><b>subdivisions</b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 2</span>. </p>
-<p style="margin-left: 4em;">The cells the first division is split into, 0 keeps it undivided. Only the</p>
-<p style="margin-left: 4em;">first division is ever subdivided, as in most printed maps.</p>
+<p style="margin-left: 4em;">The cells the first division is split into, 0 keeps it undivided. Only the first division is ever subdivided, as in most printed maps.</p>
 <p style="margin-left: 2em;"><b>colors</b> = <code style="text-indent: 0em;">tuple of two str</code>. <span style="color:#48566B;"> Default ('black', 'white')</span>. </p>
 <p style="margin-left: 4em;">The fill colors of the two rows, the upper row starts with the first one.</p>
 <p style="margin-left: 2em;"><b>numbers</b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'divisions'</span>. </p>
@@ -55,7 +52,6 @@ print(ma)
 
 ## Related
 
-<p><a href="./ScaleBar.html">ScaleBar</a>: the catalog every built-in
-<p>member sits in. <a href="./Appearance.html">Appearance</a>: the contract
-<p>behind every appearance. <a href="/docs/UserGuide/carto/MapFrame.html">MapFrame</a>:
-<p>where an appearance is placed.</p>
+<p><a href="./ScaleBar.html">ScaleBar</a>: the catalog every built-in member sits in.</p>
+<p><a href="./Appearance.html">Appearance</a>: the contract behind every appearance.</p>
+<p><a href="/docs/UserGuide/carto/MapFrame.html">MapFrame</a>: where an appearance is placed.</p>

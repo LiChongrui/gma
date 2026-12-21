@@ -41,7 +41,6 @@ print(ma)
 
 ## Related
 
-<p><a href="./Composs.html">Composs</a>: the catalog every built-in
-<p>member sits in. <a href="./Appearance.html">Appearance</a>: the contract
-<p>behind every appearance. <a href="/docs/UserGuide/carto/MapFrame.html">MapFrame</a>:
-<p>where an appearance is placed.</p>
+<p><a href="./Composs.html">Composs</a>: the catalog every built-in member sits in.</p>
+<p><a href="./Appearance.html">Appearance</a>: the contract behind every appearance.</p>
+<p><a href="/docs/UserGuide/carto/MapFrame.html">MapFrame</a>: where an appearance is placed.</p>

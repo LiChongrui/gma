@@ -11,24 +11,19 @@ date: 2026-12-21
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
 <p style="margin-left: 2em;"><b>unit</b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'km'</span>. </p>
-<p style="margin-left: 4em;">The distance unit. It is drawn at the right end of the bar, and it decides</p>
-<p style="margin-left: 4em;">how the bar is measured on the map frame.</p>
+<p style="margin-left: 4em;">The distance unit. It is drawn at the right end of the bar, and it decides how the bar is measured on the map frame.</p>
 <p style="margin-left: 2em;"><b>decimals</b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 1</span>. </p>
 <p style="margin-left: 4em;">The decimals of the labels.</p>
 <p style="margin-left: 2em;"><b>pad</b> = <code style="text-indent: 0em;">float or list</code>. <span style="color:#48566B;"> Default 0.02</span>. </p>
-<p style="margin-left: 4em;">The gap between the ticks and their labels, then between the bar and the</p>
-<p style="margin-left: 4em;">unit.</p>
+<p style="margin-left: 4em;">The gap between the ticks and their labels, then between the bar and the unit.</p>
 <p style="margin-left: 2em;"><b>length</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0.3</span>. </p>
 <p style="margin-left: 4em;">The bar length, as a fraction of the map frame width.</p>
 <p style="margin-left: 2em;"><b>spindle</b> = <code style="text-indent: 0em;">float or list</code>. <span style="color:#48566B;"> Default 0.5</span>. </p>
-<p style="margin-left: 4em;">The positions of the main ticks, as fractions of the bar length. The two</p>
-<p style="margin-left: 4em;">ends are always ticked, so 0.5 makes a three step bar.</p>
+<p style="margin-left: 4em;">The positions of the main ticks, as fractions of the bar length. The two ends are always ticked, so 0.5 makes a three step bar.</p>
 <p style="margin-left: 2em;"><b>height</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0.12</span>. </p>
 <p style="margin-left: 4em;">The tick height, as a fraction of the bar length.</p>
 <p style="margin-left: 2em;"><b>minor_ticks</b> = <code style="text-indent: 0em;">dict</code>. <span style="color:#48566B;"> Default {'position': [0.25, 0.75], 'height': 0.08}</span>. </p>
-<p style="margin-left: 4em;">The positions and the height of the minor ticks. The height is again a</p>
-<p style="margin-left: 4em;">fraction of the bar length, and an empty position list drops the minor</p>
-<p style="margin-left: 4em;">ticks.</p>
+<p style="margin-left: 4em;">The positions and the height of the minor ticks. The height is again a fraction of the bar length, and an empty position list drops the minor ticks.</p>
 <p style="margin-left: 2em;"><b>**kwargs</b>: </p>
 <p style="margin-left: 4em;">Other parameters of TextStyles, such as family, size and color.</p>
 
@@ -52,7 +47,6 @@ print(ma)
 
 ## Related
 
-<p><a href="./ScaleBar.html">ScaleBar</a>: the catalog every built-in
-<p>member sits in. <a href="./Appearance.html">Appearance</a>: the contract
-<p>behind every appearance. <a href="/docs/UserGuide/carto/MapFrame.html">MapFrame</a>:
-<p>where an appearance is placed.</p>
+<p><a href="./ScaleBar.html">ScaleBar</a>: the catalog every built-in member sits in.</p>
+<p><a href="./Appearance.html">Appearance</a>: the contract behind every appearance.</p>
+<p><a href="/docs/UserGuide/carto/MapFrame.html">MapFrame</a>: where an appearance is placed.</p>
