@@ -203,7 +203,7 @@ print(mb)
 
 ## Related
 
-<p><a href="/docs/UserGuide/carto/inres/Composs.html">Composs</a>: the three built-in</p>
-<p>compasses. <a href="/docs/UserGuide/carto/inres/ScaleBar.html">ScaleBar</a>: the seven</p>
+<p><a href="./Composs.html">Composs</a>: the eight built-in</p>
+<p>compasses. <a href="./ScaleBar.html">ScaleBar</a>: the seven</p>
 <p>built-in scale bars. <a href="/docs/UserGuide/carto/MapFrame.html">MapFrame</a>: where an</p>
 <p>appearance is placed.</p>

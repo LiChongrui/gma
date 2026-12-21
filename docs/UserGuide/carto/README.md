@@ -5,7 +5,7 @@ date: 2026-12-21
 
 `gma.carto` draws a map: one frame holds the axes, the layer stack and the decorations, and the style tables decide how the geometry and the labels look.
 
-`MapFrame` opens the frame, `add_vector` and `add_raster` put a layer on it, `add_graticule`, `add_appearance` and `set_border` decorate it, and `savefig` of the frame axes writes it out. `GeometryStyles` and `TextStyles` are the two style tables; the `inres` namespace holds the built-in appearance classes, marker shapes and the world base layers and datasets. The `appearance` module is the contract behind every decoration, so you can add a compass or a scale bar of your own, see [Appearance](/docs/UserGuide/carto/Appearance.html).
+`MapFrame` opens the frame, `add_vector` and `add_raster` put a layer on it, `add_graticule`, `add_appearance` and `set_border` decorate it, and `savefig` of the frame axes writes it out. `GeometryStyles` and `TextStyles` are the two style tables; the `inres` namespace holds the marker shapes and the world base layers and datasets. The `appearance` section is the contract behind every decoration plus the catalogs of the built-in compasses and scale bars, so you can pick one or add a compass of your own, see [Appearance](/docs/UserGuide/carto/appearance/Appearance.html).
 
 For multi-panel figures, zoom windows and one region under two projections, see [Layout Patterns](/docs/UserGuide/carto/LayoutPatterns.html).
 
@@ -14,9 +14,9 @@ For multi-panel figures, zoom windows and one region under two projections, see 
 |[carto.MapFrame](/docs/UserGuide/carto/MapFrame.html)|class|A map frame that holds the axes, the layers and the decorations.|
 |[carto.GeometryStyles](/docs/UserGuide/carto/GeometryStyles.html)|class|Style table of vector geometries: polygons, lines and points.|
 |[carto.TextStyles](/docs/UserGuide/carto/TextStyles.html)|class|Style table of texts: font, color, size and position.|
-|[carto.appearance](/docs/UserGuide/carto/Appearance.html)|module|Build and register map appearances: MapAppearanceBase, register_appearance.|
-|[carto.inres.Composs](/docs/UserGuide/carto/inres/Composs.html)|const|Built-in compass appearances: Arrow, Star, Rose.|
-|[carto.inres.ScaleBar](/docs/UserGuide/carto/inres/ScaleBar.html)|const|Built-in scale bar appearances: Ticks, Alternating, DoubleAlternating, Hollow, Stepped, Division, DoubleDivision.|
+|[carto.appearance](/docs/UserGuide/carto/appearance/Appearance.html)|module|Build and register map appearances: MapAppearanceBase, register_appearance.|
+|[carto.inres.Composs](/docs/UserGuide/carto/appearance/Composs.html)|const|Built-in compass appearances: Arrow, Bullseye, Chevron, Cross, Dial, Needle, Rose, Star.|
+|[carto.inres.ScaleBar](/docs/UserGuide/carto/appearance/ScaleBar.html)|const|Built-in scale bar appearances: Ticks, Alternating, DoubleAlternating, Hollow, Stepped, Division, DoubleDivision.|
 |[carto.inres.MarkerPath](/docs/UserGuide/carto/inres/MarkerPath.html)|const|Custom marker shapes: Flower, Spiral, Heart, Gear, Infinity.|
 |[carto.inres.WorldLayer](/docs/UserGuide/carto/inres/WorldLayer.html)|const|World base layers: Country, Land, Ocean, River and Lake.|
 |[carto.inres.WorldDataset](/docs/UserGuide/carto/inres/WorldDataset.html)|const|World base datasets: DEM and NaturalEarth.|

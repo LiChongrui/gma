@@ -339,15 +339,15 @@ module.exports = {
             text: 'appearance',
             collapsable: false,
             children: [
-                "Appearance",
+                "appearance/Appearance",
+                "appearance/Composs",
+                "appearance/ScaleBar",
             ]
         },
         {
             text: 'inres',
             collapsable: false,
             children: [
-                "inres/Composs",
-                "inres/ScaleBar",
                 "inres/MarkerPath",
                 "inres/WorldLayer",
                 "inres/WorldDataset",
