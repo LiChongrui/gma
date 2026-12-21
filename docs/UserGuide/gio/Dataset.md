@@ -764,6 +764,46 @@ print(out.shape, out.dtype, out.crs.name)
 (1, 120, 120) Float32 WGS 84 / UTM zone 46N
 ```
 
+### to_xarray<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(bands=None, mask=False, band_dim='band', y_dim='y', x_dim='x')</span>
+
+<p>Export this dataset as an xarray.Dataset.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
+<p style="margin-left: 2em;"><b>bands</b> = <code style="text-indent: 0em;">int, list or None</code>. <span style="color:#48566B;"> Default None</span>.</p>
+<p style="margin-left: 4em;">Bands to export, starting from 1. None for all bands.</p>
+<p style="margin-left: 2em;"><b>mask</b> = <code style="text-indent: 0em;">bool</code>. <span style="color:#48566B;"> Default False</span>.</p>
+<p style="margin-left: 4em;">Whether to replace the nodata values with NaN.</p>
+<p style="margin-left: 2em;"><b>band_dim</b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'band'</span>.</p>
+<p style="margin-left: 4em;">Name of the band dimension.</p>
+<p style="margin-left: 2em;"><b>y_dim</b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'y'</span>.</p>
+<p style="margin-left: 4em;">Name of the row dimension.</p>
+<p style="margin-left: 2em;"><b>x_dim</b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'x'</span>.</p>
+<p style="margin-left: 4em;">Name of the column dimension.</p>
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
+<p style="margin-left: 2em;"><code style="text-indent: 0em;">xarray.Dataset</code></p>
+<p style="margin-left: 4em;">One variable named 'data', with the grid at pixel centres as</p>
+<p style="margin-left: 4em;">coordinates, and nodata, transform and crs_wkt as attributes.</p>
+
+<p>All values are read into memory at once. A single band becomes a 2-dim variable, several bands become 3-dim with the band ids 1..n as coordinate. xarray is an optional dependency, imported only when this method is called.</p>
+
+<p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
+
+```python
+from gma import gio, sample_data
+
+ds = gio.open_raster(sample_data.path('dem'))
+xds = ds.to_xarray()
+
+print(xds['data'].dims, xds['data'].shape)
+print(xds['data'].dtype)
+print(round(float(xds.x[0]), 1), round(float(xds.y[0]), 1))
+```
+
+```text
+('y', 'x') (120, 120)
+float32
+584295.0 4374625.0
+```
+
 ### write_array<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(ar, row_off=0, column_off=0, sel_bands=None)</span>
 
 <p>Write an array into this dataset.</p>
