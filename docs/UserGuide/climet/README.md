@@ -3,7 +3,7 @@ title: Contents
 date: 2026-12-21
 ---
 
-`gma.climet` provides the computation of climatic elements, the diagnosis of time series and a set of drought and moisture indices. It is organised in five submodules:
+`gma.climet` provides the computation of climatic elements, the diagnosis of time series and a set of drought and moisture indices. It is organised in four submodules:
 
 | submodule | contents |
 |---|---|
@@ -11,7 +11,6 @@ date: 2026-12-21
 | **diagnosis** | homogeneity tests and change-point detection: Mann-Kendall, Pettitt, Buishand, SNHT; trend tests: MannKendallTrend, SenSlope, LinearTrend; multiple change points: MultiChangePoint; permutation p values: PValue |
 | **et0** | potential evapotranspiration: Penman-Monteith (FAO-56), Hargreaves, Thornthwaite, Priestley-Taylor, Makkink |
 | **index** | drought and moisture indices: SPI, SPEI, SWAP, SPIW, Standardize, CWDI, EDDI, MCI, PAP, PCI, RDI, RMI, SESR |
-| **thermo** | thermodynamic diagnostics of moist air: saturation and actual vapor pressure, dew point, relative humidity, wet bulb temperature, potential temperature, lifting condensation level |
 
 Every function page contains the **formula** (typeset with LaTeX), the **parameter and return descriptions**, the **explanation of the symbols** appearing in the formula, the **references**, and a **reproducible example**.
 
@@ -51,13 +50,6 @@ Every function page contains the **formula** (typeset with LaTeX), the **paramet
 |[climet.index.SWAP](/docs/UserGuide/climet/index/SWAP.html)|function|Calculate the Standardized Weighted Average of Precipitation.|
 |[climet.index.Palmers](/docs/UserGuide/climet/index/Palmers.html)|function|Calculate the four Palmer indices in one pass.|
 |[climet.index.scPDSI](/docs/UserGuide/climet/index/scPDSI.html)|function|Calculate the self-calibrating Palmer Drought Severity Index.|
-|[climet.thermo.DewPoint](/docs/UserGuide/climet/thermo/DewPoint.html)|function|Calculate the dew point temperature by inverting the Tetens equation.|
-|[climet.thermo.LCL](/docs/UserGuide/climet/thermo/LCL.html)|function|Calculate the lifting condensation level after Bolton (1980).|
-|[climet.thermo.PotentialTemperature](/docs/UserGuide/climet/thermo/PotentialTemperature.html)|function|Calculate the potential temperature by the Poisson equation.|
-|[climet.thermo.RelativeHumidity](/docs/UserGuide/climet/thermo/RelativeHumidity.html)|function|Calculate the relative humidity from the air temperature and the dew point.|
-|[climet.thermo.SaturationVaporPressure](/docs/UserGuide/climet/thermo/SaturationVaporPressure.html)|function|Calculate the saturation vapor pressure after the Tetens equation of FAO-56.|
-|[climet.thermo.VaporPressure](/docs/UserGuide/climet/thermo/VaporPressure.html)|function|Calculate the actual vapor pressure.|
-|[climet.thermo.WetBulbTemperature](/docs/UserGuide/climet/thermo/WetBulbTemperature.html)|function|Calculate the wet bulb temperature by solving the psychrometric equation.|
 
 ## Example
 

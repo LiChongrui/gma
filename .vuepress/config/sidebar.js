@@ -136,19 +136,6 @@ module.exports = {
                 "et0/Thornthwaite", 
             ]
         },
-        {
-            text: 'thermo',
-            collapsable: false,
-            children: [
-                "thermo/DewPoint", 
-                "thermo/LCL", 
-                "thermo/PotentialTemperature", 
-                "thermo/RelativeHumidity", 
-                "thermo/SaturationVaporPressure", 
-                "thermo/VaporPressure", 
-                "thermo/WetBulbTemperature", 
-            ]
-        },
     ],
 
     '/docs/UserGuide/etools/': [
@@ -343,6 +330,7 @@ module.exports = {
             collapsable: false,
             children: [
                 "MapFrame",
+                "LayoutPatterns",
                 "GeometryStyles",
                 "TextStyles",
             ]
