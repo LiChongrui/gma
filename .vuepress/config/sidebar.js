@@ -375,5 +375,12 @@ module.exports = {
                 "inres/WorldDataset",
             ]
         },
+        {
+            text: 'lab',
+            collapsable: false,
+            children: [
+                "StyleLab",
+            ]
+        },
     ],
 }
