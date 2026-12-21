@@ -4,7 +4,7 @@ date: 2026-12-21
 ---
 
 
-<p style="font-size: 120%;font-weight: bold;">gma.carto.inres.MarkerGear</p><span style="background-color:#EFF0FC;display: block;line-height:1.6;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[class] </span><span style="color: #616AE5; font-weight: bold;font-size: 150%;">MarkerGear</span><span style="font-style: italic; color: black;font-size: 130%;">(teeth = <span style="color:#48566B">8</span>, radius = <span style="color:#48566B">1.0</span>, inner = <span style="color:#48566B">0.7</span>, depth = <span style="color:#48566B">0.2</span>, **kwargs):</span></span>
+<p style="font-size: 120%;font-weight: bold;">gma.carto.inres.MarkerGear</p><span style="background-color:#EFF0FC;display: block;line-height:1.6;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[class] </span><span style="color: #616AE5; font-weight: bold;font-size: 150%;">MarkerGear</span><span style="font-style: italic; color: black;font-size: 130%;">(teeth = <span style="color:#48566B">8</span>, inner = <span style="color:#48566B">0.7</span>, depth = <span style="color:#48566B">0.2</span>, **kwargs):</span></span>
 
 <p>A gear wheel, teeth of a given count around a ring.</p>
 <p><img src="/img/carto/marker_gear.png" width="150"></p>
@@ -12,12 +12,10 @@ date: 2026-12-21
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
 <p style="margin-left: 2em;"><b>teeth</b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 8</span>. </p>
 <p style="margin-left: 4em;">The number of teeth, at least three.</p>
-<p style="margin-left: 2em;"><b>radius</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 1.0</span>. </p>
-<p style="margin-left: 4em;">The radius of the ring that the teeth sit on.</p>
 <p style="margin-left: 2em;"><b>inner</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0.7</span>. </p>
-<p style="margin-left: 4em;">The radius of the tooth root, as a fraction of radius.</p>
+<p style="margin-left: 4em;">The radius of the tooth root, as a fraction of the ring the teeth sit on.</p>
 <p style="margin-left: 2em;"><b>depth</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 0.2</span>. </p>
-<p style="margin-left: 4em;">The height of a tooth above the ring, as a fraction of radius.</p>
+<p style="margin-left: 4em;">The height of a tooth above the ring, as a fraction of that ring.</p>
 <p style="margin-left: 2em;"><b>**kwargs</b>: </p>
 <p style="margin-left: 4em;">Other parameters of MarkerPathBase, such as size and rotate.</p>
 
