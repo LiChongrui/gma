@@ -75,14 +75,14 @@ print(ds.dtype)
 CFloat32
 ```
 
-### open<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(in_src, sibling_files = [])</span>
+### open<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(in_src, sibling_files=None)</span>
 
 <p>Open a data source of this driver as a GeoDatabase.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
 <p style="margin-left: 2em;"><b>in_src</b>: <code style="text-indent: 0em;">str</code>. </p>
 <p style="margin-left: 4em;">Name of the file to open.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>sibling_files</b> = <code style="text-indent: 0em;">list</code>. <span style="color:#48566B;"> Default []</span>. </p>
+<p style="margin-left: 2em;"><b>sibling_files</b> = <code style="text-indent: 0em;">list or None</code>. <span style="color:#48566B;"> Default None</span>. </p>
 <p style="margin-left: 4em;">A list of filenames that are auxiliary to the main filename.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>GeoDatabase</b>: use <code style="text-indent: 0em;">GeoDatabase.get_dataset()</code> for the Dataset.</p>
@@ -99,7 +99,7 @@ ds = gdb.get_dataset()
 
 print('driver:', gdb.driver.name)
 print('name  :', ds.name)
-print('stats :', round(ds.stats['Band1']['mean'], 3))
+print('stats :', round(ds.statistics['Band1']['mean'], 3))
 ```
 
 ```text
@@ -137,7 +137,7 @@ except Exception as err:
 ```text
 default: {'COMPRESS': 'LZW', 'BIGTIFF': 'YES'}
 changed: {'COMPRESS': 'DEFLATE', 'BIGTIFF': 'YES'}
-refused: FormatError
+refused: DriverError
 ```
 
 ### set_open_options<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(**kwargs)</span>

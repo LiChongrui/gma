@@ -5,11 +5,11 @@ date: 2026-12-20
 
 `gma.driver` gives a uniform entry for every data source, both raster and vector, so reading and writing never depends on a file format name.
 
-A driver instance describes one format: its ability flags (`creatable`, `updatable`, `virtualio`), its file extensions, its creation and open options, and the field or raster data types it accepts. `open` returns a `GeoDatabase`, whose `get_dataset` gives the raster `Dataset` of the first layer; `create` returns an empty `GeoDatabase` to be filled with layers. `DriveStatistics` lists every driver of the running build and groups them by ability.
+A driver instance describes one format: its ability flags (`creatable`, `updatable`, `virtualio`), its file extensions, its creation and open options, and the field or raster data types it accepts. `open` returns a `GeoDatabase`, whose `get_dataset` gives the raster `Dataset` of the first layer; `create` returns an empty `GeoDatabase` to be filled with layers. `DriverStatistics` lists every driver of the running build and groups them by ability.
 
 |Item|Type|Description|
 |---|---|---|
-|[driver.DriveStatistics](/docs/UserGuide/driver/DriveStatistics.html)|class|All drivers of the build, grouped by ability.|
+|[driver.DriverStatistics](/docs/UserGuide/driver/DriverStatistics.html)|class|All drivers of the build, grouped by ability.|
 |[driver.RasterDriver](/docs/UserGuide/driver/RasterDriver.html)|class|A driver that opens and creates raster datasets.|
 |[driver.VectorDriver](/docs/UserGuide/driver/VectorDriver.html)|class|A driver that opens and creates vector data sources.|
 
@@ -18,7 +18,7 @@ A driver instance describes one format: its ability flags (`creatable`, `updatab
 ```python
 from gma import driver, sample_data
 
-st = driver.DriveStatistics()
+st = driver.DriverStatistics()
 print('drivers:', len(st), '| raster:', len(st.rasters))
 
 rd = driver.RasterDriver('GTiff')

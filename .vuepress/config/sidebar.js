@@ -274,7 +274,7 @@ module.exports = {
             text: 'driver',
             collapsable: false,
             children: [
-                "DriveStatistics", 
+                "DriverStatistics", 
                 "RasterDriver", 
                 "VectorDriver", 
             ]

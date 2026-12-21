@@ -50,7 +50,7 @@ from gma import etools, sample_data
 
 dem = sample_data.path('dem')
 ds = etools.tpi(dem, 'tpi.tif')
-print(ds.shape, round(ds.stats['Band1']['max'], 1))
+print(ds.shape, round(ds.statistics['Band1']['max'], 1))
 ```
 
 ```text

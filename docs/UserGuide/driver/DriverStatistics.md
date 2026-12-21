@@ -1,9 +1,9 @@
 ---
-title: DriveStatistics
-date: 2026-12-20
+title: DriverStatistics
+date: 2026-12-21
 ---
 
-<p style="font-size: 120%;font-weight: bold;">gma.driver.DriveStatistics</p><span style="background-color:#EFF0FC;display: block;line-height:1.6;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[class] </span><span style="color: #616AE5; font-weight: bold;font-size: 150%;">DriveStatistics</span><span style="font-style: italic; color: black;font-size: 130%;">():</span></span>
+<p style="font-size: 120%;font-weight: bold;">gma.driver.DriverStatistics</p><span style="background-color:#EFF0FC;display: block;line-height:1.6;border-radius: 0.3rem;"><span style="color: gray;font-size:90%;">[class] </span><span style="color: #616AE5; font-weight: bold;font-size: 150%;">DriverStatistics</span><span style="font-style: italic; color: black;font-size: 130%;">():</span></span>
 
 <p>All the drivers available in the current build, grouped by the abilities they support.</p>
 <p>The class takes no argument and loads every driver when it is created.</p>
@@ -13,7 +13,7 @@ date: 2026-12-20
 ```python
 from gma import driver
 
-st = driver.DriveStatistics()
+st = driver.DriverStatistics()
 print('total  :', len(st))
 
 names = [d.name for d in st.rasters]
@@ -52,7 +52,7 @@ update : True
 ```python
 from gma import driver
 
-st = driver.DriveStatistics()
+st = driver.DriverStatistics()
 
 print(st['GTiff'])
 print(st['gtiff'].name)
@@ -76,7 +76,7 @@ Vector
 ```python
 from gma import driver
 
-st = driver.DriveStatistics()
+st = driver.DriverStatistics()
 
 print(len(st), len(st.rasters) <= len(st))
 ```
@@ -98,7 +98,7 @@ print(len(st), len(st.rasters) <= len(st))
 ```python
 from gma import driver
 
-st = driver.DriveStatistics()
+st = driver.DriverStatistics()
 
 print('all       :', len(st))
 print('rasters   :', len(st.rasters))

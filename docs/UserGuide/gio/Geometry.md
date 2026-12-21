@@ -332,7 +332,7 @@ ot = gio.Geometry('POLYGON ((1 1, 3 1, 3 3, 1 3, 1 1))')
 dif = gm.difference(ot)
 
 print(dif.to_str())
-print(round(dif.get_area(), 1))
+print(round(dif.calculate_area(), 1))
 ```
 
 ```text
@@ -477,7 +477,7 @@ before: XYZ POINT (1 2 3)
 after : XY POINT (1 2)
 ```
 
-### get_area<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(geodesic = <span style="color:#48566B">False</span>)</span>
+### calculate_area<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(geodesic = <span style="color:#48566B">False</span>)</span>
 <p>Compute the area of this geometry.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
 <p style="margin-left: 2em;"><b>geodesic</b> = <code style="text-indent: 0em;">bool</code>. <span style="color:#48566B;"> Default False</span>. </p>
@@ -494,8 +494,8 @@ from gma import gio, sample_data
 
 gm = gio.open_vector(sample_data.path('counties'))[0].geom
 
-print(round(gm.get_area()))
-print(round(gm.get_area(geodesic=True)))
+print(round(gm.calculate_area()))
+print(round(gm.calculate_area(geodesic=True)))
 ```
 
 ```text
@@ -503,7 +503,7 @@ print(round(gm.get_area(geodesic=True)))
 2161346
 ```
 
-### get_length<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(geodesic = <span style="color:#48566B">False</span>)</span>
+### calculate_length<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(geodesic = <span style="color:#48566B">False</span>)</span>
 <p>Compute the length of this geometry.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
 <p style="margin-left: 2em;"><b>geodesic</b> = <code style="text-indent: 0em;">bool</code>. <span style="color:#48566B;"> Default False</span>. </p>
@@ -520,8 +520,8 @@ from gma import gio, sample_data
 
 gm = gio.open_vector(sample_data.path('counties'))[0].geom
 
-print(round(gm.get_length()))
-print(round(gm.get_length(geodesic=True)))
+print(round(gm.calculate_length()))
+print(round(gm.calculate_length(geodesic=True)))
 ```
 
 ```text
@@ -987,7 +987,7 @@ gm = gio.Geometry('POLYGON ((0 0, 2 0, 2 2, 0 2, 0 0))')
 ot = gio.Geometry('POLYGON ((1 1, 3 1, 3 3, 1 3, 1 1))')
 sd = gm.sym_difference(ot)
 
-print(sd.gtype, round(sd.get_area(), 1))
+print(sd.gtype, round(sd.calculate_area(), 1))
 ```
 
 ```text
@@ -1229,7 +1229,7 @@ gm = gio.Geometry('POLYGON ((0 0, 2 0, 2 2, 0 2, 0 0))')
 ot = gio.Geometry('POLYGON ((1 1, 3 1, 3 3, 1 3, 1 1))')
 un = gm.union(ot)
 
-print(un.gtype, round(un.get_area(), 1))
+print(un.gtype, round(un.calculate_area(), 1))
 ```
 
 ```text

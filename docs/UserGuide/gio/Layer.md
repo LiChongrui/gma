@@ -116,7 +116,7 @@ print(len(ly))
 7
 ```
 
-### add_field<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(name=None, dtype='UNKNOWN')</span>
+### add_field<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(name=None, dtype='UNKNOWN', width=None, precision=None)</span>
 
 <p>Add a field to Layer.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
@@ -125,6 +125,13 @@ print(len(ly))
 <p style="margin-left: 2em;"><b>dtype</b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'UNKNOWN'</span>.</p>
 <p style="margin-left: 4em;">The data type of the field. See</p>
 <p style="margin-left: 4em;">`dtypes.DefinedFieldDataTypes` for valid types.</p>
+<p style="margin-left: 2em;"><b>width</b> = <code style="text-indent: 0em;">int or None</code>. <span style="color:#48566B;"> Default None</span>.</p>
+<p style="margin-left: 4em;">Width of the field in characters. None to keep the width the</p>
+<p style="margin-left: 4em;">data type gives by default.</p>
+<p style="margin-left: 2em;"><b>precision</b> = <code style="text-indent: 0em;">int or None</code>. <span style="color:#48566B;"> Default None</span>.</p>
+<p style="margin-left: 4em;">Number of decimal digits of the field. None to keep the</p>
+<p style="margin-left: 4em;">precision the data type gives by default. It takes effect on</p>
+<p style="margin-left: 4em;">numeric fields only.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Example:</p>
 
@@ -217,7 +224,7 @@ print(ft.fid, ft['NAME'], round(ft['AREA_KM2'], 2))
 0 County 1 2.16
 ```
 
-### interpolation<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(v_field, bounds=None, resolution=None, method='idw', ipt_opts={}, **kwargs)</span>
+### interpolation<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(v_field, bounds=None, resolution=None, method='idw', ipt_opts=None, **kwargs)</span>
 
 <p>Interpolate points into raster dataset.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
@@ -238,7 +245,7 @@ print(ft.fid, ft['NAME'], round(ft['AREA_KM2'], 2))
 <p style="margin-left: 4em;">Interpolation method. Can be 'b_spline', 'idw',</p>
 <p style="margin-left: 4em;">'kriging', 'natural_neighbor', 'nearest', 'rbf' and</p>
 <p style="margin-left: 4em;">'trend'. For more, see smc.interp.</p>
-<p style="margin-left: 2em;"><b>ipt_opts</b> = <code style="text-indent: 0em;">dict</code>. <span style="color:#48566B;"> Default {}</span>.</p>
+<p style="margin-left: 2em;"><b>ipt_opts</b> = <code style="text-indent: 0em;">dict or None</code>. <span style="color:#48566B;"> Default None</span>.</p>
 <p style="margin-left: 4em;">Interpolation parameters. Corresponding to the</p>
 <p style="margin-left: 4em;">interpolation method.</p>
 <p style="margin-left: 2em;"><b>**kwargs</b></p>

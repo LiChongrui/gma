@@ -96,7 +96,7 @@ False northing                   = 0 metre
 ```
 
 
-### plot<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(ax = None)</span>
+### plot<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(ax=None, **kwargs)</span>
 
 <p>Make area of use of the CoordinateReferenceSystem in world.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>

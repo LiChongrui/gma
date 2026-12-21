@@ -66,7 +66,7 @@ crs   : WGS 84 / UTM zone 46N
 | nodata | float or None | Nodata value of the bands. |
 | resolution | tuple | Resolution as (x, y). |
 | shape | tuple | Shape as (bands, rows, columns). |
-| stats | dict | Statistics of the bands. |
+| statistics | dict | Statistics of the bands. |
 
 ```python
 from gma import gio, sample_data
@@ -502,11 +502,11 @@ print(ds.crs.name)
 WGS 84
 ```
 
-### set_gcps<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(gcps=[(0, 0, 0, 0, 0, '', '')], crs=None)</span>
+### set_gcps<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(gcps=None, crs=None)</span>
 
 <p>Set the ground control points of this dataset.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>gcps</b> = <code style="text-indent: 0em;">list of tuple</code>. <span style="color:#48566B;"> Default [(0, 0, 0, 0, 0, '', '')]</span>.</p>
+<p style="margin-left: 2em;"><b>gcps</b> = <code style="text-indent: 0em;">list of tuple or None</code>. <span style="color:#48566B;"> Default None</span>.</p>
 <p style="margin-left: 4em;">Control points, each as (x, y, z, pixel, line, info, id).</p>
 <p style="margin-left: 2em;"><b>crs</b> = <code style="text-indent: 0em;">str, int or None</code>. <span style="color:#48566B;"> Default None</span>.</p>
 <p style="margin-left: 4em;">Coordinate system of the control points. None for no coordinate</p>
@@ -575,7 +575,7 @@ print(sorted(ds.metadata))
 ```
 
 ```text
-['IMAGE_STRUCTURE']
+['', 'IMAGE_STRUCTURE']
 ```
 
 ### set_nodata<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(nodata, bids=None)</span>
@@ -655,7 +655,7 @@ from gma import gio
 ar = np.arange(16, dtype=np.uint8).reshape(1, 4, 4)
 ds = gio.Dataset(data=ar)
 ds.set_statistics([(0.0, 15.0, 7.5, 4.6)])
-print(ds.stats)
+print(ds.statistics)
 ```
 
 ```text

@@ -81,7 +81,7 @@ print('counties:', len(gdb.get_layer('counties')))
 counties: 6
 ```
 
-### create_layer<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(name = None, crs = None, gtype = 'Polygon', options = {})</span>
+### create_layer<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(name=None, crs=None, gtype='Polygon', options=None)</span>
 
 <p>Create an empty layer in this database.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
@@ -91,7 +91,7 @@ counties: 6
 <p style="margin-left: 4em;">Coordinate system of the new layer. None for no CRS.</p>
 <p style="margin-left: 2em;"><b>gtype</b> = <code style="text-indent: 0em;">str or int</code>. <span style="color:#48566B;"> Default 'Polygon'</span>. </p>
 <p style="margin-left: 4em;">Geometry type of the new layer.</p>
-<p style="margin-left: 2em;"><b>options</b> = <code style="text-indent: 0em;">dict or list</code>. <span style="color:#48566B;"> Default []</span>. </p>
+<p style="margin-left: 2em;"><b>options</b> = <code style="text-indent: 0em;">dict or list or None</code>. <span style="color:#48566B;"> Default None</span>. </p>
 <p style="margin-left: 4em;">Creation options of the layer, empty for the options of driver.</p>
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
@@ -233,7 +233,7 @@ Dataset grid_dem
 Layer vec_counties 6
 ```
 
-### query<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(expr, tran_opts = {}, **kwargs)</span>
+### query<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(expr, tran_opts=None, **kwargs)</span>
 
 <p>Query a layer of this database with an SQL expression.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
@@ -242,7 +242,7 @@ Layer vec_counties 6
 
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
 
-<p style="margin-left: 2em;"><b>tran_opts</b> = <code style="text-indent: 0em;">dict</code>. <span style="color:#48566B;"> Default {}</span>. </p>
+<p style="margin-left: 2em;"><b>tran_opts</b> = <code style="text-indent: 0em;">dict or None</code>. <span style="color:#48566B;"> Default None</span>. </p>
 
 <p style="margin-left: 4em;">Options of the translation that carries the result.</p>
 

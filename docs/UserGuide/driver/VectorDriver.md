@@ -65,14 +65,14 @@ GeoDatabase
 ESRI Shapefile | 0
 ```
 
-### open<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(in_src, sibling_files = [])</span>
+### open<span style="font-weight: normal;font-style: italic;color:#8a90a8;font-size: 88%;">(in_src, sibling_files=None)</span>
 
 <p>Open a data source of this driver as a GeoDatabase.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
 <p style="margin-left: 2em;"><b>in_src</b>: <code style="text-indent: 0em;">str</code>. </p>
 <p style="margin-left: 4em;">Name of the file to open.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Optional:</p>
-<p style="margin-left: 2em;"><b>sibling_files</b> = <code style="text-indent: 0em;">list</code>. <span style="color:#48566B;"> Default []</span>. </p>
+<p style="margin-left: 2em;"><b>sibling_files</b> = <code style="text-indent: 0em;">list or None</code>. <span style="color:#48566B;"> Default None</span>. </p>
 <p style="margin-left: 4em;">A list of filenames that are auxiliary to the main filename.</p>
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Returns:</p>
 <p style="margin-left: 2em;"><b>GeoDatabase</b></p>
@@ -154,7 +154,7 @@ print('changed:', vd.open_options)
 ```
 
 ```text
-default: {'ENCODING': 'UTF-8'}
+default: {}
 options: 6 ['ADJUST_GEOM_TYPE', 'ADJUST_TYPE']
 changed: {'ENCODING': 'GBK'}
 ```
