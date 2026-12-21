@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""carto 外观类页生成：每个指北针 / 比例尺类一页，参数与图都在类页上。"""
+"""carto 外观类页生成：每个指北针 / 比例尺类一页，完整参数清单与图都在类页上。"""
 import contextlib
 import io
 import os
@@ -21,8 +21,7 @@ DATE = '2026-12-21'
 
 ## 共用参数：(名字, 类型, 默认值, 说明)
 TEXTS = ('texts', 'str or list', "'N'",
-         'The direction text of the compass. Every member but Rose uses the first item '
-         'only, Rose takes four items in the order north, west, south and east.')
+         'The direction text. Only the first item is used when a list is given.')
 TEXTS4 = ('texts', 'list of four str', "['N', 'W', 'S', 'E']",
           'The four labels, in the order north, west, south and east.')
 POLY_SIZE = ('poly_size', 'float', '2.5',
@@ -30,8 +29,8 @@ POLY_SIZE = ('poly_size', 'float', '2.5',
 PAD_C = ('pad', 'float or list', '0.2',
          'The gap between the text and the shape, then between the other texts.')
 UNIT = ('unit', 'str', "'km'",
-        'The distance unit of the bar. It is drawn at the right end of the bar, and it '
-        'also decides how the bar length is measured on the map frame.')
+        'The distance unit of the bar. It is drawn at the right end, and it also '
+        'decides how the bar length is measured on the map frame.')
 DECIMALS = ('decimals', 'int', '1', 'The decimals of the labels.')
 PAD_S = ('pad', 'float or list', '0.02',
          'The gap between the ticks and their labels, then between the bar and the '
@@ -46,24 +45,29 @@ LABELS = ('labels', 'str', "'above'",
 KWARGS = ('**kwargs', None, None,
           'Other parameters passed to TextStyles, such as family, size and color.')
 
-SUBDIV2 = ('subdivisions', 'int', '2',
-           'The cells the first division is split into, 0 keeps it undivided. Only the '
-           'first division is ever subdivided, as in most printed maps.')
-SUBDIV0 = ('subdivisions', 'int', '0',
-           'The cells the first division is split into, 0 keeps it undivided.')
-SUBVI2_S = ('subdivisions', 'int', '2',
-            'The cells the first division is split into, 0 keeps it undivided.')
+SUB2 = ('subdivisions', 'int', '2',
+        'The cells the first division is split into, 0 keeps it undivided. Only the '
+        'first division is ever subdivided, as in most printed maps.')
+SUB0 = ('subdivisions', 'int', '0',
+        'The cells the first division is split into, 0 keeps it undivided.')
+
+HEIGHT = ('height', 'float', '0.12', 'The bar height, as a fraction of the bar length.')
+COLORS = ('colors', 'tuple of two str', "('black', 'white')",
+          'The fill colors, the first one is used by the first cell.')
+
+COMMON_C = [TEXTS, POLY_SIZE, PAD_C]
+COMMON_S = [UNIT, DECIMALS, PAD_S, LENGTH]
 
 PAGES = [
     dict(cls = 'CompassArrow', catalog = 'Composs', member = 'Arrow',
          img = 'compass_arrow.png',
          brief = ['A two-tone north arrow: black on one side, white on the other.',
                   'It is the default compass of a map frame.'],
-         params = [TEXTS, POLY_SIZE, PAD_C, KWARGS], kwargs = None),
+         params = COMMON_C + [KWARGS], kwargs = None),
     dict(cls = 'CompassStar', catalog = 'Composs', member = 'Star',
          img = 'compass_star.png',
          brief = ['A four point star, one half of every point black and the other white.'],
-         params = [TEXTS, POLY_SIZE, PAD_C, KWARGS], kwargs = None),
+         params = COMMON_C + [KWARGS], kwargs = None),
     dict(cls = 'CompassRose', catalog = 'Composs', member = 'Rose',
          img = 'compass_rose.png',
          brief = ['An eight point rose labelled N, W, S and E, four arms black and four '
@@ -73,127 +77,116 @@ PAGES = [
          img = 'compass_cross.png',
          brief = ['Four arrowheads pointing outward, kept apart from the centre by a gap.',
                   'The gap leaves a white cross in the middle.'],
-         params = [TEXTS, POLY_SIZE, PAD_C, KWARGS], kwargs = None),
+         params = COMMON_C + [KWARGS], kwargs = None),
     dict(cls = 'CompassNeedle', catalog = 'Composs', member = 'Needle',
          img = 'compass_needle.png',
          brief = ['A magnetic needle, black in the north half, with a cross bar at its '
                   'waist.'],
-         params = [TEXTS, POLY_SIZE, PAD_C, KWARGS], kwargs = None),
+         params = COMMON_C + [KWARGS], kwargs = None),
     dict(cls = 'CompassChevron', catalog = 'Composs', member = 'Chevron',
          img = 'compass_chevron.png',
          brief = ['A dart shaped arrow, with a V notch cut into its base.'],
-         params = [TEXTS, POLY_SIZE, PAD_C, KWARGS], kwargs = None),
+         params = COMMON_C + [KWARGS], kwargs = None),
     dict(cls = 'CompassBullseye', catalog = 'Composs', member = 'Bullseye',
          img = 'compass_bullseye.png',
          brief = ['Two concentric rings, drawn as outlines, around a solid arrow.'],
-         params = [TEXTS, POLY_SIZE, PAD_C,
-                   ('rings', 'tuple of two float', '(1.0, 0.72)',
-                    'The radii of the two rings, as multiples of the outer radius.'),
-                   KWARGS],
+         params = COMMON_C + [
+             ('rings', 'tuple of two float', '(1.0, 0.72)',
+              'The radii of the two rings, as multiples of the outer radius.'),
+             KWARGS],
          kwargs = "{'rings': (1.0, 0.6)}"),
     dict(cls = 'CompassDial', catalog = 'Composs', member = 'Dial',
          img = 'compass_dial.png',
          brief = ['A thin rim with inward ticks, and a solid arrow in the middle.',
-                  "The rim and the arrow are the group 'base', the ticks are the group "
+                  "The rim and the arrow form the group 'base', the ticks the group "
                   "'mark', so a tick can be styled apart from the dial."],
-         params = [TEXTS, POLY_SIZE, PAD_C,
-                   ('ticks', 'int', '12',
-                    'The number of ticks on the rim. It has to be a multiple of 4, so '
-                    'the four cardinal ticks are always drawn.'),
-                   ('tick_size', 'float', '0.18',
-                    'The length of a tick, as a fraction of the radius. The cardinal '
-                    'ticks are a third longer.'),
-                   KWARGS],
+         params = COMMON_C + [
+             ('ticks', 'int', '12',
+              'The number of ticks on the rim. It has to be a multiple of 4, so the '
+              'four cardinal ticks are always drawn.'),
+             ('tick_size', 'float', '0.18',
+              'The length of a tick, as a fraction of the radius. The cardinal ticks '
+              'are a third longer.'),
+             KWARGS],
          kwargs = "{'ticks': 16}"),
     dict(cls = 'ScaleBarTicks', catalog = 'ScaleBar', member = 'Ticks',
          img = 'scalebar_ticks.png', wide = True,
          brief = ['A scale line with a few ticks on the ends and in between.'],
-         params = [UNIT, DECIMALS, PAD_S, LENGTH,
-                   ('spindle', 'float or list', '0.5',
-                    'The positions of the main ticks, as fractions of the bar length. '
-                    'The two ends are always ticked, so 0.5 makes a three step bar.'),
-                   ('height', 'float', '0.12',
-                    'The tick height, as a fraction of the bar length.'),
-                   ('minor_ticks', 'dict', "{'position': [0.25, 0.75], 'height': 0.08}",
-                    'The positions and the height of the minor ticks. The height is '
-                    'again a fraction of the bar length, and an empty position list '
-                    'drops the minor ticks.'),
-                   KWARGS],
+         params = COMMON_S + [
+             ('spindle', 'float or list', '0.5',
+              'The positions of the main ticks, as fractions of the bar length. The two '
+              'ends are always ticked, so 0.5 makes a three step bar.'),
+             ('height', 'float', '0.12',
+              'The tick height, as a fraction of the bar length.'),
+             ('minor_ticks', 'dict', "{'position': [0.25, 0.75], 'height': 0.08}",
+              'The positions and the height of the minor ticks. The height is again a '
+              'fraction of the bar length, and an empty position list drops the minor '
+              'ticks.'),
+             KWARGS],
          kwargs = "{'spindle': [0.25, 0.75]}"),
     dict(cls = 'ScaleBarAlternating', catalog = 'ScaleBar', member = 'Alternating',
          img = 'scalebar_alternating.png', wide = True,
          brief = ['A bar of alternating blocks, the first division subdivided.'],
-         params = [UNIT, DECIMALS, PAD_S, LENGTH,
-                   ('height', 'float', '0.12',
-                    'The bar height, as a fraction of the bar length.'),
-                   DIVISIONS, SUBDIV2,
-                   ('colors', 'tuple of two str', "('black', 'white')",
-                    'The fill colors, the first one is used by the first cell.'),
-                   NUMBERS, LABELS, KWARGS],
+         params = COMMON_S + [HEIGHT, DIVISIONS, SUB2, COLORS, NUMBERS, LABELS, KWARGS],
          kwargs = "{'divisions': 5}"),
     dict(cls = 'ScaleBarDoubleAlternating', catalog = 'ScaleBar',
          member = 'DoubleAlternating', img = 'scalebar_doublealternating.png',
          wide = True,
          brief = ['Two rows of alternating blocks, the second row in reverse colors.'],
-         params = [UNIT, DECIMALS, PAD_S, LENGTH,
-                   ('height', 'float', '0.12',
-                    'The total height of the two rows, as a fraction of the bar length.'),
-                   DIVISIONS, SUBDIV2,
-                   ('colors', 'tuple of two str', "('black', 'white')",
-                    'The fill colors of the two rows, the upper row starts with the '
-                    'first one.'),
-                   NUMBERS, LABELS, KWARGS],
+         params = COMMON_S + [
+             ('height', 'float', '0.12',
+              'The total height of the two rows, as a fraction of the bar length.'),
+             DIVISIONS, SUB2,
+             ('colors', 'tuple of two str', "('black', 'white')",
+              'The fill colors of the two rows, the upper row starts with the first '
+              'one.'),
+             NUMBERS, LABELS, KWARGS],
          kwargs = None),
     dict(cls = 'ScaleBarHollow', catalog = 'ScaleBar', member = 'Hollow',
          img = 'scalebar_hollow.png', wide = True,
          brief = ['An outlined bar with no fill, divided at the main divisions.'],
-         params = [UNIT, DECIMALS, PAD_S, LENGTH,
-                   ('height', 'float', '0.12',
-                    'The bar height, as a fraction of the bar length.'),
-                   DIVISIONS, SUBDIV0,
-                   ('colors', 'tuple of two str', "('white', 'white')",
-                    'The fill colors, both white so only the outline shows.'),
-                   NUMBERS, LABELS, KWARGS],
+         params = COMMON_S + [
+             HEIGHT, DIVISIONS, SUB0,
+             ('colors', 'tuple of two str', "('white', 'white')",
+              'The fill colors. Both are white, so only the outline shows.'),
+             NUMBERS, LABELS, KWARGS],
          kwargs = None),
     dict(cls = 'ScaleBarStepped', catalog = 'ScaleBar', member = 'Stepped',
          img = 'scalebar_stepped.png', wide = True,
          brief = ['A folded line that steps between the full and half bar height.'],
-         params = [UNIT, DECIMALS, PAD_S, LENGTH,
-                   ('height', 'float', '0.12',
-                    'The height of the tall cells, as a fraction of the bar length.'),
-                   ('step', 'float', '0.5',
-                    'The height of the lowered cells, as a fraction of the bar height.'),
-                   DIVISIONS, SUBDIV0,
-                   ('colors', 'tuple of two str', "('black', 'white')",
-                    'The fill colors, the first one is used by the first cell.'),
-                   NUMBERS, LABELS, KWARGS],
+         params = COMMON_S + [
+             ('height', 'float', '0.12',
+              'The height of the tall cells, as a fraction of the bar length.'),
+             ('step', 'float', '0.5',
+              'The height of the lowered cells, as a fraction of the bar height.'),
+             DIVISIONS, SUB0, COLORS, NUMBERS, LABELS, KWARGS],
          kwargs = "{'step': 0.6}"),
     dict(cls = 'ScaleBarDivision', catalog = 'ScaleBar', member = 'Division',
          img = 'scalebar_division.png', wide = True,
          brief = ['A single line with marks, the first division subdivided.'],
-         params = [UNIT, DECIMALS, PAD_S, LENGTH,
-                   ('height', 'float', '0.12',
-                    'The mark height, as a fraction of the bar length.'),
-                   DIVISIONS, SUBVI2_S,
-                   ('marks', 'dict', "{'division': 1.0, 'subdivision': 0.6}",
-                    'The mark heights of the main divisions and of the subdivisions, as '
-                    'fractions of the bar height.'),
-                   ('midpoint', 'bool', 'False',
-                    'Whether to draw one extra short mark at the middle of the first '
-                    'division.'),
-                   NUMBERS, LABELS, KWARGS],
+         params = COMMON_S + [
+             ('height', 'float', '0.12',
+              'The mark height, as a fraction of the bar length.'),
+             DIVISIONS, SUB2,
+             ('marks', 'dict', "{'division': 1.0, 'subdivision': 0.6}",
+              'The mark heights of the main divisions and of the subdivisions, as '
+              'fractions of the bar height.'),
+             ('midpoint', 'bool', 'False',
+              'Whether to draw one extra short mark at the middle of the first '
+              'division.'),
+             NUMBERS, LABELS, KWARGS],
          kwargs = "{'midpoint': True}"),
     dict(cls = 'ScaleBarDoubleDivision', catalog = 'ScaleBar',
          member = 'DoubleDivision', img = 'scalebar_doubledivision.png', wide = True,
          brief = ['Two parallel lines with the marks drawn between them.'],
-         params = [UNIT, DECIMALS, PAD_S, LENGTH,
-                   ('height', 'float', '0.08',
-                    'The gap between the two lines, as a fraction of the bar length.'),
-                   DIVISIONS, SUBDIV0,
-                   ('marks', 'dict', "{'division': 1.0, 'subdivision': 0.5}",
-                    'The mark heights of the main divisions and of the subdivisions, as '
-                    'fractions of the gap between the lines.'),
-                   NUMBERS, LABELS, KWARGS],
+         params = COMMON_S + [
+             ('height', 'float', '0.08',
+              'The gap between the two lines, as a fraction of the bar length.'),
+             DIVISIONS, SUB0,
+             ('marks', 'dict', "{'division': 1.0, 'subdivision': 0.5}",
+              'The mark heights of the main divisions and of the subdivisions, as '
+              'fractions of the gap between the lines.'),
+             NUMBERS, LABELS, KWARGS],
          kwargs = None),
 ]
 
@@ -223,7 +216,7 @@ def param_html(name, ptype, default, desc):
     '''一段参数说明，标题行加缩进描述。'''
 
     if ptype is None:
-        head = (f'<p style="margin-left: 2em;"><b>{name}</b>: </p>')
+        head = f'<p style="margin-left: 2em;"><b>{name}</b>: </p>'
     else:
         head = (f'<p style="margin-left: 2em;"><b>{name}</b> = '
                 f'<code style="text-indent: 0em;">{ptype}</code>. '
@@ -257,8 +250,7 @@ def page_md(page):
 
     out = code_block(code)
 
-    body = [f'---\ntitle: {cls}\ndate: {DATE}\n---\n',
-            '']
+    body = [f'---\ntitle: {cls}\ndate: {DATE}\n---\n', '']
 
     head = (f'<p style="font-size: 120%;font-weight: bold;">'
             f'gma.carto.appearance.{cls}</p>'
@@ -275,8 +267,12 @@ def page_md(page):
             body.append(f'<p>{sub}</p>')
 
     body.append('')
+    body.append('<p>The full parameter set this member takes, with the defaults of</p>')
+    body.append('<p>the member:</p>')
+    body.append('')
     body.append('<p style="font-size: 120%;color:#9298ED; font-weight: bold;">'
                 'Parameters:</p>')
+
     for name, ptype, default, desc in page['params']:
         body += param_html(name, ptype, default, desc)
 
@@ -314,12 +310,12 @@ def catalog_md(catalog, rows, example_code, custom = None):
     '''生成名表页：成员图 + 链接，参数交给各类页。'''
 
     cfg = {
-        'Composs': ('compass', 'Compass',
+        'Composs': ('compass',
                     'Catalog of the built-in compass appearances. Every member is an '
                     'appearance class, so give the member itself (not an instance) to '
                     '<code>MapFrame.add_appearance</code>, or pass the extra parameters '
                     'through <code>app_kwargs</code> of that method.'),
-        'ScaleBar': ('scale bar', 'ScaleBar',
+        'ScaleBar': ('scale bar',
                      'Catalog of the built-in scale bar appearances. Every member is an '
                      'appearance class, so give the member itself (not an instance) to '
                      '<code>MapFrame.add_appearance</code>, or pass the extra parameters '
@@ -335,7 +331,7 @@ def catalog_md(catalog, rows, example_code, custom = None):
                 f'<span style="color: #616AE5; font-weight: bold;font-size: 150%;">'
                 f'{catalog}</span></span>')
     body.append('')
-    for line in wrap(cfg[2]):
+    for line in wrap(cfg[1]):
         body.append(f'<p>{line}</p>')
     body.append('<p>Main entry: <code>from gma.carto import inres</code>.</p>')
     body.append('')
@@ -351,9 +347,8 @@ def catalog_md(catalog, rows, example_code, custom = None):
             f'<br><strong>{member}</strong></a>|{desc}|')
     body.append('')
     body.append('<p>Each picture is the real output of the member with its default</p>')
-    body.append('<p>parameters. The parameters of a member are on its own page, the</p>')
-    body.append(f'<p>three it shares with the rest are on '
-                f'{"CompassBase" if catalog == "Composs" else "ScaleBarBase"}.</p>')
+    body.append('<p>parameters. A member documents the whole parameter set it takes,</p>')
+    body.append('<p>with its own defaults, on its own page.</p>')
     body.append('')
     body.append('## Example')
     body.append('')

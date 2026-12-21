@@ -25,8 +25,8 @@ date: 2026-12-21
 |<a href="./CompassStar.html"><img src="/img/carto/compass_star.png" width="90"><br><strong>Star</strong></a>|A four point star, one half of every point black and the other white.|
 
 <p>Each picture is the real output of the member with its default</p>
-<p>parameters. The parameters of a member are on its own page, the</p>
-<p>three it shares with the rest are on CompassBase.</p>
+<p>parameters. A member documents the whole parameter set it takes,</p>
+<p>with its own defaults, on its own page.</p>
 
 ## Example
 

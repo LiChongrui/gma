@@ -9,10 +9,13 @@ date: 2026-12-21
 <p><img src="/img/carto/scalebar_doubledivision.png" width="300"></p>
 <p>Two parallel lines with the marks drawn between them.</p>
 
+<p>The full parameter set this member takes, with the defaults of</p>
+<p>the member:</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
 <p style="margin-left: 2em;"><b>unit</b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'km'</span>. </p>
-<p style="margin-left: 4em;">The distance unit of the bar. It is drawn at the right end of the bar, and it also</p>
-<p style="margin-left: 4em;">decides how the bar length is measured on the map frame.</p>
+<p style="margin-left: 4em;">The distance unit of the bar. It is drawn at the right end, and it also decides how</p>
+<p style="margin-left: 4em;">the bar length is measured on the map frame.</p>
 <p style="margin-left: 2em;"><b>decimals</b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 1</span>. </p>
 <p style="margin-left: 4em;">The decimals of the labels.</p>
 <p style="margin-left: 2em;"><b>pad</b> = <code style="text-indent: 0em;">float or list</code>. <span style="color:#48566B;"> Default 0.02</span>. </p>

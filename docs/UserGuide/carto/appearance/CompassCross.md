@@ -10,10 +10,12 @@ date: 2026-12-21
 <p>Four arrowheads pointing outward, kept apart from the centre by a gap.</p>
 <p>The gap leaves a white cross in the middle.</p>
 
+<p>The full parameter set this member takes, with the defaults of</p>
+<p>the member:</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
 <p style="margin-left: 2em;"><b>texts</b> = <code style="text-indent: 0em;">str or list</code>. <span style="color:#48566B;"> Default 'N'</span>. </p>
-<p style="margin-left: 4em;">The direction text of the compass. Every member but Rose uses the first item only,</p>
-<p style="margin-left: 4em;">Rose takes four items in the order north, west, south and east.</p>
+<p style="margin-left: 4em;">The direction text. Only the first item is used when a list is given.</p>
 <p style="margin-left: 2em;"><b>poly_size</b> = <code style="text-indent: 0em;">float</code>. <span style="color:#48566B;"> Default 2.5</span>. </p>
 <p style="margin-left: 4em;">The width of the arrow head, as a multiple of the text width.</p>
 <p style="margin-left: 2em;"><b>pad</b> = <code style="text-indent: 0em;">float or list</code>. <span style="color:#48566B;"> Default 0.2</span>. </p>

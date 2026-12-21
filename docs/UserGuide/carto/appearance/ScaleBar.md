@@ -24,8 +24,8 @@ date: 2026-12-21
 |<a href="./ScaleBarDoubleDivision.html"><img src="/img/carto/scalebar_doubledivision.png" width="300"><br><strong>DoubleDivision</strong></a>|Two parallel lines with the marks drawn between them.|
 
 <p>Each picture is the real output of the member with its default</p>
-<p>parameters. The parameters of a member are on its own page, the</p>
-<p>three it shares with the rest are on ScaleBarBase.</p>
+<p>parameters. A member documents the whole parameter set it takes,</p>
+<p>with its own defaults, on its own page.</p>
 
 ## Example
 

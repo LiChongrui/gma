@@ -9,10 +9,13 @@ date: 2026-12-21
 <p><img src="/img/carto/scalebar_division.png" width="300"></p>
 <p>A single line with marks, the first division subdivided.</p>
 
+<p>The full parameter set this member takes, with the defaults of</p>
+<p>the member:</p>
+
 <p style="font-size: 120%;color:#9298ED; font-weight: bold;">Parameters:</p>
 <p style="margin-left: 2em;"><b>unit</b> = <code style="text-indent: 0em;">str</code>. <span style="color:#48566B;"> Default 'km'</span>. </p>
-<p style="margin-left: 4em;">The distance unit of the bar. It is drawn at the right end of the bar, and it also</p>
-<p style="margin-left: 4em;">decides how the bar length is measured on the map frame.</p>
+<p style="margin-left: 4em;">The distance unit of the bar. It is drawn at the right end, and it also decides how</p>
+<p style="margin-left: 4em;">the bar length is measured on the map frame.</p>
 <p style="margin-left: 2em;"><b>decimals</b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 1</span>. </p>
 <p style="margin-left: 4em;">The decimals of the labels.</p>
 <p style="margin-left: 2em;"><b>pad</b> = <code style="text-indent: 0em;">float or list</code>. <span style="color:#48566B;"> Default 0.02</span>. </p>
@@ -24,7 +27,8 @@ date: 2026-12-21
 <p style="margin-left: 2em;"><b>divisions</b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 4</span>. </p>
 <p style="margin-left: 4em;">The number of divisions of the bar.</p>
 <p style="margin-left: 2em;"><b>subdivisions</b> = <code style="text-indent: 0em;">int</code>. <span style="color:#48566B;"> Default 2</span>. </p>
-<p style="margin-left: 4em;">The cells the first division is split into, 0 keeps it undivided.</p>
+<p style="margin-left: 4em;">The cells the first division is split into, 0 keeps it undivided. Only the first</p>
+<p style="margin-left: 4em;">division is ever subdivided, as in most printed maps.</p>
 <p style="margin-left: 2em;"><b>marks</b> = <code style="text-indent: 0em;">dict</code>. <span style="color:#48566B;"> Default {'division': 1.0, 'subdivision': 0.6}</span>. </p>
 <p style="margin-left: 4em;">The mark heights of the main divisions and of the subdivisions, as fractions of the</p>
 <p style="margin-left: 4em;">bar height.</p>
