@@ -8,8 +8,14 @@
   :root{
     --ink:#16181d; --ink2:#3d434e; --ink3:#6b7280;
     --line:#e3e6ec; --bg:#fbfbfc; --card:#ffffff;
-    --accent:#2f5bd7; --accent-soft:#eef2fe;
+    --accent:#2f5bd7; --accent-soft:#eef2fe; --fig:#ffffff;
   }
+  /* 嵌入宿主深色主题时跟随，不再强制白底 */
+  body.dark{--ink:#e6e9f0; --ink2:#c2c7d2; --ink3:#8d94a3;
+    --line:#2c313c; --bg:transparent; --card:transparent;
+    --fig:transparent; --accent:#7d9cf5; --accent-soft:#1a2340;}
+  body.dark code{background:#242a34; color:#d7dbe4;}
+  body.dark pre{background:#0b0d12;}
   *{box-sizing:border-box;}
   body{margin:0; background:var(--bg); color:var(--ink);
     font-family:"Noto Serif SC","Songti SC","Source Han Serif SC",serif;
@@ -41,13 +47,17 @@
   pre .s{color:#ce9178;} pre .n{color:#b5cea8;}
 
   /* 嵌入站点（?embed=1）：去掉标题、说明与口径表，只留样式卡片 */
-  body.embed .kicker, body.embed h1, body.embed .sub, body.embed .panel,
+  body.embed header, body.embed .kicker, body.embed h1, body.embed .sub,
+  body.embed .panel,
   body.embed footer, body.embed .desc, body.embed .cls, body.embed .tag, body.embed .note,
   body.embed table, body.embed h2:nth-of-type(n+4){display:none;}
   body.embed h2 + p{display:none;}
-  body.embed .wrap{padding-top:6px;}
+  body.embed .wrap{padding-top:0; padding-bottom:0;}
   body.embed h2:first-of-type{margin-top:0; padding-top:0; border-top:0;}
+  body.embed{background:transparent;}
   body.embed .card{box-shadow:none;}
+  body.embed .zh{display:none;}
+  body:not(.embed) .en{display:none;}
   ul{margin:8px 0 8px 20px; padding:0;} li{margin:4px 0; color:var(--ink2); font-size:14.5px;}
 
   /* ===== 控制台 ===== */
@@ -69,7 +79,7 @@
   .grid.bars{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));}
   .card{background:var(--card); border:1px solid var(--line); border-radius:11px;
     padding:12px 12px 10px; display:flex; flex-direction:column;}
-  .card .fig{background:#fff; border-radius:8px; overflow:hidden;}
+  .card .fig{background:var(--fig); border-radius:8px; overflow:hidden;}
   .card canvas{display:block; width:100%;}
   .card .meta{display:flex; align-items:baseline; gap:8px; margin-top:8px; flex-wrap:wrap;}
   .card .name{font-family:ui-monospace,monospace; font-size:13px; font-weight:700;}
@@ -88,9 +98,10 @@
   .card .mctl .tx{display:flex; gap:4px;}
   .card .mctl input[type=text]{width:34px; text-align:center; padding:1px 2px;
     font-family:ui-monospace,monospace; font-size:11.5px; color:var(--ink);
-    border:1px solid var(--line); border-radius:5px; background:#fff;}
+    border:1px solid var(--line); border-radius:5px; background:var(--fig);}
   .card .mctl select{font-family:ui-monospace,monospace; font-size:11.5px;
-    padding:1px 4px; border:1px solid var(--line); border-radius:5px; background:#fff;}
+    padding:1px 4px; border:1px solid var(--line); border-radius:5px;
+    background:var(--fig); color:var(--ink);}
   .btn{font-family:ui-monospace,monospace; font-size:11.5px; padding:3px 9px;
     border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; color:var(--ink2);}
   .btn:hover{border-color:var(--accent); color:var(--accent);}
@@ -124,18 +135,18 @@
   </div>
 </div>
 
-<h2><span class="num">01</span>指北针 · 8 个</h2>
+<h2><span class="num">01</span><span class="zh">指北针 · 8 个</span><span class="en">Composs · 8</span></h2>
 <p>前三个是现有成员，后五个是本次新增。每张卡片列的就是该成员的构造参数：<code>texts</code>、
 <code>poly_size</code>、<code>pad</code>、<code>size</code>，一对一，不多不少。</p>
 <div class="grid" id="compassGrid"></div>
 
-<h2><span class="num">02</span>比例尺 · 7 个</h2>
+<h2><span class="num">02</span><span class="zh">比例尺 · 7 个</span><span class="en">ScaleBar · 7</span></h2>
 <p>控制项按类分开：<code>ScaleBarTicks</code> 的特征参数只有 <code>spindle</code>，<code>_SegmentBar</code> 一族才有
 <code>divisions</code>、<code>subdivisions</code>、<code>numbers</code>、<code>labels</code>。<code>Stepped</code> 另多一个 <code>step</code>。分段规则沿用 <code>_SegmentBar</code>：
 首格按 <code>subdivisions</code> 等分，其余格不细分；<code>Hollow</code>、<code>Stepped</code>、<code>DoubleDivision</code> 的默认值就是 0。</p>
 <div class="grid bars" id="barGrid"></div>
 
-<h2><span class="num">03</span>标记形状 · 7 种</h2>
+<h2><span class="num">03</span><span class="zh">标记形状 · 7 种</span><span class="en">MarkerPath · 7</span></h2>
 <p>每张卡片列的是该类的构造参数：<code>size</code>、<code>rotate</code> 来自 <code>MarkerPathBase</code>，其余归各类自己；
 填充与描边走 <code>GeometryStyles</code>，不是这个类的参数，因此不进控制项。</p>
 <div class="grid" id="markerGrid"></div>
@@ -303,7 +314,7 @@ function glyphRun(s, x, y, size, ha, va, byInk){
 
 /* 一段文字的轮廓整体交给画布，用 even-odd 让字腔留白 */
 function glyphItem(rings, fill){
-  return {t:'rings', rings:rings, fill:(fill || '#111')};
+  return {t:'rings', rings:rings, fill:(fill || PAL.ink)};
 }
 
 function pushRun(out, s, x, y, size, ha, va, fill){
@@ -315,21 +326,37 @@ function pushAdvRun(out, s, x, y, size, ha, va){
   out.push(glyphItem(glyphRun(s, x, y, size, ha, va, false)));
 }
 
+/* 画布调色板：跟随宿主深浅色，不写死白底 */
+const PAL = {ink:'#111111', guide:'#eef1f6', paper:'#ffffff',
+             block:'#ffffff', fill:'#BED2FF', edge:'#3D4E8A'};
+function setPalette(dark){
+  if (dark){
+    PAL.ink = '#e6e9f0'; PAL.guide = '#2b3038'; PAL.paper = '';
+    PAL.block = '#0f1218';
+    PAL.edge = '#93A9E8';
+  } else {
+    PAL.ink = '#111111'; PAL.guide = '#eef1f6'; PAL.paper = '#ffffff';
+    PAL.block = '#ffffff';
+    PAL.edge = '#3D4E8A';
+  }
+  M_FILL = PAL.fill; M_EDGE = PAL.edge;
+}
+
 function poly(pts, fill, stroke, lw){
-  return {t:'poly', pts:pts, fill:(fill || '#111'),
-          stroke:(stroke === undefined ? '#111' : stroke), lw:(lw === undefined ? 0.9 : lw)};
+  return {t:'poly', pts:pts, fill:(fill || PAL.ink),
+          stroke:(stroke === undefined ? PAL.ink : stroke), lw:(lw === undefined ? 0.9 : lw)};
 }
 function line(pts, lw, stroke){
-  return {t:'line', pts:pts, stroke:(stroke || '#111'), lw:(lw || 1.3)};
+  return {t:'line', pts:pts, stroke:(stroke || PAL.ink), lw:(lw || 1.3)};
 }
 function circ(c, r, fill, lw){
-  return {t:'circle', c:c, r:r, fill:(fill || 'none'), stroke:'#111',
+  return {t:'circle', c:c, r:r, fill:(fill || 'none'), stroke:PAL.ink,
           lw:(lw === undefined ? 1.3 : lw)};
 }
 /* 文字不交给浏览器画，只记成一枚待展开的标记，由 expand() 换成字形路径 */
 function text(s, x, y, size, align, base, fill){
   return {t:'gtext', s:s, x:x, y:y, size:size, align:(align || 'center'),
-          base:(base || 'alphabetic'), fill:(fill || '#111'), byInk:true};
+          base:(base || 'alphabetic'), fill:(fill || PAL.ink), byInk:true};
 }
 
 function expand(items){
@@ -364,7 +391,7 @@ const COMPASS = {
     const out = [];
     if (o.texts[0]) out.push(text(o.texts[0], 0, 0, o.size, 'center'));
     out.push(poly([p0, p1, p2]));
-    out.push(poly([p0, p2, p3], '#fff'));
+    out.push(poly([p0, p2, p3], PAL.block));
     return out;
   },
 
@@ -378,8 +405,8 @@ const COMPASS = {
     if (o.texts[0]) out.push(text(o.texts[0], 0, 0, o.size, 'center'));
     out.push(poly([p0, p1, p4, p5]));
     out.push(poly([p2, p3, p6, p7]));
-    out.push(poly([p0, p7, p3, p4], '#fff'));
-    out.push(poly([p2, p6, p5, p1], '#fff'));
+    out.push(poly([p0, p7, p3, p4], PAL.block));
+    out.push(poly([p2, p6, p5, p1], PAL.block));
     return out;
   },
 
@@ -400,10 +427,10 @@ const COMPASS = {
     out.push(poly([p2, p3, p11, p10]));
     out.push(poly([p4, p5, p13, p12]));
     out.push(poly([p6, p7, p15, p14]));
-    out.push(poly([p0, p15, p7, p8], '#fff'));
-    out.push(poly([p14, p13, p5, p6], '#fff'));
-    out.push(poly([p12, p11, p3, p4], '#fff'));
-    out.push(poly([p10, p9, p1, p2], '#fff'));
+    out.push(poly([p0, p15, p7, p8], PAL.block));
+    out.push(poly([p14, p13, p5, p6], PAL.block));
+    out.push(poly([p12, p11, p3, p4], PAL.block));
+    out.push(poly([p10, p9, p1, p2], PAL.block));
 
     if (o.texts[0]){
       const tx = o.texts, gap = a.tw * o.pad;
@@ -436,7 +463,7 @@ const COMPASS = {
     const out = [];
     if (o.texts[0]) out.push(text(o.texts[0], 0, 0, o.size, 'center'));
     out.push(poly([[0, c], [w, y0], [-w, y0]]));
-    out.push(poly([[0, c - H], [w, y0], [-w, y0]], '#fff'));
+    out.push(poly([[0, c - H], [w, y0], [-w, y0]], PAL.block));
     out.push(poly([[-bw, y0 + bh/2], [bw, y0 + bh/2], [bw, y0 - bh/2], [-bw, y0 - bh/2]]));
     return out;
   },
@@ -568,7 +595,7 @@ const BAR = {
     const g = barSpan(o), out = [], cells = barCells(o);
     cells.forEach(function(c, i){
       out.push(poly([[g.L*c[0], 0], [g.L*c[0], g.H], [g.L*c[1], g.H],
-                     [g.L*c[1], 0]], (i % 2) ? '#fff' : '#111', '#111', 0.7));
+                     [g.L*c[1], 0]], (i % 2) ? PAL.block : PAL.ink, PAL.ink, 0.7));
     });
     return out.concat(barTexts(o, g, barNumbers(o, cells)));
   },
@@ -577,16 +604,16 @@ const BAR = {
     const g = barSpan(o), out = [], row = g.H / 2, cells = barCells(o);
     cells.forEach(function(c, i){
       out.push(poly([[g.L*c[0], row], [g.L*c[0], g.H], [g.L*c[1], g.H],
-                     [g.L*c[1], row]], (i % 2) ? '#fff' : '#111', '#111', 0.7));
+                     [g.L*c[1], row]], (i % 2) ? PAL.block : PAL.ink, PAL.ink, 0.7));
       out.push(poly([[g.L*c[0], 0], [g.L*c[0], row], [g.L*c[1], row],
-                     [g.L*c[1], 0]], (i % 2) ? '#111' : '#fff', '#111', 0.7));
+                     [g.L*c[1], 0]], (i % 2) ? PAL.ink : PAL.block, PAL.ink, 0.7));
     });
     return out.concat(barTexts(o, g, barNumbers(o, cells)));
   },
 
   hollow(o){
     const g = barSpan(o), out = [], cells = barCells(o);
-    out.push(poly([[0, 0], [0, g.H], [g.L, g.H], [g.L, 0]], '#fff', '#111', 1.0));
+    out.push(poly([[0, 0], [0, g.H], [g.L, g.H], [g.L, 0]], PAL.block, PAL.ink, 1.0));
     cells.forEach(function(c){
       out.push(line([[g.L * c[0], 0], [g.L * c[0], g.H]], 1.2));
     });
@@ -635,7 +662,7 @@ const BAR = {
 /* ==================================================================
    标记形状几何：数学坐标，中心在原点，先归一化再逆时针旋转
    ================================================================== */
-const M_FILL = '#BED2FF', M_EDGE = '#3D4E8A';
+let M_FILL = PAL.fill, M_EDGE = PAL.edge;
 
 function shapePts(key, o){
   const pts = [];
@@ -758,7 +785,8 @@ function render(canvas, items, opts){
   canvas.height = Math.round(ch * dpr);
   const ctx = canvas.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch);
+  ctx.clearRect(0, 0, cw, ch);
+  if (PAL.paper){ ctx.fillStyle = PAL.paper; ctx.fillRect(0, 0, cw, ch); }
 
   const b = opts.box ? opts.box : bboxOf(items);
   b.w = b.x1 - b.x0; b.h = b.y1 - b.y0;
@@ -775,7 +803,7 @@ function render(canvas, items, opts){
   };
 
   if (opts.grid){
-    ctx.strokeStyle = '#eef1f6'; ctx.lineWidth = 1;
+    ctx.strokeStyle = PAL.guide; ctx.lineWidth = 1;
     for (let x = (ox % 22); x < cw; x += 22){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ch); ctx.stroke(); }
     for (let y = (oy % 22); y < ch; y += 22){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke(); }
   }
@@ -1171,18 +1199,6 @@ const COMPASS_PARAMS = [
   {k:'pad',       label:'pad',       min:0,   max:0.6, step:0.02, v:0.2}
 ];
 
-const ZH_NAMES = {
-  'compass:arrow': '箭头', 'compass:star': '四角星', 'compass:rose': '八角玫瑰',
-  'compass:cross': '十字标', 'compass:needle': '磁针', 'compass:bullseye': '同心圆',
-  'compass:dial': '刻度盘', 'compass:chevron': '燕尾镖',
-  'bar:ticks': '刻度尺', 'bar:alternating': '交替块',
-  'bar:doubleAlternating': '双层交替块', 'bar:hollow': '空心块',
-  'bar:stepped': '阶梯块', 'bar:division': '分隔线',
-  'bar:doubleDivision': '双分隔线',
-  'marker:flower': '花形', 'marker:gear': '齿形', 'marker:heart': '心形',
-  'marker:infinity': '无限结', 'marker:pin': '定位针', 'marker:spiral': '螺旋',
-  'marker:star': '星形'
-};
 
 function compassCard(key, name, cls, old, desc, texts, extra){
   return {kind:'compass', key:key, name:name, cls:cls, old:old, desc:desc,
@@ -1606,9 +1622,8 @@ function addControls(host, view){
 function makeCards(hostId, cards, figHeight, pad, box){
   const host = document.getElementById(hostId);
   cards.forEach(function(card){
-    const zh = ZH_NAMES[card.kind + ':' + card.key] || card.name;
-    let meta = '<span class="name">' + zh + '</span>' +
-               '<span class="cls">' + card.name + '</span>';
+    let meta = '<span class="name">' + card.name + '</span>' +
+               '<span class="cls">' + card.cls + '</span>';
     if (card.old !== undefined){
       meta += '<span class="tag ' + (card.old ? 'old' : '') + '">' +
         (card.old ? '已有' : '新增') + '</span>';
@@ -1620,7 +1635,7 @@ function makeCards(hostId, cards, figHeight, pad, box){
       '<div class="meta">' + meta + '</div>' +
       '<div class="desc">' + card.desc + '</div>' +
       '<div class="mctl"></div>' +
-      '<details><summary>代码 · Python</summary><pre></pre></details>';
+      '<details><summary>code · Python</summary><pre></pre></details>';
     host.appendChild(el);
 
     const canvas = el.querySelector('canvas');
@@ -1647,8 +1662,32 @@ window.addEventListener('resize', function(){
   views.forEach(refreshCode);
 });
 
-if (/(?:^|[?&])embed=1(?:&|$)/.test(location.search)){
+const EMBED = /(?:^|[?&])embed=1(?:&|$)/.test(location.search);
+
+function hostDark(){
+  try{
+    const d = window.frameElement && window.frameElement.ownerDocument;
+    if (!d) return false;
+    const el = d.documentElement;
+    return el.classList.contains('dark') || el.getAttribute('data-theme') === 'dark';
+  }catch(e){ return false; }
+}
+
+function applyTheme(redraw){
+  const dark = EMBED && hostDark();
+  document.body.classList.toggle('dark', dark);
+  setPalette(dark);
+  if (redraw) renderAll();
+}
+
+if (EMBED){
   document.body.classList.add('embed');
+  applyTheme(false);
+  try{
+    const hd = window.frameElement.ownerDocument.documentElement;
+    new MutationObserver(function(){ applyTheme(true); })
+      .observe(hd, {attributes:true, attributeFilter:['class', 'data-theme']});
+  }catch(e){}
 }
 
 makeCards('compassGrid', COMPASS_CARDS, 186, 14, null);
