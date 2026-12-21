@@ -40,6 +40,14 @@
   pre .c{color:#dcdcaa;} pre .k{color:#9cdcfe;}
   pre .s{color:#ce9178;} pre .n{color:#b5cea8;}
 
+  /* 嵌入站点（?embed=1）：去掉标题、说明与口径表，只留样式卡片 */
+  body.embed .kicker, body.embed h1, body.embed .sub, body.embed .panel,
+  body.embed footer, body.embed .desc, body.embed .cls, body.embed .tag, body.embed .note,
+  body.embed table, body.embed h2:nth-of-type(n+4){display:none;}
+  body.embed h2 + p{display:none;}
+  body.embed .wrap{padding-top:6px;}
+  body.embed h2:first-of-type{margin-top:0; padding-top:0; border-top:0;}
+  body.embed .card{box-shadow:none;}
   ul{margin:8px 0 8px 20px; padding:0;} li{margin:4px 0; color:var(--ink2); font-size:14.5px;}
 
   /* ===== 控制台 ===== */
@@ -1163,6 +1171,19 @@ const COMPASS_PARAMS = [
   {k:'pad',       label:'pad',       min:0,   max:0.6, step:0.02, v:0.2}
 ];
 
+const ZH_NAMES = {
+  'compass:arrow': '箭头', 'compass:star': '四角星', 'compass:rose': '八角玫瑰',
+  'compass:cross': '十字标', 'compass:needle': '磁针', 'compass:bullseye': '同心圆',
+  'compass:dial': '刻度盘', 'compass:chevron': '燕尾镖',
+  'bar:ticks': '刻度尺', 'bar:alternating': '交替块',
+  'bar:doubleAlternating': '双层交替块', 'bar:hollow': '空心块',
+  'bar:stepped': '阶梯块', 'bar:division': '分隔线',
+  'bar:doubleDivision': '双分隔线',
+  'marker:flower': '花形', 'marker:gear': '齿形', 'marker:heart': '心形',
+  'marker:infinity': '无限结', 'marker:pin': '定位针', 'marker:spiral': '螺旋',
+  'marker:star': '星形'
+};
+
 function compassCard(key, name, cls, old, desc, texts, extra){
   return {kind:'compass', key:key, name:name, cls:cls, old:old, desc:desc,
           params:COMPASS_PARAMS.concat(extra || []),
@@ -1585,8 +1606,9 @@ function addControls(host, view){
 function makeCards(hostId, cards, figHeight, pad, box){
   const host = document.getElementById(hostId);
   cards.forEach(function(card){
-    let meta = '<span class="name">' + card.name + '</span>' +
-               '<span class="cls">' + card.cls + '</span>';
+    const zh = ZH_NAMES[card.kind + ':' + card.key] || card.name;
+    let meta = '<span class="name">' + zh + '</span>' +
+               '<span class="cls">' + card.name + '</span>';
     if (card.old !== undefined){
       meta += '<span class="tag ' + (card.old ? 'old' : '') + '">' +
         (card.old ? '已有' : '新增') + '</span>';
@@ -1598,7 +1620,7 @@ function makeCards(hostId, cards, figHeight, pad, box){
       '<div class="meta">' + meta + '</div>' +
       '<div class="desc">' + card.desc + '</div>' +
       '<div class="mctl"></div>' +
-      '<details><summary>code · Python</summary><pre></pre></details>';
+      '<details><summary>代码 · Python</summary><pre></pre></details>';
     host.appendChild(el);
 
     const canvas = el.querySelector('canvas');
@@ -1624,6 +1646,10 @@ window.addEventListener('resize', function(){
   renderAll();
   views.forEach(refreshCode);
 });
+
+if (/(?:^|[?&])embed=1(?:&|$)/.test(location.search)){
+  document.body.classList.add('embed');
+}
 
 makeCards('compassGrid', COMPASS_CARDS, 186, 14, null);
 makeCards('barGrid', BAR_CARDS, 132, 22, null);

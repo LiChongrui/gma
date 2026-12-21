@@ -376,7 +376,7 @@ module.exports = {
             ]
         },
         {
-            text: 'lab',
+            text: '样式实验室',
             collapsable: false,
             children: [
                 "StyleLab",
