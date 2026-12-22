@@ -378,47 +378,10 @@ module.exports = {
     ],
     '/docs/Example/': [
         {
-            text: 'Start',
+            text: 'Gallery',
             collapsable: false,
             children: [
-                ''
-            ]
-        },
-        {
-            text: 'Cases',
-            collapsable: false,
-            children: [
-                'raster_frame',
-                'luoyang_terrain',
-                'terrain_derivatives',
-                'county_relief',
-                'terrain_profile',
-                'luoyang_ndvi',
-                'spectral_suite',
-                'luoyang_projections',
-                'distance_cost',
-                'zonal_statistics',
-                'surface_interpolation',
-                'spatial_query',
-                'astronomical_radiation',
-                'trend_diagnosis',
-                'smooth_series',
-                'stretch_compare',
-                'gamma_scene',
-                'aggregate_grid',
-                'fill_gaps',
-                'model_skill',
-                'station_quality',
-                'sui_tang_layout',
-                'rivers_over_relief',
-                'world_locator',
-                'furniture_gallery',
-            ]
-        },
-        {
-            text: 'Style lab',
-            collapsable: false,
-            children: [
+                '',
                 'style_lab',
             ]
         },
