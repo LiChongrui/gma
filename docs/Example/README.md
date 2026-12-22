@@ -3,9 +3,12 @@ title: Example
 date: 2026-12-22
 ---
 
-这些示例把 `gma.carto` 的几块能力摆成可以直接运行的脚本：每张卡片点进去是一个独立脚本
-和它画出来的图，跑一次就能复现。装饰类的三张目录（指北针、比例尺、标记形状）建议和
-[StyleLab](/docs/UserGuide/carto/StyleLab.html) 一起看：实验室里调参数看效果，示例里抄完整写法。
+Each card below is a complete, runnable script together with the figure it draws:
+open a page, read the code, run it once and the map comes back unchanged.
+
+The three decoration catalogs (compass, scale bar, marker shapes) are best read
+next to the [Style lab](/docs/Example/style_lab.html): tune the parameters in the lab, then copy
+the constructor line from the example.
 
 ## Frames and layers
 
@@ -22,7 +25,16 @@ date: 2026-12-22
 <a href="/docs/Example/marker_catalog.html" style="display:block;border:1px solid #E3E6EC;border-radius:10px;overflow:hidden;text-decoration:none;background:#fff;"><img src="/example/marker_catalog.png" alt="Marker catalog" style="display:block;width:100%;"><span style="display:block;padding:10px 12px;font-size:14px;color:#303540;">Marker catalog</span></a>
 </div>
 
+## Workflows
+
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin:14px 0 26px;">
+<a href="/docs/Example/zonal_elevation.html" style="display:block;border:1px solid #E3E6EC;border-radius:10px;overflow:hidden;text-decoration:none;background:#fff;"><img src="/example/zonal_elevation.png" alt="Zonal statistics to a map" style="display:block;width:100%;"><span style="display:block;padding:10px 12px;font-size:14px;color:#303540;">Zonal statistics to a map</span></a>
+<a href="/docs/Example/interpolate_rainfall.html" style="display:block;border:1px solid #E3E6EC;border-radius:10px;overflow:hidden;text-decoration:none;background:#fff;"><img src="/example/interpolate_rainfall.png" alt="Rain gauges to a surface" style="display:block;width:100%;"><span style="display:block;padding:10px 12px;font-size:14px;color:#303540;">Rain gauges to a surface</span></a>
+<a href="/docs/Example/ndvi_map.html" style="display:block;border:1px solid #E3E6EC;border-radius:10px;overflow:hidden;text-decoration:none;background:#fff;"><img src="/example/ndvi_map.png" alt="NDVI from a band stack" style="display:block;width:100%;"><span style="display:block;padding:10px 12px;font-size:14px;color:#303540;">NDVI from a band stack</span></a>
+</div>
+
 ---
 
-脚本都在仓库的 `examples/` 目录。`python examples/<name>.py` 重跑单个示例，
-`python examples/make_thumbs.py` 重新生成卡片图。
+All scripts live in the `examples/` directory. Run a single example with
+`python examples/<name>.py`, and rebuild the card images with
+`python examples/make_thumbs.py`.

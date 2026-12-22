@@ -3,7 +3,7 @@ title: Compass catalog
 date: 2026-12-22
 ---
 
-八个内置指北针排在一张图上。`Composs` 的每个成员都是一个外观类，交给 `add_appearance` 就能画，区别只在类名和尺寸。
+All eight built-in compasses on one frame. Each member of `Composs` is an appearance class: build an instance, hand it to `add_appearance`, and only the class and the size differ.
 
 <img src="/example/compass_catalog.png" alt="Compass catalog"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
@@ -23,21 +23,20 @@ mf = MapFrame(bounds=[72, 16, 136, 54])
 mf.add_vector(inres.WorldLayer.Country, facecolors='#F5F2E7',
               edgecolors='#B4BCC6', linewidths=0.4)
 
-apps = [('Arrow', inres.Composs.Arrow, 0.045, 0.66),
-        ('Chevron', inres.Composs.Chevron, 0.052, 0.64),
-        ('Cross', inres.Composs.Cross, 0.054, 0.64),
-        ('Needle', inres.Composs.Needle, 0.030, 0.63),
-        ('Star', inres.Composs.Star, 0.045, 0.27),
-        ('Rose', inres.Composs.Rose, 0.050, 0.27),
-        ('Dial', inres.Composs.Dial, 0.050, 0.27),
-        ('Bullseye', inres.Composs.Bullseye, 0.050, 0.27)]
+apps = [('Arrow', inres.Composs.Arrow(size=8), 0.034, 0.70),
+        ('Chevron', inres.Composs.Chevron(size=8), 0.038, 0.70),
+        ('Cross', inres.Composs.Cross(size=8), 0.036, 0.70),
+        ('Needle', inres.Composs.Needle(size=8), 0.028, 0.70),
+        ('Star', inres.Composs.Star(size=8), 0.034, 0.34),
+        ('Rose', inres.Composs.Rose(size=8), 0.036, 0.34),
+        ('Dial', inres.Composs.Dial(size=8), 0.036, 0.34),
+        ('Bullseye', inres.Composs.Bullseye(size=8), 0.036, 0.34)]
 
-for i, (name, cls, size, ytop) in enumerate(apps):
+for i, (name, compass, size, ytop) in enumerate(apps):
     col = i % 4
     x = 0.045 + 0.235 * col
-    mf.add_appearance(cls, loc=(x, ytop), size=size,
-                      app_kwargs={'size': 8})
-    mf.ax.text(x + 0.050, ytop - 0.155, name, transform=mf.ax.transAxes,
+    mf.add_appearance(compass, loc=(x, ytop), size=size)
+    mf.ax.text(x + 0.050, ytop - 0.05, name, transform=mf.ax.transAxes,
                ha='center', va='top', fontsize=9, color='#3A3F45')
 
 fig = mf.ax.figure
@@ -49,11 +48,11 @@ print('ok')
 
 ## Steps
 
-- 每个指北针都是一次 `add_appearance(cls, loc = ..., size = ...)`。
-- `loc` 是框内左下角的相对位置，按四列两行铺开。
-- `size` 是指北针宽度占框宽的比例；高瘦的 `Needle` 要给更小的值才和别的齐肩。
-- `app_kwargs` 里的 `size` 是 N/E/S/W 的字号，和外观尺寸分开调。
-- 同一个框里可以叠任意多个装饰，位置互不干扰。
+- Each compass is one `add_appearance(instance, loc = ..., size = ...)` call, where the instance was built just before it.
+- `loc` is the lower-left corner inside the frame; the eight entries sit in four columns and two rows.
+- `size` is the compass width as a fraction of the frame width, so the tall thin `Needle` takes a smaller value to look balanced.
+- The `size` keyword inside the constructor is the N/E/S/W label size, tuned separately from the appearance size.
+- Any number of decorations can be stacked on the same frame without touching each other.
 
 ## Run it
 
@@ -63,4 +62,4 @@ python examples/compass_catalog.py
 
 ## Related
 
-[Composs](/docs/UserGuide/carto/appearance/Composs.html) · [MapFrame](/docs/UserGuide/carto/MapFrame.html) · [StyleLab](/docs/UserGuide/carto/StyleLab.html)
+[Composs](/docs/UserGuide/carto/appearance/Composs.html) · [Appearance](/docs/UserGuide/carto/appearance/Appearance.html) · [MapFrame](/docs/UserGuide/carto/MapFrame.html) · [StyleLab](/docs/Example/style_lab.html)

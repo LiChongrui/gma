@@ -129,11 +129,10 @@ tk = gl.set_ticks()
 lb = gl.set_labels()
 print(len(pv.info), sorted(tk['bottom']), sorted(lb['left']))
 
-ma = mf.add_appearance(inres.Composs.Arrow,
-                       loc = (0.04, 0.86), size = 0.06)
-sb = mf.add_appearance(inres.ScaleBar.Alternating,
-                       loc = (0.66, 0.10), size = 0.30,
-                       app_kwargs = {'divisions': 5, 'unit': 'km'})
+compass = inres.Composs.Arrow()
+ma = mf.add_appearance(compass, loc = (0.04, 0.86), size = 0.06)
+scalebar = inres.ScaleBar.Alternating(divisions = 5, unit = 'km')
+sb = mf.add_appearance(scalebar, loc = (0.66, 0.10), size = 0.30)
 print(ma)
 print(sb)
 fig = mf.ax.figure

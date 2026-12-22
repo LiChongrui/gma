@@ -10,21 +10,20 @@ mf = MapFrame(bounds=[72, 16, 136, 54])
 mf.add_vector(inres.WorldLayer.Country, facecolors='#F5F2E7',
               edgecolors='#B4BCC6', linewidths=0.4)
 
-apps = [('Arrow', inres.Composs.Arrow, 0.045, 0.66),
-        ('Chevron', inres.Composs.Chevron, 0.052, 0.64),
-        ('Cross', inres.Composs.Cross, 0.054, 0.64),
-        ('Needle', inres.Composs.Needle, 0.030, 0.63),
-        ('Star', inres.Composs.Star, 0.045, 0.27),
-        ('Rose', inres.Composs.Rose, 0.050, 0.27),
-        ('Dial', inres.Composs.Dial, 0.050, 0.27),
-        ('Bullseye', inres.Composs.Bullseye, 0.050, 0.27)]
+apps = [('Arrow', inres.Composs.Arrow(size=8), 0.034, 0.70),
+        ('Chevron', inres.Composs.Chevron(size=8), 0.038, 0.70),
+        ('Cross', inres.Composs.Cross(size=8), 0.036, 0.70),
+        ('Needle', inres.Composs.Needle(size=8), 0.028, 0.70),
+        ('Star', inres.Composs.Star(size=8), 0.034, 0.34),
+        ('Rose', inres.Composs.Rose(size=8), 0.036, 0.34),
+        ('Dial', inres.Composs.Dial(size=8), 0.036, 0.34),
+        ('Bullseye', inres.Composs.Bullseye(size=8), 0.036, 0.34)]
 
-for i, (name, cls, size, ytop) in enumerate(apps):
+for i, (name, compass, size, ytop) in enumerate(apps):
     col = i % 4
     x = 0.045 + 0.235 * col
-    mf.add_appearance(cls, loc=(x, ytop), size=size,
-                      app_kwargs={'size': 8})
-    mf.ax.text(x + 0.050, ytop - 0.155, name, transform=mf.ax.transAxes,
+    mf.add_appearance(compass, loc=(x, ytop), size=size)
+    mf.ax.text(x + 0.050, ytop - 0.05, name, transform=mf.ax.transAxes,
                ha='center', va='top', fontsize=9, color='#3A3F45')
 
 fig = mf.ax.figure

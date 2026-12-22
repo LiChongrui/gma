@@ -3,7 +3,7 @@ title: Marker catalog
 date: 2026-12-22
 ---
 
-七种内置标记形状排成一行，全部是 `inres.MarkerPath` 的成员实例，它们本身就是 matplotlib 的 marker。
+Seven built-in marker shapes in a single row. They are all `inres.MarkerPath` members and are matplotlib markers themselves.
 
 <img src="/example/marker_catalog.png" alt="Marker catalog"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
@@ -47,9 +47,9 @@ print('ok')
 
 ## Steps
 
-- `inres.MarkerPath.Pin()` 返回 `MarkerStyle` 的子类实例，`ax.plot(marker = ...)` 直接用。
-- `markersize` 控大小，`markerfacecolor` 和 `markeredgecolor` 分别控填充和描边。
-- 用 `transform = mf.ax.transAxes` 把标记钉在框内比例位置，换地图范围也不会跑。
+- `inres.MarkerPath.Pin()` returns a `MarkerStyle` subclass instance that `ax.plot(marker = ...)` accepts directly.
+- `markersize` controls the size, `markerfacecolor` and `markeredgecolor` control the fill and the outline.
+- `transform = mf.ax.transAxes` pins the marker to a relative position inside the frame, so it stays put when the extent changes.
 
 ## Run it
 
@@ -59,4 +59,4 @@ python examples/marker_catalog.py
 
 ## Related
 
-[MarkerPath](/docs/UserGuide/carto/inres/MarkerPath.html) · [MapFrame](/docs/UserGuide/carto/MapFrame.html) · [StyleLab](/docs/UserGuide/carto/StyleLab.html)
+[MarkerPath](/docs/UserGuide/carto/inres/MarkerPath.html) · [MapFrame](/docs/UserGuide/carto/MapFrame.html) · [StyleLab](/docs/Example/style_lab.html)

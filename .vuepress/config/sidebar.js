@@ -336,6 +336,22 @@ module.exports = {
             ]
         },
         {
+            text: 'inres',
+            collapsable: false,
+            children: [
+                "inres/MarkerPath",
+                "inres/MarkerFlower",
+                "inres/MarkerGear",
+                "inres/MarkerHeart",
+                "inres/MarkerInfinity",
+                "inres/MarkerPin",
+                "inres/MarkerSpiral",
+                "inres/MarkerStar",
+                "inres/WorldLayer",
+                "inres/WorldDataset",
+            ]
+        },
+        {
             text: 'appearance',
             collapsable: false,
             children: [
@@ -359,29 +375,6 @@ module.exports = {
                 "appearance/ScaleBarDoubleDivision",
             ]
         },
-        {
-            text: 'inres',
-            collapsable: false,
-            children: [
-                "inres/MarkerPath",
-                "inres/MarkerFlower",
-                "inres/MarkerGear",
-                "inres/MarkerHeart",
-                "inres/MarkerInfinity",
-                "inres/MarkerPin",
-                "inres/MarkerSpiral",
-                "inres/MarkerStar",
-                "inres/WorldLayer",
-                "inres/WorldDataset",
-            ]
-        },
-        {
-            text: 'lab',
-            collapsable: false,
-            children: [
-                "StyleLab",
-            ]
-        },
     ],
     '/docs/Example/': [
         {
@@ -400,6 +393,22 @@ module.exports = {
                 'compass_catalog',
                 'scalebar_catalog',
                 'marker_catalog',
+            ]
+        },
+        {
+            text: 'Workflows',
+            collapsable: false,
+            children: [
+                'zonal_elevation',
+                'interpolate_rainfall',
+                'ndvi_map',
+            ]
+        },
+        {
+            text: 'Style lab',
+            collapsable: false,
+            children: [
+                'style_lab',
             ]
         },
     ],

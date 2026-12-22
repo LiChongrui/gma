@@ -3,7 +3,7 @@ title: China overview
 date: 2026-12-22
 ---
 
-一张中国全域底图：面、线两类图层，一套经纬网，一个罗盘和一个比例尺，再压四个城市标记。`MapFrame` 的五个入口各用一次，是这个 gallery 里最完整的一张。
+A country-scale frame: two kinds of vector layers, one graticule, a compass and a scale bar, plus four city pins. Every entry point of `MapFrame` is used once, which makes this the most complete cartography example in the gallery.
 
 <img src="/example/china_overview.png" alt="China overview"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
@@ -38,11 +38,10 @@ gl = mf.add_graticule(lon_range=range(70, 140, 15),
 gl.set_ticks()
 gl.set_labels()
 
-mf.add_appearance(inres.Composs.Rose, loc=(0.025, 0.80), size=0.11)
-mf.add_appearance(inres.ScaleBar.Alternating, loc=(0.58, 0.07),
-                  size=0.40,
-                  app_kwargs={'length': 0.95, 'divisions': 2,
-                              'decimals': 0, 'size': 6})
+rose = inres.Composs.Rose()
+bar = inres.ScaleBar.Alternating(length=0.95, divisions=2, decimals=0, size=6)
+mf.add_appearance(rose, loc=(0.025, 0.80), size=0.11)
+mf.add_appearance(bar, loc=(0.58, 0.07), size=0.40)
 
 cities = [(116.40, 39.90, 'Beijing'), (121.47, 31.23, 'Shanghai'),
           (113.26, 23.13, 'Guangzhou'), (104.07, 30.67, 'Chengdu')]
@@ -62,11 +61,11 @@ print('ok')
 
 ## Steps
 
-- `MapFrame(bounds = [72, 16, 136, 54])` 一次给全图范围，后加的图层都裁在这个框里。
-- `add_vector` 连用三次：`Country` 给面和边线，`Lake` 给面和细边线，`River` 只给边线。
-- `add_graticule` 之后 `set_ticks` 画刻度、`set_labels` 写度数，两步可以单独用。
-- `add_appearance` 放罗盘和比例尺：`loc` 是框内相对位置，`size` 是相对框宽的尺寸。
-- 城市点用 `inres.MarkerPath.Pin()` 当 marker 传给 `ax.plot`，名字用 `ax.text` 标。
+- `MapFrame(bounds = [72, 16, 136, 54])` fixes the extent once; every later layer is clipped to it.
+- `add_vector` runs three times: `Country` for fills and outlines, `Lake` for fills with thin edges, `River` for lines only.
+- After `add_graticule`, `set_ticks` draws the ticks and `set_labels` writes the degrees; either one can be used alone.
+- `add_appearance` places the compass and the scale bar: `loc` is the position inside the frame, `size` is a fraction of the frame width.
+- City markers are `inres.MarkerPath.Pin()` instances passed to `ax.plot`, and their names come from `ax.text`.
 
 ## Run it
 
@@ -76,4 +75,4 @@ python examples/china_overview.py
 
 ## Related
 
-[MapFrame](/docs/UserGuide/carto/MapFrame.html) · [Composs](/docs/UserGuide/carto/appearance/Composs.html) · [ScaleBar](/docs/UserGuide/carto/appearance/ScaleBar.html) · [MarkerPath](/docs/UserGuide/carto/inres/MarkerPath.html) · [StyleLab](/docs/UserGuide/carto/StyleLab.html)
+[MapFrame](/docs/UserGuide/carto/MapFrame.html) · [Composs](/docs/UserGuide/carto/appearance/Composs.html) · [ScaleBar](/docs/UserGuide/carto/appearance/ScaleBar.html) · [MarkerPath](/docs/UserGuide/carto/inres/MarkerPath.html) · [StyleLab](/docs/Example/style_lab.html)

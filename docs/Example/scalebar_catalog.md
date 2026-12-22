@@ -3,7 +3,7 @@ title: Scale bar catalog
 date: 2026-12-22
 ---
 
-七个内置比例尺叠在同一张底图上，参数一致，只换类，横向比谁长什么样。
+Seven built-in scale bars over the same base map, with identical settings, so only the class changes and the shapes can be compared side by side.
 
 <img src="/example/scalebar_catalog.png" alt="Scale bar catalog"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
@@ -23,22 +23,27 @@ mf = MapFrame(bounds=[72, 16, 136, 54])
 mf.add_vector(inres.WorldLayer.Country, facecolors='#F5F2E7',
               edgecolors='#B4BCC6', linewidths=0.4)
 
-apps = [('Alternating', inres.ScaleBar.Alternating),
-        ('DoubleAlternating', inres.ScaleBar.DoubleAlternating),
-        ('Hollow', inres.ScaleBar.Hollow),
-        ('Stepped', inres.ScaleBar.Stepped),
-        ('Division', inres.ScaleBar.Division),
-        ('DoubleDivision', inres.ScaleBar.DoubleDivision),
-        ('Ticks', inres.ScaleBar.Ticks)]
+apps = [('Alternating', inres.ScaleBar.Alternating(length=0.34, divisions=2,
+                                                  decimals=0, size=8)),
+        ('DoubleAlternating', inres.ScaleBar.DoubleAlternating(
+            length=0.34, divisions=2, decimals=0, size=8)),
+        ('Hollow', inres.ScaleBar.Hollow(length=0.34, divisions=2,
+                                         decimals=0, size=8)),
+        ('Stepped', inres.ScaleBar.Stepped(length=0.34, divisions=2,
+                                           decimals=0, size=8)),
+        ('Division', inres.ScaleBar.Division(length=0.34, divisions=2,
+                                             decimals=0, size=8)),
+        ('DoubleDivision', inres.ScaleBar.DoubleDivision(
+            length=0.34, divisions=2, decimals=0, size=8)),
+        ('Ticks', inres.ScaleBar.Ticks(length=0.34, divisions=2,
+                                       decimals=0, size=8))]
 
-for i, (name, cls) in enumerate(apps):
+for i, (name, bar) in enumerate(apps):
     col, row = i % 2, i // 2
-    x, y = 0.045 + 0.45 * col, 0.76 - 0.20 * row
-    mf.add_appearance(cls, loc=(x, y), size=0.38,
-                      app_kwargs={'length': 0.9, 'divisions': 2,
-                                  'decimals': 0, 'size': 8})
-    mf.ax.text(x, y + 0.125, name, transform=mf.ax.transAxes,
-               ha='left', va='bottom', fontsize=7, color='#3A3F45')
+    x, y = 0.06 + 0.50 * col, 0.80 - 0.22 * row
+    mf.add_appearance(bar, loc=(x, y))
+    mf.ax.text(x, y + 0.10, name, transform=mf.ax.transAxes,
+               ha='left', va='bottom', fontsize=8, color='#3A3F45')
 
 fig = mf.ax.figure
 fig.set_size_inches(10, 6.2)
@@ -49,9 +54,9 @@ print('ok')
 
 ## Steps
 
-- 通用参数走 `app_kwargs`：`length` 是尺长占外观宽的比例，`divisions` 是分段数，`decimals` 是标注小数位。
-- 数字挤在一起时，先减 `divisions` 或把 `length` 拉长，最后才动字号。
-- `Alternating`、`Hollow`、`Stepped` 画块，`Division`、`DoubleDivision`、`Ticks` 画刻线。
+- The shared settings go into the constructor: `length` is the bar length as a fraction of the appearance width, `divisions` is the number of segments, `decimals` is the number of decimals in the labels.
+- When the numbers crowd together, reduce `divisions` or lengthen the bar first, and touch the font size last.
+- `Alternating`, `Hollow` and `Stepped` draw blocks; `Division`, `DoubleDivision` and `Ticks` draw strokes.
 
 ## Run it
 
@@ -61,4 +66,4 @@ python examples/scalebar_catalog.py
 
 ## Related
 
-[ScaleBar](/docs/UserGuide/carto/appearance/ScaleBar.html) · [MapFrame](/docs/UserGuide/carto/MapFrame.html) · [StyleLab](/docs/UserGuide/carto/StyleLab.html)
+[ScaleBar](/docs/UserGuide/carto/appearance/ScaleBar.html) · [Appearance](/docs/UserGuide/carto/appearance/Appearance.html) · [MapFrame](/docs/UserGuide/carto/MapFrame.html) · [StyleLab](/docs/Example/style_lab.html)

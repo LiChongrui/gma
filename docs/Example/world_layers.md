@@ -3,7 +3,7 @@ title: World layers
 date: 2026-12-22
 ---
 
-世界底图五层叠加：海面、陆地、湖、河和经纬网。一层一层加，能看出底图各层的分工。
+Five world base layers stacked in order: ocean, land, lakes, rivers and a graticule. Adding them one by one shows how the base map is assembled.
 
 <img src="/example/world_layers.png" alt="World layers"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
@@ -46,10 +46,10 @@ print('ok')
 
 ## Steps
 
-- 全球范围给 `[-180, -58, 180, 84]`，砍掉极区，避免全球投影边缘拉扯。
-- `Ocean` 先铺满海面，`Land` 压上去，`Lake` 和 `River` 最后补水系。
-- 经纬网用点划线，`set_ticks` 打刻度、`set_labels` 写度数。
-- `set_border` 统一外框颜色和线宽，多面板拼图时这一步让三张图看起来是一套。
+- The extent is `[-180, -58, 180, 84]`, which drops the polar caps and avoids the stretch at the projection edge.
+- `Ocean` fills the water first, `Land` covers it, and `Lake` and `River` add the inland water last.
+- The graticule uses a dash-dot style, with `set_ticks` for the marks and `set_labels` for the degrees.
+- `set_border` unifies the frame colour and width, which keeps a set of panels looking like one series.
 
 ## Run it
 
@@ -59,4 +59,4 @@ python examples/world_layers.py
 
 ## Related
 
-[MapFrame](/docs/UserGuide/carto/MapFrame.html) · [WorldLayer](/docs/UserGuide/carto/inres/WorldLayer.html) · [StyleLab](/docs/UserGuide/carto/StyleLab.html)
+[MapFrame](/docs/UserGuide/carto/MapFrame.html) · [WorldLayer](/docs/UserGuide/carto/inres/WorldLayer.html) · [StyleLab](/docs/Example/style_lab.html)

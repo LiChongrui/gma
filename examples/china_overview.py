@@ -25,11 +25,10 @@ gl = mf.add_graticule(lon_range=range(70, 140, 15),
 gl.set_ticks()
 gl.set_labels()
 
-mf.add_appearance(inres.Composs.Rose, loc=(0.025, 0.80), size=0.11)
-mf.add_appearance(inres.ScaleBar.Alternating, loc=(0.58, 0.07),
-                  size=0.40,
-                  app_kwargs={'length': 0.95, 'divisions': 2,
-                              'decimals': 0, 'size': 6})
+rose = inres.Composs.Rose()
+bar = inres.ScaleBar.Alternating(length=0.95, divisions=2, decimals=0, size=6)
+mf.add_appearance(rose, loc=(0.025, 0.80), size=0.11)
+mf.add_appearance(bar, loc=(0.58, 0.07), size=0.40)
 
 cities = [(116.40, 39.90, 'Beijing'), (121.47, 31.23, 'Shanghai'),
           (113.26, 23.13, 'Guangzhou'), (104.07, 30.67, 'Chengdu')]

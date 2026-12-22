@@ -1,11 +1,7 @@
 ---
-title: StyleLab
-date: 2026-12-21
+title: Style lab
+date: 2026-12-22
 ---
 
-<iframe
-  src="/demo/compass-styles.html?embed=1"
-  title="Compass, ScaleBar and MarkerPath · style lab"
-  style="width: 100%; height: 1400px; border: 0; background: transparent; display: block;"
->
-</iframe>
+The style lab now lives with the examples:
+[Style lab](/docs/Example/style_lab.html). This page stays only so old links keep working.
