@@ -1,11 +1,11 @@
 ---
-title: "A poster map of the capitals"
+title: "The five capitals"
 date: 2026-12-23
 ---
 
 Five walled cities on the relief, framed on the city rather than the prefecture: a title band, a city-scale graticule, labels on the polygons, and the compass and scale bar sized to the sheet.
 
-<img src="/example/sui_tang_layout.png" alt="A poster map of the capitals"
+<img src="/example/sui_tang_layout.png" alt="The five capitals"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
 
 ## Data

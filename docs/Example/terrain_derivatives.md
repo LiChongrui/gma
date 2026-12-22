@@ -1,11 +1,11 @@
 ---
-title: "The whole terrain toolbox"
+title: "Terrain toolbox"
 date: 2026-12-23
 ---
 
 Slope, aspect, hillshade, roughness and the topographic position index out of one DEM, each written to the GDAL memory workspace and drawn in the same frame: what five calls of `etools` make of the same elevation grid.
 
-<img src="/example/terrain_derivatives.png" alt="The whole terrain toolbox"
+<img src="/example/terrain_derivatives.png" alt="Terrain toolbox"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
 
 ## Data

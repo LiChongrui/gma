@@ -1,11 +1,11 @@
 ---
-title: "A profile across the relief"
+title: "A relief profile"
 date: 2026-12-23
 ---
 
 One row of the DEM turned into a west-east profile under the map it was cut from, so the transect line and the curve stay on the same sheet.
 
-<img src="/example/terrain_profile.png" alt="A profile across the relief"
+<img src="/example/terrain_profile.png" alt="A relief profile"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
 
 ## Data

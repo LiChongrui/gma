@@ -1,11 +1,11 @@
 ---
-title: "Screening clouds out of an NDVI composite"
+title: "Cloud screening on NDVI"
 date: 2026-12-23
 ---
 
 NDVI from the red and near-infrared bands, the StateQA cloud mask, and the same composite once the screened pixels are replaced: three panels that share one scale.
 
-<img src="/example/luoyang_ndvi.png" alt="Screening clouds out of an NDVI composite"
+<img src="/example/luoyang_ndvi.png" alt="Cloud screening on NDVI"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
 
 ## Data

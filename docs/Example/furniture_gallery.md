@@ -1,11 +1,11 @@
 ---
-title: "Every compass, every scale bar"
+title: "Compass and scale bar"
 date: 2026-12-23
 ---
 
 One county map repeated as a gallery: the eight compasses and the seven scale bars that `add_appearance` accepts, each in its own panel.
 
-<img src="/example/furniture_gallery.png" alt="Every compass, every scale bar"
+<img src="/example/furniture_gallery.png" alt="Compass and scale bar"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
 
 ## Data

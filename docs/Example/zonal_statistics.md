@@ -1,11 +1,11 @@
 ---
-title: "Zonal statistics to a map"
+title: "Zonal statistics"
 date: 2026-12-23
 ---
 
 Per-county mean land surface temperature joined back to the polygons and drawn as a five-class map, so the urban core and the cool western county read at a glance.
 
-<img src="/example/zonal_statistics.png" alt="Zonal statistics to a map"
+<img src="/example/zonal_statistics.png" alt="Zonal statistics"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
 
 ## Data

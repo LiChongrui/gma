@@ -1,11 +1,11 @@
 ---
-title: "Aggregating a DEM tenfold"
+title: "Aggregating a DEM"
 date: 2026-12-23
 ---
 
 The same 30 m DEM reduced by the mean, the maximum and the minimum of 10 by 10 windows, each drawn in the coarse grid it now occupies.
 
-<img src="/example/aggregate_grid.png" alt="Aggregating a DEM tenfold"
+<img src="/example/aggregate_grid.png" alt="Aggregating a DEM"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
 
 ## Data

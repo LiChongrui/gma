@@ -1,11 +1,11 @@
 ---
-title: "Drought indices of the Luoyang record"
+title: "SPI and SPEI"
 date: 2026-12-23
 ---
 
 Forty-two years of monthly rain through SPI at three and twelve months, then SPEI, which subtracts the Thornthwaite demand first: the short memory of soil moisture on one panel, the long memory of the reservoir on the other.
 
-<img src="/example/climet_index.png" alt="Drought indices of the Luoyang record"
+<img src="/example/climet_index.png" alt="SPI and SPEI"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
 
 ## Data

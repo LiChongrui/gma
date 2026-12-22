@@ -1,11 +1,11 @@
 ---
-title: "Luoyang relief in an Albers frame"
+title: "Luoyang relief"
 date: 2026-12-23
 ---
 
 The prefecture DEM tinted by elevation in a projection built for Luoyang, with the boundary on top, a five-step graticule, and the compass, scale bar and ramp set at one visual weight.
 
-<img src="/example/luoyang_terrain.png" alt="Luoyang relief in an Albers frame"
+<img src="/example/luoyang_terrain.png" alt="Luoyang relief"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
 
 ## Data

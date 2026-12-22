@@ -1,11 +1,11 @@
 ---
-title: "Area, distance, reference frame"
+title: "Area and distance"
 date: 2026-12-23
 ---
 
 The ellipsoidal area of every county, the distance matrix of the seven stations, and the same stations carried into the local Albers frame in metres: three questions that never need a raster.
 
-<img src="/example/spatial_query.png" alt="Area, distance, reference frame"
+<img src="/example/spatial_query.png" alt="Area and distance"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
 
 ## Data

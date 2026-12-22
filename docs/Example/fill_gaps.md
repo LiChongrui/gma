@@ -1,11 +1,11 @@
 ---
-title: "Closing the unsampled months"
+title: "Filling gaps"
 date: 2026-12-23
 ---
 
 Fifty-three composites spread over twenty years put on a continuous monthly axis, once by interpolation and once by the nearest sample.
 
-<img src="/example/fill_gaps.png" alt="Closing the unsampled months"
+<img src="/example/fill_gaps.png" alt="Filling gaps"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
 
 ## Data

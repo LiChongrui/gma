@@ -1,11 +1,11 @@
 ---
-title: "Distance under the wrong frame"
+title: "Distance in a wrong frame"
 date: 2026-12-23
 ---
 
 The same station pairs measured in degrees, in Web Mercator and on the ellipsoid, with the Mercator error drawn against latitude: roughly a fifth too long, and worse the further north.
 
-<img src="/example/distance_cost.png" alt="Distance under the wrong frame"
+<img src="/example/distance_cost.png" alt="Distance in a wrong frame"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
 
 ## Data

@@ -49,7 +49,7 @@ MODULES = [
 
 # module, submodule ('' when the module is flat), slug, title, blurb, data, script
 CASES = [
-    ('gio', '', 'raster_frame', 'A raster in its frame',
+    ('gio', '', 'raster_frame', 'A raster in a frame',
      'Open one band of a reflectance stack and draw it: border, graticule with '
      'ticks and labels, a legend outside the frame, a compass and a scale bar of '
      'the same weight. The shortest script of the set, and the shape the others '
@@ -57,13 +57,13 @@ CASES = [
      'MYD09A1 2022 8-day reflectance stack over Luoyang, band 1.',
      'raster_frame.py'),
 
-    ('etools', '', 'luoyang_terrain', 'Luoyang relief in an Albers frame',
+    ('etools', '', 'luoyang_terrain', 'Luoyang relief',
      'The prefecture DEM tinted by elevation in a projection built for Luoyang, '
      'with the boundary on top, a five-step graticule, and the compass, scale bar '
      'and ramp set at one visual weight.',
      'Copernicus 30 m DEM, Luoyang prefecture outline.',
      'luoyang_terrain.py'),
-    ('etools', '', 'terrain_derivatives', 'The whole terrain toolbox',
+    ('etools', '', 'terrain_derivatives', 'Terrain toolbox',
      'Slope, aspect, hillshade, roughness and the topographic position index out '
      'of one DEM, each written to the GDAL memory workspace and drawn in the same '
      'frame: what five calls of `etools` make of the same elevation grid.',
@@ -75,38 +75,45 @@ CASES = [
      'city side by side.',
      'Copernicus 30 m DEM, county boundaries of Henan.',
      'county_relief.py'),
-    ('etools', '', 'terrain_profile', 'A profile across the relief',
+    ('etools', '', 'terrain_profile', 'A relief profile',
      'One row of the DEM turned into a west-east profile under the map it was cut '
      'from, so the transect line and the curve stay on the same sheet.',
      'Copernicus 30 m DEM of the prefecture.',
      'terrain_profile.py'),
 
-    ('rsvi', '', 'luoyang_ndvi', 'Screening clouds out of an NDVI composite',
+    ('rsvi', '', 'luoyang_ndvi', 'Cloud screening on NDVI',
      'NDVI from the red and near-infrared bands, the StateQA cloud mask, and the '
      'same composite once the screened pixels are replaced: three panels that share '
      'one scale.',
      'MYD09A1 2022 8-day composite over Luoyang, StateQA layer.',
      'luoyang_ndvi.py'),
-    ('rsvi', '', 'spectral_suite', 'Four indices from one composite',
+    ('rsvi', '', 'spectral_suite', 'Four spectral indices',
      'NDVI, SAVI, EVI2 and NDWI from the same three bands: one call each, one row '
      'of panels, one shared colour scheme for the three vegetation indices.',
      'MYD09A1 2022 8-day composite over Luoyang, three bands.',
      'spectral_suite.py'),
+    ('rsvi', '', 'spectral_extra', 'GI, BRI and CIGreen',
+     'Three band ratios that need no short wave infrared: greenness, the brightness '
+     'ratio and the chlorophyll index, each one keyword away from the next on the '
+     'same three bands.',
+     'MYD09A1 2022 8-day composite over Luoyang, three bands.',
+     'spectral_extra.py'),
 
-    ('crs', '', 'luoyang_projections', 'One layer, three projections',
+
+    ('crs', '', 'luoyang_projections', 'Three projections',
      'The same boundary in a geographic, a Web Mercator and a Tissot-corrected '
      'Albers frame: what the choice does to area and shape, measured rather than '
      'asserted.',
      'Luoyang prefecture outline.',
      'luoyang_projections.py'),
-    ('crs', '', 'distance_cost', 'Distance under the wrong frame',
+    ('crs', '', 'distance_cost', 'Distance in a wrong frame',
      'The same station pairs measured in degrees, in Web Mercator and on the '
      'ellipsoid, with the Mercator error drawn against latitude: roughly a fifth '
      'too long, and worse the further north.',
      'Station list of the Henan meteorological network.',
      'distance_cost.py'),
 
-    ('smc', 'extraction', 'zonal_statistics', 'Zonal statistics to a map',
+    ('smc', 'extraction', 'zonal_statistics', 'Zonal statistics',
      'Per-county mean land surface temperature joined back to the polygons and '
      'drawn as a five-class map, so the urban core and the cool western county read '
      'at a glance.',
@@ -118,7 +125,14 @@ CASES = [
      'reported, not hidden.',
      'MODIS MYD11A2 monthly LST composite, station list of Luoyang.',
      'surface_interpolation.py'),
-    ('smc', 'query', 'spatial_query', 'Area, distance, reference frame',
+    ('smc', 'interp', 'interp_scored', 'Seven interpolators scored',
+     'Two hundred elevations lifted out of the DEM and put back by ANUSPLIN, IDW, '
+     'kriging, RBF, natural neighbour, nearest and a global trend, then scored '
+     'against the grid they came from.',
+     'Copernicus 30 m DEM, Luoyang prefecture outline.',
+     'interp_scored.py'),
+
+    ('smc', 'query', 'spatial_query', 'Area and distance',
      'The ellipsoidal area of every county, the distance matrix of the seven '
      'stations, and the same stations carried into the local Albers frame in '
      'metres: three questions that never need a raster.',
@@ -131,51 +145,58 @@ CASES = [
      'from.',
      'Coordinates only: latitude and day of year.',
      'astronomical_radiation.py'),
-    ('climet', 'diagnosis', 'trend_diagnosis', 'Trend diagnosis on a series',
+    ('climet', 'diagnosis', 'trend_diagnosis', 'Trend diagnosis',
      'A monthly anomaly series through Mann-Kendall and Sen slope: the slope with '
      'its confidence band on one panel, the sequential UF and UB statistics on the '
      'other.',
      'MYD11A2 monthly LST composite, 53 dates from 2000 to 2020.',
      'trend_diagnosis.py'),
 
-    ('climet', 'et0', 'climet_et0', 'Reference evapotranspiration, two ways',
+    ('climet', 'et0', 'climet_et0', 'ET0, two ways',
      'Thornthwaite on the monthly mean temperature against Hargreaves on the '
      'daily extremes: the seasonal cycle of the demand and the annual total '
      'of thirty years, so the gap between a temperature-only and a daily '
      'formula is visible.',
      'MERRA-2 monthly temperature 1981-2022, daily extremes 1993-2022.',
      'climet_et0.py'),
-    ('climet', 'index', 'climet_index', 'Drought indices of the Luoyang record',
+    ('climet', 'index', 'climet_index', 'SPI and SPEI',
      'Forty-two years of monthly rain through SPI at three and twelve months, '
      'then SPEI, which subtracts the Thornthwaite demand first: the short '
      'memory of soil moisture on one panel, the long memory of the reservoir '
      'on the other.',
      'MERRA-2 monthly precipitation and temperature, 1981-2022.',
      'climet_index.py'),
+    ('climet', 'index', 'palmer_drought', 'Palmer indices and SPEI',
+     'One Palmer water balance gives PDSI, PHDI and the monthly anomaly that drives '
+     'them; twelve-month SPEI standardises the same rain against the same demand, '
+     'and the two read at 0.71 on the same forty-two years.',
+     'MERRA-2 monthly precipitation and temperature, 1981-2022.',
+     'palmer_drought.py'),
 
-    ('math', 'smooth', 'smooth_series', 'Smoothing a monthly series',
+
+    ('math', 'smooth', 'smooth_series', 'Smoothing a series',
      'The same twelve monthly composites smoothed with a three-month and a '
      'five-month running mean: what the window buys in noise, what it costs in '
      'detail.',
      'Twelve monthly LST composites of Luoyang.',
      'smooth_series.py'),
-    ('math', 'stretch', 'stretch_compare', 'Four ways to stretch one band',
+    ('math', 'stretch', 'stretch_compare', 'Four stretches',
      'Percentage clip, two standard deviations, histogram equalisation and the raw '
      'counts, all of the same red band: the four panels differ only in the call '
      'that made them.',
      'MYD09A1 2022 8-day composite over Luoyang, band 1.',
      'stretch_compare.py'),
-    ('math', 'correction', 'gamma_scene', 'Correcting the tone of one band',
+    ('math', 'correction', 'gamma_scene', 'Tone correction',
      'Gamma below and above one, a logarithmic and a sigmoid correction on the same '
      'normalised band, each one keyword away from the next.',
      'MYD09A1 2022 8-day composite over Luoyang, band 1.',
      'gamma_scene.py'),
-    ('math', 'kernel', 'aggregate_grid', 'Aggregating a DEM tenfold',
+    ('math', 'kernel', 'aggregate_grid', 'Aggregating a DEM',
      'The same 30 m DEM reduced by the mean, the maximum and the minimum of 10 by '
      '10 windows, each drawn in the coarse grid it now occupies.',
      'Copernicus 30 m DEM of Luoyang.',
      'aggregate_grid.py'),
-    ('math', 'prepro', 'fill_gaps', 'Closing the unsampled months',
+    ('math', 'prepro', 'fill_gaps', 'Filling gaps',
      'Fifty-three composites spread over twenty years put on a continuous monthly '
      'axis, once by interpolation and once by the nearest sample.',
      'MYD11A2 monthly LST composite, 53 dates from 2000 to 2020.',
@@ -186,13 +207,13 @@ CASES = [
      'MYD11A2 monthly LST composite, 53 dates from 2000 to 2020.',
      'model_skill.py'),
 
-    ('driver', '', 'station_quality', 'Quality control on a station table',
+    ('driver', '', 'station_quality', 'Station quality control',
      'Repeated numbers, repeated coordinates and elevation outliers tested before '
      'the table is allowed into a map, with the verdict written on the sheet.',
      'Station list of the Henan meteorological network, seven rows inside Luoyang.',
      'station_quality.py'),
 
-    ('carto', 'plot', 'sui_tang_layout', 'A poster map of the capitals',
+    ('carto', 'plot', 'sui_tang_layout', 'The five capitals',
      'Five walled cities on the relief, framed on the city rather than the '
      'prefecture: a title band, a city-scale graticule, labels on the polygons, '
      'and the compass and scale bar sized to the sheet.',
@@ -203,13 +224,13 @@ CASES = [
      'a two-tone sheet where the drainage does the drawing.',
      'Five-order river network, Copernicus 30 m DEM, prefecture outline.',
      'rivers_over_relief.py'),
-    ('carto', 'inres', 'world_locator', 'The built-in layers of inres',
+    ('carto', 'inres', 'world_locator', 'Built-in layers',
      'Ocean, land, countries, lakes and rivers straight out of `carto.inres`, with '
      'a locator box carried into the Robinson frame and the prefecture enlarged '
      'beside it.',
      'Built-in natural earth layers of gma; county boundaries of Luoyang.',
      'world_locator.py'),
-    ('carto', 'appearance', 'furniture_gallery', 'Every compass, every scale bar',
+    ('carto', 'appearance', 'furniture_gallery', 'Compass and scale bar',
      'One county map repeated as a gallery: the eight compasses and the seven '
      'scale bars that `add_appearance` accepts, each in its own panel.',
      'County boundaries of Luoyang.',

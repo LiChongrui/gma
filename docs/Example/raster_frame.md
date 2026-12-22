@@ -1,11 +1,11 @@
 ---
-title: "A raster in its frame"
+title: "A raster in a frame"
 date: 2026-12-23
 ---
 
 Open one band of a reflectance stack and draw it: border, graticule with ticks and labels, a legend outside the frame, a compass and a scale bar of the same weight. The shortest script of the set, and the shape the others copy.
 
-<img src="/example/raster_frame.png" alt="A raster in its frame"
+<img src="/example/raster_frame.png" alt="A raster in a frame"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
 
 ## Data

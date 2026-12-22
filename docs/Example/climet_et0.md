@@ -1,11 +1,11 @@
 ---
-title: "Reference evapotranspiration, two ways"
+title: "ET0, two ways"
 date: 2026-12-23
 ---
 
 Thornthwaite on the monthly mean temperature against Hargreaves on the daily extremes: the seasonal cycle of the demand and the annual total of thirty years, so the gap between a temperature-only and a daily formula is visible.
 
-<img src="/example/climet_et0.png" alt="Reference evapotranspiration, two ways"
+<img src="/example/climet_et0.png" alt="ET0, two ways"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
 
 ## Data

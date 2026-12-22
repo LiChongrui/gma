@@ -1,11 +1,11 @@
 ---
-title: "Quality control on a station table"
+title: "Station quality control"
 date: 2026-12-23
 ---
 
 Repeated numbers, repeated coordinates and elevation outliers tested before the table is allowed into a map, with the verdict written on the sheet.
 
-<img src="/example/station_quality.png" alt="Quality control on a station table"
+<img src="/example/station_quality.png" alt="Station quality control"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
 
 ## Data

@@ -1,11 +1,11 @@
 ---
-title: "Correcting the tone of one band"
+title: "Tone correction"
 date: 2026-12-23
 ---
 
 Gamma below and above one, a logarithmic and a sigmoid correction on the same normalised band, each one keyword away from the next.
 
-<img src="/example/gamma_scene.png" alt="Correcting the tone of one band"
+<img src="/example/gamma_scene.png" alt="Tone correction"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
 
 ## Data

@@ -1,11 +1,11 @@
 ---
-title: "Four indices from one composite"
+title: "Four spectral indices"
 date: 2026-12-23
 ---
 
 NDVI, SAVI, EVI2 and NDWI from the same three bands: one call each, one row of panels, one shared colour scheme for the three vegetation indices.
 
-<img src="/example/spectral_suite.png" alt="Four indices from one composite"
+<img src="/example/spectral_suite.png" alt="Four spectral indices"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
 
 ## Data

@@ -1,11 +1,11 @@
 ---
-title: "Trend diagnosis on a series"
+title: "Trend diagnosis"
 date: 2026-12-23
 ---
 
 A monthly anomaly series through Mann-Kendall and Sen slope: the slope with its confidence band on one panel, the sequential UF and UB statistics on the other.
 
-<img src="/example/trend_diagnosis.png" alt="Trend diagnosis on a series"
+<img src="/example/trend_diagnosis.png" alt="Trend diagnosis"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
 
 ## Data

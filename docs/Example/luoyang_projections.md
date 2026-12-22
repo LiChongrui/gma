@@ -1,11 +1,11 @@
 ---
-title: "One layer, three projections"
+title: "Three projections"
 date: 2026-12-23
 ---
 
 The same boundary in a geographic, a Web Mercator and a Tissot-corrected Albers frame: what the choice does to area and shape, measured rather than asserted.
 
-<img src="/example/luoyang_projections.png" alt="One layer, three projections"
+<img src="/example/luoyang_projections.png" alt="Three projections"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
 
 ## Data

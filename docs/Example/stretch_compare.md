@@ -1,11 +1,11 @@
 ---
-title: "Four ways to stretch one band"
+title: "Four stretches"
 date: 2026-12-23
 ---
 
 Percentage clip, two standard deviations, histogram equalisation and the raw counts, all of the same red band: the four panels differ only in the call that made them.
 
-<img src="/example/stretch_compare.png" alt="Four ways to stretch one band"
+<img src="/example/stretch_compare.png" alt="Four stretches"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
 
 ## Data

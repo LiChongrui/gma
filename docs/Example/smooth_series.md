@@ -1,11 +1,11 @@
 ---
-title: "Smoothing a monthly series"
+title: "Smoothing a series"
 date: 2026-12-23
 ---
 
 The same twelve monthly composites smoothed with a three-month and a five-month running mean: what the window buys in noise, what it costs in detail.
 
-<img src="/example/smooth_series.png" alt="Smoothing a monthly series"
+<img src="/example/smooth_series.png" alt="Smoothing a series"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
 
 ## Data

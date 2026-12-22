@@ -1,11 +1,11 @@
 ---
-title: "The built-in layers of inres"
+title: "Built-in layers"
 date: 2026-12-23
 ---
 
 Ocean, land, countries, lakes and rivers straight out of `carto.inres`, with a locator box carried into the Robinson frame and the prefecture enlarged beside it.
 
-<img src="/example/world_locator.png" alt="The built-in layers of inres"
+<img src="/example/world_locator.png" alt="Built-in layers"
      style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">
 
 ## Data
