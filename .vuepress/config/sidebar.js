@@ -378,10 +378,16 @@ module.exports = {
     ],
     '/docs/Example/': [
         {
-            text: 'Cases',
+            text: 'Example',
             collapsable: false,
             children: [
                 '',
+            ]
+        },
+        {
+            text: 'Cases',
+            collapsable: false,
+            children: [
                 'raster_frame',
                 'luoyang_terrain',
                 'terrain_derivatives',
@@ -409,6 +415,12 @@ module.exports = {
                 'rivers_over_relief',
                 'world_locator',
                 'furniture_gallery',
+            ]
+        },
+        {
+            text: 'Style lab',
+            collapsable: false,
+            children: [
                 'style_lab',
             ]
         },
