@@ -34,7 +34,9 @@ MODULES = [
       ('interp', 'interp · gauges to a surface'),
       ('query', 'query · area, distance, reference frames')]),
     ('climet', 'climet · climate indices',
-     [('astronomy', 'astronomy'), ('diagnosis', 'diagnosis')]),
+     [('astronomy', 'astronomy'), ('diagnosis', 'diagnosis'),
+      ('et0', 'et0 · reference evapotranspiration'),
+      ('index', 'index · drought indices')]),
     ('math', 'math · numeric maths',
      [('smooth', 'smooth'), ('stretch', 'stretch'), ('correction', 'correction'),
       ('kernel', 'kernel'), ('prepro', 'prepro'), ('evaluation', 'evaluation')]),
@@ -135,6 +137,21 @@ CASES = [
      'other.',
      'MYD11A2 monthly LST composite, 53 dates from 2000 to 2020.',
      'trend_diagnosis.py'),
+
+    ('climet', 'et0', 'climet_et0', 'Reference evapotranspiration, two ways',
+     'Thornthwaite on the monthly mean temperature against Hargreaves on the '
+     'daily extremes: the seasonal cycle of the demand and the annual total '
+     'of thirty years, so the gap between a temperature-only and a daily '
+     'formula is visible.',
+     'MERRA-2 monthly temperature 1981-2022, daily extremes 1993-2022.',
+     'climet_et0.py'),
+    ('climet', 'index', 'climet_index', 'Drought indices of the Luoyang record',
+     'Forty-two years of monthly rain through SPI at three and twelve months, '
+     'then SPEI, which subtracts the Thornthwaite demand first: the short '
+     'memory of soil moisture on one panel, the long memory of the reservoir '
+     'on the other.',
+     'MERRA-2 monthly precipitation and temperature, 1981-2022.',
+     'climet_index.py'),
 
     ('math', 'smooth', 'smooth_series', 'Smoothing a monthly series',
      'The same twelve monthly composites smoothed with a three-month and a '

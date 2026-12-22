@@ -72,6 +72,18 @@ The compass, scale bar and marker shapes are not cases of their own: tune them i
 <a href="/docs/Example/trend_diagnosis.html" style="display:block;align-self:start;border:1px solid #E3E6EC;border-radius:10px;overflow:hidden;text-decoration:none;"><img src="/example/trend_diagnosis.png" alt="Trend diagnosis on a series" style="display:block;width:100%;"><span style="display:block;padding:10px 12px;font-size:14px;color:inherit;"><span style="display:inline-block;padding:1px 7px;border-radius:9px;background:#EEF2F7;color:#4A5568;font-size:11px;letter-spacing:.02em;">diagnosis</span>&nbsp;&nbsp;Trend diagnosis on a series</span></a>
 </div>
 
+<p style="margin:20px 0 4px;font-size:13px;letter-spacing:.04em;color:#6B7280;">et0 · reference evapotranspiration</p>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin:14px 0 26px;">
+<a href="/docs/Example/climet_et0.html" style="display:block;align-self:start;border:1px solid #E3E6EC;border-radius:10px;overflow:hidden;text-decoration:none;"><img src="/example/climet_et0.png" alt="Reference evapotranspiration, two ways" style="display:block;width:100%;"><span style="display:block;padding:10px 12px;font-size:14px;color:inherit;"><span style="display:inline-block;padding:1px 7px;border-radius:9px;background:#EEF2F7;color:#4A5568;font-size:11px;letter-spacing:.02em;">et0</span>&nbsp;&nbsp;Reference evapotranspiration, two ways</span></a>
+</div>
+
+<p style="margin:20px 0 4px;font-size:13px;letter-spacing:.04em;color:#6B7280;">index · drought indices</p>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin:14px 0 26px;">
+<a href="/docs/Example/climet_index.html" style="display:block;align-self:start;border:1px solid #E3E6EC;border-radius:10px;overflow:hidden;text-decoration:none;"><img src="/example/climet_index.png" alt="Drought indices of the Luoyang record" style="display:block;width:100%;"><span style="display:block;padding:10px 12px;font-size:14px;color:inherit;"><span style="display:inline-block;padding:1px 7px;border-radius:9px;background:#EEF2F7;color:#4A5568;font-size:11px;letter-spacing:.02em;">index</span>&nbsp;&nbsp;Drought indices of the Luoyang record</span></a>
+</div>
+
 ## math · numeric maths
 
 <p style="margin:20px 0 4px;font-size:13px;letter-spacing:.04em;color:#6B7280;">smooth</p>
