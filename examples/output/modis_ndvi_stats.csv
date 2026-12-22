@@ -1,0 +1,4 @@
+﻿composite,valid_ratio_raw,ndvi_mean_raw,valid_ratio_clean,ndvi_mean_clean
+late Jun,0.9816,0.5836,1.0000,0.6116
+early Jul,0.9511,0.6175,1.0000,0.5987
+mid Jul,0.9815,0.6515,1.0000,0.5820

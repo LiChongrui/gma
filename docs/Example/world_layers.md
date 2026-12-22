@@ -13,9 +13,7 @@ Five world base layers stacked in order: ocean, land, lakes, rivers and a gratic
 ```python
 """World base layers: ocean, land, country and water on one frame."""
 
-import gma
-import matplotlib
-matplotlib.use('Agg')
+import _style
 from gma.carto import inres
 from gma.carto.plot import MapFrame
 

@@ -17,9 +17,7 @@ Run: python examples/china_overview.py
 Out: examples/figures/china_overview.png
 """
 
-import gma
-import matplotlib
-matplotlib.use('Agg')
+import _style
 from gma.carto import inres
 from gma.carto.plot import MapFrame
 

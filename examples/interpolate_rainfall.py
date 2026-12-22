@@ -4,9 +4,7 @@ Run: python examples/interpolate_rainfall.py
 Out: examples/figures/interpolate_rainfall.png
 """
 
-import gma
-import matplotlib
-matplotlib.use('Agg')
+import _style
 import pandas as pd
 from gma import gio, smc, sample_data as sd
 from gma.carto import inres

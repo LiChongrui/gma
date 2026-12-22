@@ -1,8 +1,6 @@
 """Compass catalog: the eight built-in compasses on one frame."""
 
-import gma
-import matplotlib
-matplotlib.use('Agg')
+import _style
 from gma.carto import inres
 from gma.carto.plot import MapFrame
 

@@ -4,9 +4,7 @@ Run: python examples/zonal_elevation.py
 Out: examples/figures/zonal_elevation.png
 """
 
-import gma
-import matplotlib
-matplotlib.use('Agg')
+import _style
 import numpy as np
 from gma import gio, smc, sample_data as sd
 from gma.carto import inres

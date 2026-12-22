@@ -17,9 +17,7 @@ Run: python examples/ndvi_map.py
 Out: examples/figures/ndvi_map.png
 """
 
-import gma
-import matplotlib
-matplotlib.use('Agg')
+import _style
 import numpy as np
 from gma import gio, rsvi, sample_data as sd
 from gma.carto import inres

@@ -13,9 +13,7 @@ Seven built-in scale bars over the same base map, with identical settings, so on
 ```python
 """Scale bar catalog: the seven built-in scale bars on one frame."""
 
-import gma
-import matplotlib
-matplotlib.use('Agg')
+import _style
 from gma.carto import inres
 from gma.carto.plot import MapFrame
 
