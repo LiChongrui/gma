@@ -10,7 +10,7 @@ The compass, scale bar and marker shapes are not cases of their own: tune them i
 ## gio · reading and checking data
 
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin:14px 0 26px;">
-<div style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;min-height:175px;border:1px dashed #D5DAE2;border-radius:10px;padding:18px 14px;text-align:center;color:#8A94A6;font-size:12.5px;"><span style="display:inline-block;padding:1px 7px;border-radius:9px;background:#EEF2F7;color:#4A5568;font-size:11px;letter-spacing:.02em;">gio</span><div style="font-weight:600;margin-bottom:2px;">Dataset health check</div><div>In preparation</div></div>
+<a href="/docs/Example/dataset_health.html" style="display:block;border:1px solid #E3E6EC;border-radius:10px;overflow:hidden;text-decoration:none;"><img src="/example/dataset_health.png" alt="Dataset health check" style="display:block;width:100%;"><span style="display:block;padding:10px 12px;font-size:14px;color:inherit;"><span style="display:inline-block;padding:1px 7px;border-radius:9px;background:#EEF2F7;color:#4A5568;font-size:11px;letter-spacing:.02em;">gio</span>&nbsp;&nbsp;Dataset health check</span></a>
 </div>
 
 ## etools · terrain and raster maths

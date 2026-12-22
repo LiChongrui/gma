@@ -385,6 +385,13 @@ module.exports = {
             ]
         },
         {
+            text: 'gio · reading data',
+            collapsable: false,
+            children: [
+                'dataset_health',
+            ]
+        },
+        {
             text: 'etools · terrain',
             collapsable: false,
             children: [

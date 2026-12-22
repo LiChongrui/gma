@@ -45,7 +45,7 @@ CASES = [
      'Open a DEM and a reflectance stack, read dtype, CRS, transform and nodata '
      'before any work starts.',
      'ALOS 12.5 m DEM of Henan; MYD09A1 2022 band stack.',
-     None),
+     'dataset_health.py'),
     ('etools', 'luoyang_terrain', 'Luoyang: relief and hypsometry',
      'Hillshade multiplied into elevation bands, and the share of land that '
      'sits in each band.',
