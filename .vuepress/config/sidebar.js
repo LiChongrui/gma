@@ -385,23 +385,24 @@ module.exports = {
             ]
         },
         {
-            text: 'Gallery',
+            text: 'etools · terrain',
             collapsable: false,
             children: [
-                'china_overview',
-                'world_layers',
-                'compass_catalog',
-                'scalebar_catalog',
-                'marker_catalog',
+                'luoyang_terrain',
             ]
         },
         {
-            text: 'Workflows',
+            text: 'rsvi · spectral indices',
             collapsable: false,
             children: [
-                'zonal_elevation',
-                'interpolate_rainfall',
-                'ndvi_map',
+                'luoyang_ndvi',
+            ]
+        },
+        {
+            text: 'crs · coordinate systems',
+            collapsable: false,
+            children: [
+                'luoyang_projections',
             ]
         },
         {
