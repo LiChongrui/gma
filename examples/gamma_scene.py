@@ -1,0 +1,79 @@
+"""Correcting the tone of one band: gamma, logarithm, sigmoid.
+
+`math.correction` expects data between 0 and 1, so the red band is normalised
+once and then passed through four corrections that differ only in one keyword.
+"""
+
+from gma import gio, math as gm
+from gma.carto import plot, inres
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+# 0. The red band, scaled to 0 - 1
+ref = gio.open_raster('examples/data/modis_red_raw.tif')
+band = ref.to_numpy()[0].astype('float32')
+band = (band - band.min()) / (band.max() - band.min())
+bnd = gio.open_vector('examples/data/luoyang.gpkg')
+
+# 1. Five panels of the same band, four of them corrected
+variants = [('Normalised', band),
+            ('Gamma 0.5', gm.correction.gamma(band, gamma_v = 0.5)),
+            ('Gamma 2.0', gm.correction.gamma(band, gamma_v = 2.0)),
+            ('Logarithmic', gm.correction.log(band)),
+            ('Sigmoid', gm.correction.sigmoid(band))]
+
+# 2. One typographic scale, and panel boxes that follow the shape of the window
+plt.rcParams['font.size'] = 8
+plt.rcParams['xtick.labelsize'] = 7
+plt.rcParams['ytick.labelsize'] = 7
+
+fig_w, fig_h = 8.8, 5.2
+xb0, yb0, xb1, yb1 = ref.bounds
+box_w = 0.280
+box_h = box_w * fig_w / ((xb1 - xb0) / (yb1 - yb0) * fig_h)
+
+fig = plt.figure(figsize = (fig_w, fig_h), dpi = 300)
+frames = []
+
+for i, (name, data) in enumerate(variants):
+
+    # 3. Place the panel in the three by two grid
+    row, col = divmod(i, 3)
+    left = 0.040 + col * 0.315
+    bottom = 0.555 if row == 0 else 0.090
+    ax = fig.add_axes((left, bottom, box_w, box_h))
+
+    # 4. Wrap the corrected band on the grid of the composite
+    layer = gio.Dataset(data = np.clip(data, 0, 1)[None], crs = ref.crs,
+                        geo_transform = ref.geo_transform)
+
+    # 5. The map frame and the corrected band
+    mf = plot.MapFrame(ax = ax, crs = ref.crs, bounds = ref.bounds)
+    ol1 = mf.set_border(linewidths = 1.0)
+    ml1 = mf.add_raster(layer, cmap = 'gray', vmin = 0, vmax = 1)
+    ml2 = mf.add_vector(bnd, facecolors = 'none', edgecolors = '#B03A2E',
+                        linewidths = 0.6)
+
+    # 6. Graticules, ticks and labels
+    gtl = mf.add_graticule(lon_range = [111, 112, 113], lat_range = [34, 35],
+                           linewidths = 0.6, ls = (6, (6, 6)))
+    ol2 = gtl.set_outline(linewidths = 0.5)
+    tk = gtl.set_ticks(lengths = 0.012, linewidths = 0.6, edgecolors = 'black')
+    lb = gtl.set_labels(size = 7, hide = ['top', 'right'])
+
+    # 7. Name the panel, and hang the grey scale once beside the closing panel
+    fig.text(left + box_w / 2, bottom + box_h + 0.025, name,
+             ha = 'center', fontsize = 9)
+    if i == len(variants) - 1:
+        lgd = ml1.add_legend(loc = (1.06, 0.10), xsize = 0.05, ysize = 0.80,
+                             title = '', format = '%.1f')
+    frames.append(mf)
+
+# 8. The compass once, on the opening panel
+arw = inres.Composs.Arrow()
+arw_ = frames[0].add_appearance(arw, loc = (0.10, 0.72), size = 0.12,
+                                text_prop_label = {'fontsize': 7})
+
+# 9. Save
+fig.savefig('examples/figures/gamma_scene.png', bbox_inches = 'tight')

@@ -5,3 +5,6 @@ node_modules
 *.tif
 *.gpkg
 .vuepress/dist/
+
+# scratch screenshots and previews
+examples/output/

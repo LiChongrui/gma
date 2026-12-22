@@ -385,31 +385,34 @@ module.exports = {
             ]
         },
         {
-            text: 'gio · reading data',
+            text: 'Cases',
             collapsable: false,
             children: [
-                'dataset_health',
-            ]
-        },
-        {
-            text: 'etools · terrain',
-            collapsable: false,
-            children: [
+                'raster_frame',
                 'luoyang_terrain',
-            ]
-        },
-        {
-            text: 'rsvi · spectral indices',
-            collapsable: false,
-            children: [
+                'terrain_derivatives',
+                'county_relief',
+                'terrain_profile',
                 'luoyang_ndvi',
-            ]
-        },
-        {
-            text: 'crs · coordinate systems',
-            collapsable: false,
-            children: [
+                'spectral_suite',
                 'luoyang_projections',
+                'distance_cost',
+                'zonal_statistics',
+                'surface_interpolation',
+                'spatial_query',
+                'astronomical_radiation',
+                'trend_diagnosis',
+                'smooth_series',
+                'stretch_compare',
+                'gamma_scene',
+                'aggregate_grid',
+                'fill_gaps',
+                'model_skill',
+                'station_quality',
+                'sui_tang_layout',
+                'rivers_over_relief',
+                'world_locator',
+                'furniture_gallery',
             ]
         },
         {

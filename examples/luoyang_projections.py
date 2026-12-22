@@ -1,82 +1,60 @@
-"""Three projections of one boundary: what the choice does to area and shape.
+from gma import gio, crs
+from gma.carto import plot
 
-The layer is the Luoyang prefecture outline; the three frames are the ones a
-Chinese map usually has to choose between.
-
-Run: python examples/luoyang_projections.py
-Out: examples/figures/luoyang_projections.png
-     examples/output/luoyang_area.csv
-"""
-
-import os
-import _style
 import matplotlib.pyplot as plt
-import geopandas as gpd
 
-from gma import gio
-from gma.carto.plot import MapFrame
+# 0. Three frames for one layer: geographic, Web Mercator, and an Albers fitted
+#    to Luoyang
+albers = crs.ProjMethods.AlbersConicEqualArea(longitude_of_center = 112,
+                                             standard_parallel_1 = 33,
+                                             standard_parallel_2 = 35)
+frames = [('Geographic', 'EPSG:4326'),
+          ('Web Mercator', 'EPSG:3857'),
+          ('Albers 112E', crs.ProjectedCoordinateSystem(proj_method = albers))]
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, 'data')
-FIG = os.path.join(HERE, 'figures')
-OUT = os.path.join(HERE, 'output')
-for path in (FIG, OUT):
-    os.makedirs(path, exist_ok=True)
+# 1. Open the prefecture boundary and the extent every panel shares
+bnd = gio.open_vector('examples/data/luoyang.gpkg')
+minx, miny, maxx, maxy = bnd.bounds
+pad = 0.1
+extent = (minx - pad, miny - pad, maxx + pad, maxy + pad)
 
-ALBERS = ('+proj=aea +lat_1=25 +lat_2=47 +lon_0=105 +datum=WGS84 '
-          '+units=m +no_defs')
+# 2. One typographic scale for the sheet
+plt.rcParams['font.size'] = 8
+plt.rcParams['xtick.labelsize'] = 7
+plt.rcParams['ytick.labelsize'] = 7
 
-# Step 1 - one layer, three frames
-panel_specs = [
-    ('Geographic', 'EPSG:4326', 'degrees, no area meaning'),
-    ('Web Mercator', 'EPSG:3857', 'shape kept, area inflated'),
-    ('Albers 105E', ALBERS, 'equal-area, area kept'),
-]
+# 3. Draw the same layer in each frame, one panel of the same box per frame
+fig = plt.figure(figsize = (11.6, 5.0), dpi = 300)
 
-frames = gpd.read_file(os.path.join(DATA, 'luoyang.gpkg'))
-minx, miny, maxx, maxy = frames.total_bounds
-pad = 0.12
-bounds = (minx - pad, miny - pad, maxx + pad, maxy + pad)
-true_area = frames.to_crs(ALBERS).area.sum() / 1e6
+for i, (name, proj) in enumerate(frames):
 
-# Step 2 - three panels of identical size, each frame fitted inside its slot
-fig = _style.figure(13.4, 5.0)
-slots, ratio = _style.row(fig, 3, bottom=0.255, height=0.60)
+    # 4. Give every panel the same box, so the three frames stay comparable
+    left, bottom = 0.045 + i * 0.320, 0.170
+    ax = fig.add_axes((left, bottom, 0.255, 0.590))
 
-records = []
-for (name, frame_crs, note), slot in zip(panel_specs, slots):
-    left = slot[0]
-    ax = _style.panel(fig, slot)
-    layer = gio.open_vector(os.path.join(DATA, 'luoyang.gpkg')).to_crs(frame_crs)
+    # 5. Create the map frame of this projection
+    mf = plot.MapFrame(ax = ax, crs = proj, bounds = extent)
+    ol1 = mf.set_border(linewidths = 1.0)
+    bg = mf.set_background('#F2F2F2')
 
-    mf = MapFrame(ax=ax, crs=frame_crs, bounds=bounds)
-    mf.set_background(_style.PANEL_BG)
-    mf.add_graticule(lon_range=range(111, 114, 1), lat_range=range(33, 36, 1),
-                     colors='#B9C6D2', linewidths=0.5, linestyles=(0, (3, 3)))
-    mf.add_vector(layer, facecolors=_style.LAND_FILL,
-                  edgecolors=_style.LAND_EDGE, linewidths=0.8)
-    _style.fill_panel(ax, ratio)
+    # 6. Add the boundary
+    ml1 = mf.add_vector(bnd, facecolors = '#E7DCC4',
+                        edgecolors = '#2F3742', linewidths = 0.8)
 
-    area = frames.to_crs(frame_crs).area.sum() / 1e6
-    records.append((name, area))
-    shown = f'{area:,.0f} km²' if frame_crs != 'EPSG:4326' else 'in square degrees'
-    if frame_crs == 'EPSG:4326':
-        delta = ''
-    elif frame_crs == ALBERS:
-        delta = 'reference frame'
-    else:
-        delta = f'{(area / true_area - 1) * 100:+.0f}% vs true'
-    _style.caption(fig, left + 0.006, 0.225, name, shown, note, delta)
+    # 7. Add graticules
+    gtl = mf.add_graticule(lon_range = [111.5, 112, 112.5],
+                           lat_range = [33.5, 34, 34.5, 35],
+                           linewidths = 0.7, ls = (6, (6, 6)))
+    ol2 = gtl.set_outline(linewidths = 0.5)
+    tk = gtl.set_ticks(lengths = 0.012, linewidths = 0.7, edgecolors = 'black')
+    lb = gtl.set_labels(decimals = 1, size = 7, hide = ['top', 'right'])
 
-table = gpd.pd.DataFrame(records, columns=['projection', 'area_km2'])
-table['area_km2'] = table['area_km2'].round(0)
-table.to_csv(os.path.join(OUT, 'luoyang_area.csv'), index=False,
-             encoding='utf-8-sig')
-print(table.to_string(index=False))
-print(f'true area (Albers 105E): {true_area:,.0f} km²')
+    # 8. Name the frame and give the planar area each one returns
+    area = bnd.to_crs(proj)[0].geom.calculate_area()
+    shown = f'{area / 1e6:,.0f} km²' if proj != 'EPSG:4326' else 'in square degrees'
+    fig.text(left + 0.127, bottom + 0.615, name, ha = 'center', fontsize = 9)
+    fig.text(left + 0.127, bottom - 0.085, shown, ha = 'center', fontsize = 8.5,
+             color = '#2F3742')
 
-_style.headline(fig, 'One layer, three projections',
-                'The Luoyang boundary drawn in the frame of each coordinate '
-                'system. Only the equal-area frame keeps the numbers comparable.')
-
-_style.save(fig, os.path.join(FIG, 'luoyang_projections.png'))
+# 9. Save
+fig.savefig('examples/figures/luoyang_projections.png', bbox_inches = 'tight')

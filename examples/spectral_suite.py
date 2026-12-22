@@ -1,0 +1,79 @@
+"""Four spectral indices out of one MODIS composite of Luoyang.
+
+Every index in `rsvi.index` takes plain arrays, so the same red, green and near
+infrared bands drive all four panels.
+"""
+
+from gma import gio, rsvi
+from gma.carto import plot, inres
+
+import matplotlib.pyplot as plt
+
+# 0. The three bands of the August composite, all in raw counts
+ref = gio.open_raster('examples/data/modis_red_raw.tif')
+red = ref.to_numpy()[0].astype('float32')
+green = gio.open_raster('examples/data/modis_green_raw.tif').to_numpy()[0].astype('float32')
+nir = gio.open_raster('examples/data/modis_nir_raw.tif').to_numpy()[0].astype('float32')
+bnd = gio.open_vector('examples/data/luoyang.gpkg')
+
+# 1. One call per index, no parameter beyond the bands it needs
+indices = [('NDVI', rsvi.index.NDVI(red, nir), 'RdYlGn', -0.2, 0.9),
+           ('SAVI', rsvi.index.SAVI(red, nir), 'RdYlGn', -0.2, 0.9),
+           ('EVI2', rsvi.index.EVI2(nir, red), 'RdYlGn', -0.2, 0.9),
+           ('NDWI', rsvi.index.NDWI(green, nir), 'BrBG', -0.8, 0.2)]
+
+# 2. One typographic scale, and panel boxes that follow the shape of the window
+plt.rcParams['font.size'] = 8
+plt.rcParams['xtick.labelsize'] = 7
+plt.rcParams['ytick.labelsize'] = 7
+
+fig_w, fig_h = 8.6, 5.6
+xb0, yb0, xb1, yb1 = ref.bounds
+box_w = 0.32
+box_h = box_w * fig_w / ((xb1 - xb0) / (yb1 - yb0) * fig_h)
+
+fig = plt.figure(figsize = (fig_w, fig_h), dpi = 300)
+frames = []
+
+for i, (name, data, cmap, vmin, vmax) in enumerate(indices):
+
+    # 3. Place the panel in the two by two grid
+    row, col = divmod(i, 2)
+    left = 0.045 + col * 0.475
+    bottom = 0.545 if row == 0 else 0.085
+    ax = fig.add_axes((left, bottom, box_w, box_h))
+
+    # 4. Wrap the index on the grid of the composite
+    layer = gio.Dataset(data = data[None], crs = ref.crs,
+                        geo_transform = ref.geo_transform)
+
+    # 5. Create the map frame of that grid
+    mf = plot.MapFrame(ax = ax, crs = ref.crs, bounds = ref.bounds)
+    ol1 = mf.set_border(linewidths = 1.0)
+    ml1 = mf.add_raster(layer, cmap = cmap, vmin = vmin, vmax = vmax)
+
+    # 6. The prefecture boundary, so each index reads against the map
+    ml2 = mf.add_vector(bnd, facecolors = 'none', edgecolors = '#2F3742',
+                        linewidths = 0.7)
+
+    # 7. Graticules, ticks and labels
+    gtl = mf.add_graticule(lon_range = [111, 112, 113], lat_range = [34, 35],
+                           linewidths = 0.7, ls = (6, (6, 6)))
+    ol2 = gtl.set_outline(linewidths = 0.5)
+    tk = gtl.set_ticks(lengths = 0.012, linewidths = 0.7, edgecolors = 'black')
+    lb = gtl.set_labels(size = 7, hide = ['top', 'right'])
+
+    # 8. Name the panel and hang its colour scale beside the frame
+    fig.text(left + box_w / 2, bottom + box_h + 0.025, name,
+             ha = 'center', fontsize = 9)
+    lgd = ml1.add_legend(loc = (1.06, 0.10), xsize = 0.055, ysize = 0.80,
+                         title = '')
+    frames.append(mf)
+
+# 9. The compass once, on the opening panel; a degree frame carries no km scale
+arw = inres.Composs.Arrow()
+arw_ = frames[0].add_appearance(arw, loc = (0.08, 0.78), size = 0.10,
+                                text_prop_label = {'fontsize': 7})
+
+# 10. Save
+fig.savefig('examples/figures/spectral_suite.png', bbox_inches = 'tight')

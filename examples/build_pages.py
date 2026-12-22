@@ -1,9 +1,8 @@
 """Build the Example section of the site from one table.
 
-Every case is one row: the module it belongs to, what it shows, the script that
-draws it. Cases with a script get a full page and a card image; cases still in
-preparation keep their card on the gallery index, so the section always shows
-the whole coverage instead of only what happens to be finished.
+Every case is one row: the module, the submodule it demonstrates, the script
+that draws it. Each row gets a full page and a card image, so the gallery and
+the pages never drift apart from the scripts.
 
 Run: python examples/build_pages.py
 Out: docs/Example/README.md
@@ -15,149 +14,223 @@ import os
 
 import PIL.Image
 
-import _style  # noqa: F401  keeps gma ahead of matplotlib, sets the backend
-
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DOCS = os.path.join(ROOT, 'docs', 'Example')
 PUBLIC = os.path.join(ROOT, '.vuepress', 'public', 'example')
 FIGURES = os.path.join(HERE, 'figures')
 
-TODAY = '2026-12-22'
+TODAY = '2026-12-23'
 CARD_W = 1200
 
-# module id, heading on the gallery page
+# module id, heading, submodules of that module
 MODULES = [
-    ('gio', 'gio · reading and checking data'),
-    ('etools', 'etools · terrain and raster maths'),
-    ('rsvi', 'rsvi · spectral indices'),
-    ('crs', 'crs · coordinate systems'),
-    ('smc', 'smc · statistics and interpolation'),
-    ('climet', 'climet · climate indices'),
-    ('math', 'math · series maths'),
-    ('driver', 'driver · drivers'),
-    ('carto', 'carto · maps and layout'),
+    ('gio', 'gio · reading and checking data', []),
+    ('etools', 'etools · terrain and raster maths', []),
+    ('rsvi', 'rsvi · spectral indices', []),
+    ('crs', 'crs · coordinate systems', []),
+    ('smc', 'smc · statistics and interpolation',
+     [('extraction', 'extraction · values out of a grid'),
+      ('interp', 'interp · gauges to a surface'),
+      ('query', 'query · area, distance, reference frames')]),
+    ('climet', 'climet · climate indices',
+     [('astronomy', 'astronomy'), ('diagnosis', 'diagnosis')]),
+    ('math', 'math · numeric maths',
+     [('smooth', 'smooth'), ('stretch', 'stretch'), ('correction', 'correction'),
+      ('kernel', 'kernel'), ('prepro', 'prepro'), ('evaluation', 'evaluation')]),
+    ('driver', 'driver · drivers', []),
+    ('carto', 'carto · maps and layout',
+     [('plot', 'plot · map frames'),
+      ('inres', 'inres · built-in layers'),
+      ('appearance', 'appearance · compass and scale bar')]),
 ]
 
-# module, slug, title, blurb, data, script (None while in preparation)
+# module, submodule ('' when the module is flat), slug, title, blurb, data, script
 CASES = [
-    ('gio', 'dataset_health', 'Dataset health check',
-     'Open a DEM and a reflectance stack, read dtype, CRS, transform and nodata '
-     'before any work starts.',
-     'ALOS 12.5 m DEM of Henan; MYD09A1 2022 band stack.',
-     'dataset_health.py'),
-    ('etools', 'luoyang_terrain', 'Luoyang: relief and hypsometry',
-     'Hillshade multiplied into elevation bands, and the share of land that '
-     'sits in each band.',
-     'ALOS 12.5 m DEM of Henan, Luoyang prefecture outline.',
+    ('gio', '', 'raster_frame', 'A raster in its frame',
+     'Open one band of a reflectance stack and draw it: border, graticule with '
+     'ticks and labels, a legend outside the frame, a compass and a scale bar of '
+     'the same weight. The shortest script of the set, and the shape the others '
+     'copy.',
+     'MYD09A1 2022 8-day reflectance stack over Luoyang, band 1.',
+     'raster_frame.py'),
+
+    ('etools', '', 'luoyang_terrain', 'Luoyang relief in an Albers frame',
+     'The prefecture DEM tinted by elevation in a projection built for Luoyang, '
+     'with the boundary on top, a five-step graticule, and the compass, scale bar '
+     'and ramp set at one visual weight.',
+     'Copernicus 30 m DEM, Luoyang prefecture outline.',
      'luoyang_terrain.py'),
-    ('etools', 'county_relief', 'Relief by county',
-     'Mean elevation and mean slope per county, written out as a table and a '
-     'ranked chart.',
-     'ALOS 12.5 m DEM, county boundaries of Henan.',
-     None),
-    ('rsvi', 'luoyang_ndvi', 'Screening clouds out of an NDVI composite',
-     'NDVI from the red and near-infrared bands, the StateQA cloud mask, and '
-     'the same composite once the screened pixels are replaced.',
+    ('etools', '', 'terrain_derivatives', 'The whole terrain toolbox',
+     'Slope, aspect, hillshade, roughness and the topographic position index out '
+     'of one DEM, each written to the GDAL memory workspace and drawn in the same '
+     'frame: what five calls of `etools` make of the same elevation grid.',
+     'Copernicus 30 m DEM, Luoyang prefecture outline.',
+     'terrain_derivatives.py'),
+    ('etools', '', 'county_relief', 'Relief by county',
+     'Zonal statistics pull mean elevation and mean slope out of the DEM for all '
+     'fourteen counties, then a ranked bar chart puts the mountain county and the '
+     'city side by side.',
+     'Copernicus 30 m DEM, county boundaries of Henan.',
+     'county_relief.py'),
+    ('etools', '', 'terrain_profile', 'A profile across the relief',
+     'One row of the DEM turned into a west-east profile under the map it was cut '
+     'from, so the transect line and the curve stay on the same sheet.',
+     'Copernicus 30 m DEM of the prefecture.',
+     'terrain_profile.py'),
+
+    ('rsvi', '', 'luoyang_ndvi', 'Screening clouds out of an NDVI composite',
+     'NDVI from the red and near-infrared bands, the StateQA cloud mask, and the '
+     'same composite once the screened pixels are replaced: three panels that share '
+     'one scale.',
      'MYD09A1 2022 8-day composite over Luoyang, StateQA layer.',
      'luoyang_ndvi.py'),
-    ('rsvi', 'pan_sharpening', 'What extra resolution costs',
-     'A coarse band and a fine band of the same scene, fused, then compared on '
-     'the same frame to show what the fusion buys and what it blurs.',
-     'Landsat panchromatic and multispectral bands over Henan.',
-     None),
-    ('crs', 'luoyang_projections', 'One layer, three projections',
-     'The same boundary in geographic, Web Mercator and Albers frames: what the '
-     'choice does to area and shape.',
+    ('rsvi', '', 'spectral_suite', 'Four indices from one composite',
+     'NDVI, SAVI, EVI2 and NDWI from the same three bands: one call each, one row '
+     'of panels, one shared colour scheme for the three vegetation indices.',
+     'MYD09A1 2022 8-day composite over Luoyang, three bands.',
+     'spectral_suite.py'),
+
+    ('crs', '', 'luoyang_projections', 'One layer, three projections',
+     'The same boundary in a geographic, a Web Mercator and a Tissot-corrected '
+     'Albers frame: what the choice does to area and shape, measured rather than '
+     'asserted.',
      'Luoyang prefecture outline.',
      'luoyang_projections.py'),
-    ('crs', 'distance_cost', 'Distance under the wrong frame',
-     'A pair of stations measured in geographic degrees, in Web Mercator and on '
-     'the ellipsoid, to show how much a careless frame costs.',
-     'Station list of the Henan rainfall network.',
-     None),
-    ('smc', 'rainfall_interpolation', 'Rain gauges to a surface',
-     'One day of gauge rainfall interpolated four ways, with the error of each '
-     'surface measured against the gauges left out.',
-     'Daily rainfall of the Henan station network.',
-     None),
-    ('smc', 'zonal_statistics', 'Zonal statistics to a map',
-     'Per-county terrain statistics joined back to the polygons and drawn as a '
-     'classified map.',
-     'ALOS 12.5 m DEM, county boundaries of Henan.',
-     None),
-    ('climet', 'spi_drought', 'SPI over a station series',
-     'Standardised precipitation index at three accumulation windows, read as a '
-     'drought signal on one station and on the whole network.',
-     'Monthly precipitation of the Henan station network.',
-     None),
-    ('climet', 'et0_spei', 'Reference ET and water balance',
-     'ET0 from the Penman-Monteith route, then precipitation minus ET0 as a '
-     'monthly water balance.',
-     'Daily temperature, wind, humidity and sunshine of Henan.',
-     None),
-    ('math', 'trend_diagnosis', 'Trend diagnosis on a series',
-     'Mann-Kendall test and Sen slope on a monthly series, with the trend drawn '
-     'over the raw values.',
-     'Monthly temperature of the Henan station network.',
-     None),
-    ('driver', 'series_quality_control', 'Quality control on a series',
-     'Gap detection, duplicated timestamps and outliers flagged before the '
-     'series is allowed into a statistic.',
-     'Monthly station series of Henan.',
-     None),
-    ('driver', 'astronomical_radiation', 'Astronomical radiation',
-     'Extraterrestrial radiation and day length from latitude and day of year, '
-     'mapped for a whole year.',
-     'Latitude grid over Henan.',
-     None),
-    ('carto', 'sui_tang_layout', 'A poster map of Sui-Tang Luoyang',
-     'One finished sheet: frame, graticule, compass, scale bar, legend and the '
-     'text block, all placed as a layout rather than left to defaults.',
-     'Sui-Tang Luoyang city extent, Luoyang prefecture outline.',
-     None),
+    ('crs', '', 'distance_cost', 'Distance under the wrong frame',
+     'The same station pairs measured in degrees, in Web Mercator and on the '
+     'ellipsoid, with the Mercator error drawn against latitude: roughly a fifth '
+     'too long, and worse the further north.',
+     'Station list of the Henan meteorological network.',
+     'distance_cost.py'),
+
+    ('smc', 'extraction', 'zonal_statistics', 'Zonal statistics to a map',
+     'Per-county mean land surface temperature joined back to the polygons and '
+     'drawn as a five-class map, so the urban core and the cool western county read '
+     'at a glance.',
+     'MODIS MYD11A2 monthly LST composite, county boundaries of Henan.',
+     'zonal_statistics.py'),
+    ('smc', 'interp', 'surface_interpolation', 'Gauges to a surface',
+     'July land surface temperature sampled at seven stations, interpolated with '
+     'IDW, then compared band by band with the satellite field: the error is '
+     'reported, not hidden.',
+     'MODIS MYD11A2 monthly LST composite, station list of Luoyang.',
+     'surface_interpolation.py'),
+    ('smc', 'query', 'spatial_query', 'Area, distance, reference frame',
+     'The ellipsoidal area of every county, the distance matrix of the seven '
+     'stations, and the same stations carried into the local Albers frame in '
+     'metres: three questions that never need a raster.',
+     'County polygons and station list of Luoyang.',
+     'spatial_query.py'),
+
+    ('climet', 'astronomy', 'astronomical_radiation', 'Astronomical radiation',
+     'Extraterrestrial radiation and day length for a whole year at three '
+     'latitudes through the prefecture, the curve every radiation model starts '
+     'from.',
+     'Coordinates only: latitude and day of year.',
+     'astronomical_radiation.py'),
+    ('climet', 'diagnosis', 'trend_diagnosis', 'Trend diagnosis on a series',
+     'A monthly anomaly series through Mann-Kendall and Sen slope: the slope with '
+     'its confidence band on one panel, the sequential UF and UB statistics on the '
+     'other.',
+     'MYD11A2 monthly LST composite, 53 dates from 2000 to 2020.',
+     'trend_diagnosis.py'),
+
+    ('math', 'smooth', 'smooth_series', 'Smoothing a monthly series',
+     'The same twelve monthly composites smoothed with a three-month and a '
+     'five-month running mean: what the window buys in noise, what it costs in '
+     'detail.',
+     'Twelve monthly LST composites of Luoyang.',
+     'smooth_series.py'),
+    ('math', 'stretch', 'stretch_compare', 'Four ways to stretch one band',
+     'Percentage clip, two standard deviations, histogram equalisation and the raw '
+     'counts, all of the same red band: the four panels differ only in the call '
+     'that made them.',
+     'MYD09A1 2022 8-day composite over Luoyang, band 1.',
+     'stretch_compare.py'),
+    ('math', 'correction', 'gamma_scene', 'Correcting the tone of one band',
+     'Gamma below and above one, a logarithmic and a sigmoid correction on the same '
+     'normalised band, each one keyword away from the next.',
+     'MYD09A1 2022 8-day composite over Luoyang, band 1.',
+     'gamma_scene.py'),
+    ('math', 'kernel', 'aggregate_grid', 'Aggregating a DEM tenfold',
+     'The same 30 m DEM reduced by the mean, the maximum and the minimum of 10 by '
+     '10 windows, each drawn in the coarse grid it now occupies.',
+     'Copernicus 30 m DEM of Luoyang.',
+     'aggregate_grid.py'),
+    ('math', 'prepro', 'fill_gaps', 'Closing the unsampled months',
+     'Fifty-three composites spread over twenty years put on a continuous monthly '
+     'axis, once by interpolation and once by the nearest sample.',
+     'MYD11A2 monthly LST composite, 53 dates from 2000 to 2020.',
+     'fill_gaps.py'),
+    ('math', 'evaluation', 'model_skill', 'Scoring two smoothers',
+     'Two smoothings of the same record measured with RMSE, MAE, R2 and the '
+     'correlation coefficient: what each filter costs against the observation.',
+     'MYD11A2 monthly LST composite, 53 dates from 2000 to 2020.',
+     'model_skill.py'),
+
+    ('driver', '', 'station_quality', 'Quality control on a station table',
+     'Repeated numbers, repeated coordinates and elevation outliers tested before '
+     'the table is allowed into a map, with the verdict written on the sheet.',
+     'Station list of the Henan meteorological network, seven rows inside Luoyang.',
+     'station_quality.py'),
+
+    ('carto', 'plot', 'sui_tang_layout', 'A poster map of the capitals',
+     'Five walled cities on the relief, framed on the city rather than the '
+     'prefecture: a title band, a city-scale graticule, labels on the polygons, '
+     'and the compass and scale bar sized to the sheet.',
+     'Heritage polygons of the five capitals, Copernicus 30 m DEM.',
+     'sui_tang_layout.py'),
+    ('carto', 'plot', 'rivers_over_relief', 'Rivers over the relief',
+     'The five river orders drawn on the hillshaded DEM with the boundary on top: '
+     'a two-tone sheet where the drainage does the drawing.',
+     'Five-order river network, Copernicus 30 m DEM, prefecture outline.',
+     'rivers_over_relief.py'),
+    ('carto', 'inres', 'world_locator', 'The built-in layers of inres',
+     'Ocean, land, countries, lakes and rivers straight out of `carto.inres`, with '
+     'a locator box carried into the Robinson frame and the prefecture enlarged '
+     'beside it.',
+     'Built-in natural earth layers of gma; county boundaries of Luoyang.',
+     'world_locator.py'),
+    ('carto', 'appearance', 'furniture_gallery', 'Every compass, every scale bar',
+     'One county map repeated as a gallery: the eight compasses and the seven '
+     'scale bars that `add_appearance` accepts, each in its own panel.',
+     'County boundaries of Luoyang.',
+     'furniture_gallery.py'),
 ]
 
-CARD_STYLE = ('display:block;border:1px solid #E3E6EC;border-radius:10px;'
-              'overflow:hidden;text-decoration:none;')
+CARD_STYLE = ('display:block;align-self:start;border:1px solid #E3E6EC;'
+              'border-radius:10px;overflow:hidden;text-decoration:none;')
 CARD_TEXT = 'display:block;padding:10px 12px;font-size:14px;color:inherit;'
 CHIP_STYLE = ('display:inline-block;padding:1px 7px;border-radius:9px;'
               'background:#EEF2F7;color:#4A5568;font-size:11px;'
               'letter-spacing:.02em;')
-PENDING_STYLE = ('display:flex;flex-direction:column;justify-content:center;'
-                 'align-items:center;gap:6px;min-height:175px;'
-                 'border:1px dashed #D5DAE2;border-radius:10px;'
-                 'padding:18px 14px;text-align:center;color:#8A94A6;'
-                 'font-size:12.5px;')
+GRID_STYLE = ('display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));'
+              'gap:18px;margin:14px 0 26px;')
 
 
-def thumb(slug, figure):
+def thumb(slug):
     """Copy one figure into the public folder as a 1200 px card image."""
-    source = os.path.join(FIGURES, figure)
+    source = os.path.join(FIGURES, f'{slug}.png')
     if not os.path.exists(source):
-        return False
+        raise SystemExit(f'missing figure: {source}')
     image = PIL.Image.open(source).convert('RGB')
     height = round(image.height * CARD_W / image.width)
     image.resize((CARD_W, height), PIL.Image.LANCZOS).save(
         os.path.join(PUBLIC, f'{slug}.png'), optimize=True)
-    return True
 
 
-def card(slug, title, blurb, module, ready):
-    """One gallery card: link and image when ready, a dashed box when not."""
-    chip = f'<span style="{CHIP_STYLE}">{module}</span>'
-    if not ready:
-        return (f'<div style="{PENDING_STYLE}">{chip}'
-                f'<div style="font-weight:600;margin-bottom:2px;">{title}</div>'
-                f'<div>In preparation</div></div>')
+def card(slug, title, chip):
+    """One gallery card: the figure, the chip and the title."""
+    tag = f'<span style="{CHIP_STYLE}">{chip}</span>'
     return (f'<a href="/docs/Example/{slug}.html" style="{CARD_STYLE}">'
             f'<img src="/example/{slug}.png" alt="{title}" '
             f'style="display:block;width:100%;">'
-            f'<span style="{CARD_TEXT}">{chip}&nbsp;&nbsp;{title}</span></a>')
+            f'<span style="{CARD_TEXT}">{tag}&nbsp;&nbsp;{title}</span></a>')
 
 
 def write_index(entries):
-    """The gallery page: every case, grouped by module."""
+    """The gallery page: every case, grouped by module and submodule."""
     lines = [
         '---',
         'title: Example',
@@ -169,25 +242,39 @@ def write_index(entries):
         'Luoyang and Henan data in the author project folder, never from the '
         'bundled sample data.',
         '',
+        'The cases follow the structure of the package: one group per module, and '
+        'inside a module one group per submodule, so every submodule of the '
+        'library carries a case of its own.',
+        '',
         'The compass, scale bar and marker shapes are not cases of their own: '
         'tune them in the [Style lab](/docs/Example/style_lab.html) and copy the '
         'constructor line into a script.',
         '',
     ]
-    for module, heading in MODULES:
+    for module, heading, submodules in MODULES:
         group = [c for c in entries if c['module'] == module]
         if not group:
             continue
         lines.append(f'## {heading}')
         lines.append('')
-        lines.append('<div style="display:grid;grid-template-columns:'
-                     'repeat(auto-fill,minmax(300px,1fr));gap:18px;'
-                     'margin:14px 0 26px;">')
-        for case in group:
-            lines.append(card(case['slug'], case['title'], case['blurb'],
-                              case['module'], case['ready']))
-        lines.append('</div>')
-        lines.append('')
+        blocks = submodules or [('', '')]
+        for sub, sub_heading in blocks:
+            if submodules:
+                chunk = [c for c in group if c['submodule'] == sub]
+            else:
+                chunk = group
+            if not chunk:
+                continue
+            if submodules:
+                lines.append(f'<p style="margin:20px 0 4px;font-size:13px;'
+                             f'letter-spacing:.04em;color:#6B7280;">{sub_heading}</p>')
+                lines.append('')
+            lines.append(f'<div style="{GRID_STYLE}">')
+            for case in chunk:
+                chip = case['submodule'] or case['module']
+                lines.append(card(case['slug'], case['title'], chip))
+            lines.append('</div>')
+            lines.append('')
     lines += [
         '---',
         '',
@@ -205,6 +292,9 @@ def write_page(case):
     script = case['script']
     with open(os.path.join(HERE, script), encoding='utf-8') as f:
         code = f.read().rstrip()
+    guide = f'/docs/UserGuide/{case["module"]}/'
+    if case['submodule']:
+        guide = f'{guide}{case["submodule"]}/'
     lines = [
         '---',
         f'title: "{case["title"]}"',
@@ -235,30 +325,27 @@ def write_page(case):
         '',
         '## Related',
         '',
-        f'[`{case["module"]}` guide](/docs/UserGuide/{case["module"]}/) · '
+        f'[`{case["module"]}` guide]({guide}) · '
         '[Style lab](/docs/Example/style_lab.html)',
         '',
     ]
-    slug = case['slug']
-    with open(os.path.join(DOCS, f'{slug}.md'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(DOCS, f'{case["slug"]}.md'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(lines))
-    print(f'wrote docs/Example/{slug}.md')
+    print(f'wrote docs/Example/{case["slug"]}.md')
 
 
 def main():
     """Render every case, then the gallery page that links them."""
     os.makedirs(PUBLIC, exist_ok=True)
     entries = []
-    for module, slug, title, blurb, data, script in CASES:
-        case = dict(module=module, slug=slug, title=title, blurb=blurb,
-                    data=data, script=script)
-        case['ready'] = bool(script) and thumb(slug, f'{slug}.png')
-        if case['ready']:
-            write_page(case)
+    for module, submodule, slug, title, blurb, data, script in CASES:
+        case = dict(module=module, submodule=submodule, slug=slug, title=title,
+                    blurb=blurb, data=data, script=script)
+        thumb(slug)
+        write_page(case)
         entries.append(case)
     write_index(entries)
-    ready = sum(1 for c in entries if c['ready'])
-    print(f'{ready} of {len(entries)} cases have a script')
+    print(f'{len(entries)} cases written')
 
 
 if __name__ == '__main__':
