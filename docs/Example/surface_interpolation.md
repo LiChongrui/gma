@@ -43,12 +43,12 @@ bnd = gio.open_vector('examples/data/luoyang.gpkg')
 # 2. Inverse distance weighting on the same window as the composite
 idw = smc.interp.idw(points, values, bounds = lst.bounds, resolution = 0.009,
                      crs = 'EPSG:4326', power = 2)
-idw_layer = gio.Dataset(data = np.asarray(idw.data)[np.newaxis], crs = lst.crs,
+idw_layer = gio.Dataset(data = idw.data[np.newaxis], crs = lst.crs,
                         geo_transform = idw.geo_transform)
 
 # 3. How far the interpolation is from the satellite grid, over the land pixels
 reference = july.to_numpy()[0]
-estimated = np.asarray(idw.data)
+estimated = idw.data
 valid = reference != lst.nodata
 rmse = np.sqrt(np.mean((estimated[valid] - reference[valid]) ** 2))
 
@@ -60,17 +60,20 @@ plt.rcParams['axes.titlesize'] = 9.5
 plt.rcParams['xtick.labelsize'] = 8
 plt.rcParams['ytick.labelsize'] = 8
 
-fig_w, fig_h = 10.2, 4.0
+fig_w, fig_h = 10.4, 4.0
 xb0, yb0, xb1, yb1 = lst.bounds
-box_w = 0.380
-box_h = box_w * fig_w / ((xb1 - xb0) / (yb1 - yb0) * fig_h)
+
+# 4.1 Panel, gap and margins in inches: the boxes keep the shape of the window
+asp = (xb1 - xb0) / (yb1 - yb0)
+box_w, gap_x, pad_l, pad_b = 3.40, 1.05, 0.45, 0.60
+box_h = box_w / asp
 
 fig = plt.figure(figsize = (fig_w, fig_h), dpi = 300)
 for i, (title, layer) in enumerate(panels):
 
     # 4.1 One panel per field
-    left, bottom = 0.055 + i * 0.475, 0.155
-    ax = fig.add_axes((left, bottom, box_w, box_h))
+    x0, y0 = pad_l + i * (box_w + gap_x), pad_b
+    ax = fig.add_axes((x0 / fig_w, y0 / fig_h, box_w / fig_w, box_h / fig_h))
 
     # 4.2 The map frame of the raster grid
     mf = plot.MapFrame(ax = ax, crs = july.crs, bounds = lst.bounds)
@@ -90,16 +93,16 @@ for i, (title, layer) in enumerate(panels):
                            linewidths = 0.7, ls = (6, (6, 6)))
     ol2 = gtl.set_outline(linewidths = 0.5)
     tk = gtl.set_ticks(lengths = 0.012, linewidths = 0.7, edgecolors = 'black')
-    lb = gtl.set_labels(decimals = 1,
-                        hide = ['right'] if i == 0 else ['left', 'right'])
+    lb = gtl.set_labels(decimals = 1)
 
-    # 4.5 Name the panel, close over its frame
-    ax.set_title(title, pad = 8)
+    # 4.5 Name the panel, clear of its top labels
+    fig.text((x0 + box_w / 2) / fig_w, (y0 + box_h + 0.10) / fig_h, title,
+             ha = 'center', fontsize = 9.5)
 
 # 5. Legend and the error of the interpolation
-lgd = ml1.add_legend(loc = (1.05, 0.10), xsize = 0.042, ysize = 0.80,
+lgd = ml1.add_legend(loc = (1.09, 0.10), xsize = 0.032, ysize = 0.80,
                      title = 'LST (℃)')
-fig.text(0.52, 0.045, f'RMSE against the satellite grid: {rmse:.2f} K',
+fig.text(0.5, (pad_b - 0.30) / fig_h, f'RMSE against the satellite grid: {rmse:.2f} K',
          ha = 'center', fontsize = 8.5, color = '#B03A2E')
 arw = inres.Composs.Arrow()
 arw_ = mf.add_appearance(arw, loc = (0.09, 0.74), size = 0.055,

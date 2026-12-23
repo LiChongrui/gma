@@ -24,13 +24,19 @@ plt.rcParams['xtick.labelsize'] = 7
 plt.rcParams['ytick.labelsize'] = 7
 
 # 3. Draw the same layer in each frame, one panel of the same box per frame
-fig = plt.figure(figsize = (11.6, 5.0), dpi = 300)
+xb0, yb0, xb1, yb1 = extent
+asp = (xb1 - xb0) / (yb1 - yb0)
+fig_w, fig_h = 12.0, 5.4
+box_w, gap_x, pad_l, pad_b = 3.20, 0.80, 0.45, 0.85
+box_h = box_w / asp
+
+fig = plt.figure(figsize = (fig_w, fig_h), dpi = 300)
 
 for i, (name, proj) in enumerate(frames):
 
     # 4. Give every panel the same box, so the three frames stay comparable
-    left, bottom = 0.045 + i * 0.320, 0.170
-    ax = fig.add_axes((left, bottom, 0.255, 0.590))
+    x0, y0 = pad_l + i * (box_w + gap_x), pad_b
+    ax = fig.add_axes((x0 / fig_w, y0 / fig_h, box_w / fig_w, box_h / fig_h))
 
     # 5. Create the map frame of this projection
     mf = plot.MapFrame(ax = ax, crs = proj, bounds = extent)
@@ -47,14 +53,15 @@ for i, (name, proj) in enumerate(frames):
                            linewidths = 0.7, ls = (6, (6, 6)))
     ol2 = gtl.set_outline(linewidths = 0.5)
     tk = gtl.set_ticks(lengths = 0.012, linewidths = 0.7, edgecolors = 'black')
-    lb = gtl.set_labels(decimals = 1, size = 7, hide = ['top', 'right'])
+    lb = gtl.set_labels(decimals = 1, size = 7)
 
     # 8. Name the frame and give the planar area each one returns
     area = bnd.to_crs(proj)[0].geom.calculate_area()
     shown = f'{area / 1e6:,.0f} km²' if proj != 'EPSG:4326' else 'in square degrees'
-    fig.text(left + 0.127, bottom + 0.615, name, ha = 'center', fontsize = 9)
-    fig.text(left + 0.127, bottom - 0.085, shown, ha = 'center', fontsize = 8.5,
-             color = '#2F3742')
+    fig.text((x0 + box_w / 2) / fig_w, (y0 + box_h + 0.10) / fig_h, name,
+             ha = 'center', fontsize = 9)
+    fig.text((x0 + box_w / 2) / fig_w, (y0 - 0.42) / fig_h, shown,
+             ha = 'center', fontsize = 8.5, color = '#2F3742')
 
 # 9. Save
 fig.savefig('examples/figures/luoyang_projections.png', bbox_inches = 'tight')

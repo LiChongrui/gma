@@ -174,11 +174,12 @@ CASES = [
      'palmer_drought.py'),
 
 
-    ('math', 'smooth', 'smooth_series', 'Smoothing a series',
-     'The same twelve monthly composites smoothed with a three-month and a '
-     'five-month running mean: what the window buys in noise, what it costs in '
-     'detail.',
-     'Twelve monthly LST composites of Luoyang.',
+    ('math', 'smooth', 'smooth_series', 'Fill, then smooth',
+     'Five months withheld from the temperature record come back by interpolation, '
+     'the twelve calendar-month means take the seasonal cycle out, and a '
+     'thirteen-month mean leaves the drift: 0.30 ℃ largest fill error, -0.5 ℃ in '
+     'the 1980s against +0.5 ℃ in the 2010s.',
+     'Monthly precipitation and temperature of Luoyang, 1981-2022.',
      'smooth_series.py'),
     ('math', 'stretch', 'stretch_compare', 'Four stretches',
      'Percentage clip, two standard deviations, histogram equalisation and the raw '

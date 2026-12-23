@@ -43,18 +43,21 @@ plt.rcParams['font.size'] = 8
 plt.rcParams['xtick.labelsize'] = 7
 plt.rcParams['ytick.labelsize'] = 7
 
-fig_w, fig_h = 11.8, 4.6
+fig_w, fig_h = 12.6, 4.2
 xb0, yb0, xb1, yb1 = red.bounds
-box_w = 0.255
-box_h = box_w * fig_w / ((xb1 - xb0) / (yb1 - yb0) * fig_h)
+
+# 5.1 Panel, gaps and margins in inches: the boxes keep the shape of the window
+asp = (xb1 - xb0) / (yb1 - yb0)
+box_w, gap_x, pad_l, pad_b = 3.00, 0.85, 0.45, 0.50
+box_h = box_w / asp
 
 fig = plt.figure(figsize = (fig_w, fig_h), dpi = 300)
 
 for i, (name, layer, cmap, vmin, vmax) in enumerate(panels):
 
     # 6. One panel per step, all of them in the same box
-    left, bottom = 0.035 + i * 0.322, 0.100
-    ax = fig.add_axes((left, bottom, box_w, box_h))
+    x0, y0 = pad_l + i * (box_w + gap_x), pad_b
+    ax = fig.add_axes((x0 / fig_w, y0 / fig_h, box_w / fig_w, box_h / fig_h))
 
     # 6.1 Create the map frame of the raster grid
     mf = plot.MapFrame(ax = ax, crs = red.crs, bounds = red.bounds)
@@ -68,14 +71,14 @@ for i, (name, layer, cmap, vmin, vmax) in enumerate(panels):
                            linewidths = 0.7, ls = (6, (6, 6)))
     ol2 = gtl.set_outline(linewidths = 0.5)
     tk = gtl.set_ticks(lengths = 0.012, linewidths = 0.7, edgecolors = 'black')
-    lb = gtl.set_labels(size = 7, hide = ['top', 'right'])
+    lb = gtl.set_labels(size = 7)
 
     # 6.4 Name the panel, close over its frame
-    fig.text(left + box_w / 2, bottom + box_h + 0.025, name,
+    fig.text((x0 + box_w / 2) / fig_w, (y0 + box_h + 0.10) / fig_h, name,
              ha = 'center', fontsize = 9)
 
 # 7. Add the legend of the NDVI, once, on the screened panel
-lgd = ml1.add_legend(loc = (1.05, 0.10), xsize = 0.045, ysize = 0.80,
+lgd = ml1.add_legend(loc = (1.09, 0.10), xsize = 0.032, ysize = 0.80,
                      title = 'NDVI')
 
 # 8. Save

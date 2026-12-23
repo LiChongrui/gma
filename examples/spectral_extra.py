@@ -27,10 +27,13 @@ plt.rcParams['font.size'] = 8
 plt.rcParams['xtick.labelsize'] = 7
 plt.rcParams['ytick.labelsize'] = 7
 
-fig_w, fig_h = 12.6, 4.0
+fig_w, fig_h = 12.6, 3.7
 xb0, yb0, xb1, yb1 = red.bounds
-box_w = 0.250
-box_h = box_w * fig_w / ((xb1 - xb0) / (yb1 - yb0) * fig_h)
+
+# 2.1 Panel, gaps and margins in inches: the boxes keep the shape of the window
+asp = (xb1 - xb0) / (yb1 - yb0)
+box_w, gap_x, pad_l, pad_b = 2.95, 1.10, 0.45, 0.50
+box_h = box_w / asp
 
 fig = plt.figure(figsize = (fig_w, fig_h), dpi = 300)
 frames = []
@@ -38,8 +41,8 @@ frames = []
 for i, (name, data, cmap, vmin, vmax) in enumerate(indices):
 
     # 3. Three panels in one row
-    left, bottom = 0.048 + i * 0.315, 0.120
-    ax = fig.add_axes((left, bottom, box_w, box_h))
+    x0, y0 = pad_l + i * (box_w + gap_x), pad_b
+    ax = fig.add_axes((x0 / fig_w, y0 / fig_h, box_w / fig_w, box_h / fig_h))
 
     # 4. Wrap the index on the grid of the composite
     layer = gio.Dataset(data = data[None], crs = red.crs,
@@ -59,12 +62,12 @@ for i, (name, data, cmap, vmin, vmax) in enumerate(indices):
                            linewidths = 0.7, ls = (6, (6, 6)))
     ol2 = gtl.set_outline(linewidths = 0.5)
     tk = gtl.set_ticks(lengths = 0.012, linewidths = 0.7, edgecolors = 'black')
-    lb = gtl.set_labels(size = 7, hide = ['top', 'right'] if i == 0 else ['top', 'right', 'left'])
+    lb = gtl.set_labels(size = 7)
 
     # 8. Name the panel and hang its colour scale beside the frame
-    fig.text(left + box_w / 2, bottom + box_h + 0.055, name,
+    fig.text((x0 + box_w / 2) / fig_w, (y0 + box_h + 0.10) / fig_h, name,
              ha = 'center', fontsize = 9)
-    lgd = ml1.add_legend(loc = (1.06, 0.10), xsize = 0.045, ysize = 0.80,
+    lgd = ml1.add_legend(loc = (1.08, 0.10), xsize = 0.030, ysize = 0.80,
                          title = '')
     frames.append(mf)
 

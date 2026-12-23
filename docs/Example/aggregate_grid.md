@@ -52,14 +52,20 @@ plt.rcParams['font.size'] = 8
 plt.rcParams['xtick.labelsize'] = 7
 plt.rcParams['ytick.labelsize'] = 7
 
-# 4. Three panels
-fig = plt.figure(figsize = (12.6, 4.6), dpi = 300)
+# 4. Three panels, sized and spaced in inches so the labels of one clear the next
+xb0, yb0, xb1, yb1 = bnd.bounds
+asp = (xb1 - xb0) / (yb1 - yb0)
+fig_w, fig_h = 12.6, 4.0
+box_w, gap_x, pad_l, pad_b = 3.00, 0.85, 0.45, 0.50
+box_h = box_w / asp
+
+fig = plt.figure(figsize = (fig_w, fig_h), dpi = 300)
 
 for i, (name, array) in enumerate(layers):
 
     # 5. Place the panel
-    left = 0.035 + i * 0.325
-    ax = fig.add_axes((left, 0.090, 0.245, 0.720))
+    x0, y0 = pad_l + i * (box_w + gap_x), pad_b
+    ax = fig.add_axes((x0 / fig_w, y0 / fig_h, box_w / fig_w, box_h / fig_h))
 
     # 6. Wrap the aggregated array in the coarse grid
     layer = gio.Dataset(data = array[None], crs = proj,
@@ -77,21 +83,22 @@ for i, (name, array) in enumerate(layers):
                            linewidths = 0.7, ls = (6, (6, 6)))
     ol2 = gtl.set_outline(linewidths = 0.5)
     tk = gtl.set_ticks(lengths = 0.012, linewidths = 0.7, edgecolors = 'black')
-    lb = gtl.set_labels(size = 7, decimals = 1, hide = ['top', 'right'])
+    lb = gtl.set_labels(size = 7, decimals = 1)
 
     # 9. Name the panel and hang its colour scale beside the frame
-    fig.text(left + 0.122, 0.835, name, ha = 'center', fontsize = 9)
-    lgd = ml1.add_legend(loc = (1.04, 0.10), xsize = 0.030, ysize = 0.80,
+    fig.text((x0 + box_w / 2) / fig_w, (y0 + box_h + 0.10) / fig_h, name,
+             ha = 'center', fontsize = 9)
+    lgd = ml1.add_legend(loc = (1.09, 0.10), xsize = 0.028, ysize = 0.80,
                          title = '')
 
     # 10. The two reference objects once, on the opening panel
     if i == 0:
         arw = inres.Composs.Arrow()
-        scl = inres.ScaleBar.Alternating(divisions = 2, decimals = 0,
-                                         numbers = 'ends', unit = 'km', pad = 0.30)
+        scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2, numbers = 'ends', decimals = 0,
+                                         unit = 'km', pad = (0.02, 0.16), height = 0.05)
         arw_ = mf.add_appearance(arw, loc = (0.07, 0.78), size = 0.045,
                                  text_prop_label = {'fontsize': 7})
-        scl_ = mf.add_appearance(scl, loc = (0.07, 0.07), size = 0.22,
+        scl_ = mf.add_appearance(scl, loc = (0.0, -0.20), size = 0.306,
                                  text_prop_label = {'fontsize': 7},
                                  text_prop_unit = {'fontsize': 7})
 

@@ -52,16 +52,16 @@ lbl = ml2.add_labels(labels = ['Han-Wei', 'Shang', 'Sui-Tang', 'Xia', 'Zhou'],
                      size = 8, color = '#3B2A12', weight = 'bold',
                      bbox = dict(facecolor = 'white', edgecolor = 'none',
                                  alpha = 0.72, pad = 1.2))
-lgd = ml1.add_legend(loc = (1.04, 0.10), xsize = 0.030, ysize = 0.52,
+lgd = ml1.add_legend(loc = (1.09, 0.10), xsize = 0.030, ysize = 0.52,
                      title = 'Elevation (m)')
 
 # 6. Compass and scale bar, inside the frame at a comparable weight
 arw = inres.Composs.Arrow()
-scl = inres.ScaleBar.Alternating(divisions = 1, numbers = 'divisions', decimals = 0,
-                                 unit = 'km', pad = 0.30)
+scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2, numbers = 'ends', decimals = 0,
+                                 unit = 'km', pad = (0.02, 0.06), height = 0.05)
 arw_ = mf.add_appearance(arw, loc = (0.075, 0.66), size = 0.05,
                          text_prop_label = {'fontsize': 8})
-scl_ = mf.add_appearance(scl, loc = (0.07, 0.08), size = 0.26,
+scl_ = mf.add_appearance(scl, loc = (0.0, -0.09), size = 0.233,
                          text_prop_label = {'fontsize': 8},
                          text_prop_unit = {'fontsize': 8})
 

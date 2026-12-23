@@ -42,8 +42,8 @@ plt.rcParams['font.size'] = 8
 plt.rcParams['xtick.labelsize'] = 7
 plt.rcParams['ytick.labelsize'] = 7
 
-fig_w, fig_h = 13.0, 4.8
-world_w, county_w = 0.58, 0.26
+fig_w, fig_h = 13.8, 4.8
+world_w, county_w = 0.560, 0.250
 world_h = world_w * fig_w / ((wx[1] - wx[0]) / (wy[1] - wy[0]) * fig_h)
 county_h = county_w * fig_w / ((cx1 - cx0) / (cy1 - cy0) * fig_h)
 
@@ -68,17 +68,17 @@ gtl = mf1.add_graticule(lon_range = [-180, -120, -60, 0, 60, 120, 180],
                         linewidths = 0.5, ls = (6, (6, 6)))
 ol2 = gtl.set_outline(linewidths = 0.5)
 tk = gtl.set_ticks(lengths = 0.008, linewidths = 0.5, edgecolors = 'black')
-lb = gtl.set_labels(size = 7, hide = ['top', 'left'])
+lb = gtl.set_labels(size = 7)
 
 # 3. The locator box, given in degrees and carried into the frame of the map
 box = [(105, 30), (120, 30), (120, 42), (105, 42), (105, 30)]
 bx, by = smc.query.coord_transform(box, in_crs = 'EPSG:4326', out_crs = robinson).T
 ax1.plot(bx, by, color = '#B03A2E', linewidth = 1.3)
-ttl1 = ax1.set_title('The built-in layers of inres', fontsize = 9, pad = 6)
+ttl1 = ax1.set_title('The built-in layers of inres', fontsize = 9, pad = 14)
 
 # 4. The box, enlarged: the prefecture of the other examples
 county_bottom = world_bottom + (world_h - county_h) / 2
-ax2 = fig.add_axes((0.660, county_bottom, county_w, county_h))
+ax2 = fig.add_axes((0.700, county_bottom, county_w, county_h))
 mf2 = plot.MapFrame(ax = ax2, crs = 'EPSG:4326', bounds = county.bounds)
 ol3 = mf2.set_border(linewidths = 1.0)
 ml6 = mf2.add_vector(county, facecolors = '#F2F0E6', edgecolors = '#495057',
@@ -88,12 +88,12 @@ gt2 = mf2.add_graticule(lon_range = [111.5, 112, 112.5], lat_range = [34, 34.5, 
                         linewidths = 0.6, ls = (6, (6, 6)))
 ol4 = gt2.set_outline(linewidths = 0.5)
 tk2 = gt2.set_ticks(lengths = 0.014, linewidths = 0.6, edgecolors = 'black')
-lb2 = gt2.set_labels(size = 7, decimals = 1, hide = ['top', 'right'])
+lb2 = gt2.set_labels(size = 7, decimals = 1)
 
 arw = inres.Composs.Arrow()
 arw_ = mf2.add_appearance(arw, loc = (0.09, 0.76), size = 0.08,
                           text_prop_label = {'fontsize': 7})
-ttl2 = ax2.set_title('Inside the box', fontsize = 9, pad = 6)
+ttl2 = ax2.set_title('Inside the box', fontsize = 9, pad = 14)
 
 # 5. Save
 fig.savefig('examples/figures/world_locator.png', bbox_inches = 'tight')

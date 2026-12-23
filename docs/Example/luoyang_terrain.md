@@ -67,18 +67,18 @@ tk = gtl.set_ticks(linewidths = 0.7, edgecolors = 'black')
 lb = gtl.set_labels(decimals = 1)
 
 # 5. Add the legend of the elevation
-lgd = ml1.add_legend(loc = (1.03, 0.22), xsize = 0.032, ysize = 0.56,
+lgd = ml1.add_legend(loc = (1.09, 0.22), xsize = 0.032, ysize = 0.56,
                      title = 'Elevation (m)')
 
 # 6. Create the north arrow and the scale bar
 arw = inres.Composs.Arrow()
-scl = inres.ScaleBar.Alternating(divisions = 1, numbers = 'divisions', decimals = 0,
-                               unit = 'km', pad = 0.30)
+scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2, numbers = 'ends', decimals = 0,
+                               unit = 'km', pad = (0.02, 0.06), height = 0.05)
 
-# 6.1 Add them to the map frame
+# 6.1 Add them to the map frame, the bar hangs under the frame and reads 50 km
 arw_ = mf.add_appearance(arw, loc = (0.10, 0.76), size = 0.05,
                          text_prop_label = {'fontsize': 8})
-scl_ = mf.add_appearance(scl, loc = (0.09, 0.07), size = 0.26,
+scl_ = mf.add_appearance(scl, loc = (0.0, -0.09), size = 0.269,
                          text_prop_label = {'fontsize': 8},
                          text_prop_unit = {'fontsize': 8})
 

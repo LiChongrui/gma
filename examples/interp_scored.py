@@ -39,7 +39,7 @@ fields, shapes = [], []
 for name, method in methods:
     result = method(points, list(heights), bounds = dem.bounds,
                     resolution = 500, crs = dem.crs)
-    data = np.asarray(result.data)
+    data = result.data
     shapes.append(data.shape)
     fields.append(gio.Dataset(data = data[np.newaxis], crs = dem.crs,
                               geo_transform = result.geo_transform))
@@ -72,10 +72,15 @@ plt.rcParams['font.size'] = 8
 plt.rcParams['xtick.labelsize'] = 6.5
 plt.rcParams['ytick.labelsize'] = 6.5
 
-fig_w, fig_h = 12.8, 9.0
+fig_w, fig_h = 10.0, 9.2
 xb0, yb0, xb1, yb1 = bnd.bounds
-box_w = 0.215
-box_h = box_w * fig_w / ((xb1 - xb0) / (yb1 - yb0) * fig_h)
+
+# 5.1 Panel, gaps and margins in inches: the map fills its axes, nothing stretches
+asp = (xb1 - xb0) / (yb1 - yb0)
+box_w, gap_x, gap_y, pad_l, pad_b = 2.55, 0.55, 0.48, 0.35, 0.32
+box_h = box_w / asp
+left_of = lambda col: pad_l + col * (box_w + gap_x)
+bottom_of = lambda row: pad_b + (2 - row) * (box_h + gap_y)
 
 fig = plt.figure(figsize = (fig_w, fig_h), dpi = 300)
 panels = [('Source DEM', truth_layer)] + list(zip([name for name, _ in methods], fields))
@@ -84,9 +89,8 @@ for i, (name, layer) in enumerate(panels):
 
     # 6. Three columns, three rows; the ninth cell is left for the table
     row, col = divmod(i, 3)
-    left = 0.045 + col * 0.335
-    bottom = 0.700 - row * 0.315
-    ax = fig.add_axes((left, bottom, 0.215, 0.250))
+    x0, y0 = left_of(col), bottom_of(row)
+    ax = fig.add_axes((x0 / fig_w, y0 / fig_h, box_w / fig_w, box_h / fig_h))
 
     # 7. The map frame of the prefecture, the field and its outline
     mf = plot.MapFrame(ax = ax, crs = dem.crs, bounds = bnd.bounds)
@@ -101,19 +105,19 @@ for i, (name, layer) in enumerate(panels):
                            linewidths = 0.7, ls = (6, (6, 6)))
     ol2 = gtl.set_outline(linewidths = 0.5)
     tk = gtl.set_ticks(lengths = 0.012, linewidths = 0.7, edgecolors = 'black')
-    lb = gtl.set_labels(size = 6.5, decimals = 1,
-                        hide = ['right'] if col < 2 else ['left', 'right'])
+    lb = gtl.set_labels(size = 6.5, decimals = 1)
 
     # 9. The name carries its own error, so the panels read without the table
     if i == 0:
         title = 'Source DEM, 200 samples'
     else:
         title = f'{name}, RMSE {scores[i - 1][1]:.0f} m'
-    fig.text(left + box_w / 2, bottom + box_h + 0.006, title, ha = 'center', fontsize = 8.5)
+    fig.text((x0 + box_w / 2) / fig_w, (y0 + box_h + 0.10) / fig_h, title,
+             ha = 'center', fontsize = 8.5)
 
     # 10. One colour scale for the whole sheet, hung in the open margin on the right
     if i == 2:
-        lgd = ml1.add_legend(loc = (1.05, 0.10), xsize = 0.028, ysize = 0.80,
+        lgd = ml1.add_legend(loc = (1.10, 0.10), xsize = 0.030, ysize = 0.80,
                              title = 'm')
 
     # 10.1 The north arrow once, on the opening panel
@@ -123,19 +127,22 @@ for i, (name, layer) in enumerate(panels):
                                  text_prop_label = {'fontsize': 6.5})
 
 # 11. The last cell: what the seven methods cost, as a table
-ax = fig.add_axes((0.715, 0.900 - box_h - 2 * (box_h + 0.075), 0.275, box_h))
+tx, ty = left_of(2) + 0.20, bottom_of(2)
+tw = fig_w - 0.30 - tx
+ax = fig.add_axes((tx / fig_w, ty / fig_h, tw / fig_w, box_h / fig_h))
 ax.axis('off')
-table = ax.table(cellText = [[f'{rmse:.0f}', f'{mae:.0f}', f'{r2:.2f}']
-                             for _, rmse, mae, r2 in scores],
-                 rowLabels = [name for name, *_ in scores],
-                 colLabels = ['RMSE', 'MAE', 'R2'],
-                 loc = 'center', cellLoc = 'right')
+table = ax.table(cellText = [[name, f'{rmse:.0f}', f'{mae:.0f}', f'{r2:.2f}']
+                             for name, rmse, mae, r2 in scores],
+                 colLabels = ['Method', 'RMSE', 'MAE', 'R2'],
+                 colWidths = [0.46, 0.18, 0.18, 0.18],
+                 loc = 'center', cellLoc = 'center')
 table.auto_set_font_size(False)
 table.set_fontsize(7)
 table.scale(1.0, 1.30)
-fig.text(0.855, 0.335, 'Error against the source DEM', ha = 'center', fontsize = 8.5)
-fig.text(0.855, 0.313, 'RMSE and MAE in metres', ha = 'center', fontsize = 7,
-         color = '#5A6673')
+fig.text((tx + tw / 2) / fig_w, (ty + box_h + 0.22) / fig_h,
+         'Error against the source DEM', ha = 'center', fontsize = 8.5)
+fig.text((tx + tw / 2) / fig_w, (ty + box_h + 0.10) / fig_h,
+         'RMSE and MAE in metres', ha = 'center', fontsize = 7, color = '#5A6673')
 
 # 12. Save
 fig.savefig('examples/figures/interp_scored.png', bbox_inches = 'tight')

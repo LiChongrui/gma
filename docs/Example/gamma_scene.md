@@ -45,10 +45,13 @@ plt.rcParams['font.size'] = 8
 plt.rcParams['xtick.labelsize'] = 7
 plt.rcParams['ytick.labelsize'] = 7
 
-fig_w, fig_h = 8.8, 5.2
+fig_w, fig_h = 10.2, 6.4
 xb0, yb0, xb1, yb1 = ref.bounds
-box_w = 0.280
-box_h = box_w * fig_w / ((xb1 - xb0) / (yb1 - yb0) * fig_h)
+
+# 2.1 Panel, gaps and margins in inches, so the labels of one panel clear the next
+asp = (xb1 - xb0) / (yb1 - yb0)
+box_w, gap_x, gap_y, pad_l, pad_b = 2.70, 0.75, 0.60, 0.40, 0.45
+box_h = box_w / asp
 
 fig = plt.figure(figsize = (fig_w, fig_h), dpi = 300)
 frames = []
@@ -57,9 +60,9 @@ for i, (name, data) in enumerate(variants):
 
     # 3. Place the panel in the three by two grid
     row, col = divmod(i, 3)
-    left = 0.040 + col * 0.315
-    bottom = 0.555 if row == 0 else 0.090
-    ax = fig.add_axes((left, bottom, box_w, box_h))
+    x0 = pad_l + col * (box_w + gap_x)
+    y0 = pad_b + (1 - row) * (box_h + gap_y)
+    ax = fig.add_axes((x0 / fig_w, y0 / fig_h, box_w / fig_w, box_h / fig_h))
 
     # 4. Wrap the corrected band on the grid of the composite
     layer = gio.Dataset(data = np.clip(data, 0, 1)[None], crs = ref.crs,
@@ -77,13 +80,13 @@ for i, (name, data) in enumerate(variants):
                            linewidths = 0.6, ls = (6, (6, 6)))
     ol2 = gtl.set_outline(linewidths = 0.5)
     tk = gtl.set_ticks(lengths = 0.012, linewidths = 0.6, edgecolors = 'black')
-    lb = gtl.set_labels(size = 7, hide = ['top', 'right'])
+    lb = gtl.set_labels(size = 7)
 
     # 7. Name the panel, and hang the grey scale once beside the closing panel
-    fig.text(left + box_w / 2, bottom + box_h + 0.025, name,
+    fig.text((x0 + box_w / 2) / fig_w, (y0 + box_h + 0.10) / fig_h, name,
              ha = 'center', fontsize = 9)
     if i == len(variants) - 1:
-        lgd = ml1.add_legend(loc = (1.06, 0.10), xsize = 0.05, ysize = 0.80,
+        lgd = ml1.add_legend(loc = (1.08, 0.10), xsize = 0.035, ysize = 0.80,
                              title = '', format = '%.1f')
     frames.append(mf)
 

@@ -92,7 +92,7 @@ The compass, scale bar and marker shapes are not cases of their own: tune them i
 <p style="margin:20px 0 4px;font-size:13px;letter-spacing:.04em;color:#6B7280;">smooth</p>
 
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin:14px 0 26px;">
-<a href="/docs/Example/smooth_series.html" style="display:block;align-self:start;border:1px solid #E3E6EC;border-radius:10px;overflow:hidden;text-decoration:none;"><img src="/example/smooth_series.png" alt="Smoothing a series" style="display:block;width:100%;"><span style="display:block;padding:10px 12px;font-size:14px;color:inherit;"><span style="display:inline-block;padding:1px 7px;border-radius:9px;background:#EEF2F7;color:#4A5568;font-size:11px;letter-spacing:.02em;">smooth</span>&nbsp;&nbsp;Smoothing a series</span></a>
+<a href="/docs/Example/smooth_series.html" style="display:block;align-self:start;border:1px solid #E3E6EC;border-radius:10px;overflow:hidden;text-decoration:none;"><img src="/example/smooth_series.png" alt="Fill, then smooth" style="display:block;width:100%;"><span style="display:block;padding:10px 12px;font-size:14px;color:inherit;"><span style="display:inline-block;padding:1px 7px;border-radius:9px;background:#EEF2F7;color:#4A5568;font-size:11px;letter-spacing:.02em;">smooth</span>&nbsp;&nbsp;Fill, then smooth</span></a>
 </div>
 
 <p style="margin:20px 0 4px;font-size:13px;letter-spacing:.04em;color:#6B7280;">stretch</p>

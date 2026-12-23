@@ -60,15 +60,15 @@ gtl = mf.add_graticule(lon_range = [111.5, 112, 112.5], lat_range = [34, 34.5, 3
                        linewidths = 0.7, ls = (6, (6, 6)))
 ol2 = gtl.set_outline(linewidths = 0.5)
 tk = gtl.set_ticks(lengths = 0.012, linewidths = 0.7, edgecolors = 'black')
-lb = gtl.set_labels(size = 7, decimals = 1, hide = ['top', 'right'])
+lb = gtl.set_labels(size = 7, decimals = 1)
 
 arw = inres.Composs.Arrow()
 arw_ = mf.add_appearance(arw, loc = (0.09, 0.72), size = 0.07,
                          text_prop_label = {'fontsize': 7})
-ttl1 = ax1.set_title('Geodesic area of the counties, km\u00b2', fontsize = 9, pad = 6)
+ttl1 = ax1.set_title('Geodesic area of the counties, km\u00b2', fontsize = 9, pad = 14)
 
 sm = plt.cm.ScalarMappable(norm = norm, cmap = cmap)
-cbar = fig.colorbar(sm, ax = ax1, fraction = 0.030, pad = 0.015)
+cbar = fig.colorbar(sm, ax = ax1, fraction = 0.030, pad = 0.055)
 
 # 6. The distance matrix of the seven stations
 ax2 = fig.add_axes((0.570, 0.190, 0.300, 0.620))

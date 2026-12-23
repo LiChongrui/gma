@@ -59,15 +59,23 @@ plt.rcParams['font.size'] = 8
 plt.rcParams['xtick.labelsize'] = 7
 plt.rcParams['ytick.labelsize'] = 7
 
-fig = plt.figure(figsize = (13.4, 8.8), dpi = 300)
+fig_w, fig_h = 13.6, 8.6
+xb0, yb0, xb1, yb1 = extent
+
+# 4.1 Panel, gaps and margins in inches: the boxes keep the shape of the window
+asp = (xb1 - xb0) / (yb1 - yb0)
+box_w, gap_x, gap_y, pad_l, pad_b = 3.30, 0.95, 0.62, 0.45, 0.50
+box_h = box_w / asp
+
+fig = plt.figure(figsize = (fig_w, fig_h), dpi = 300)
 
 for i, (name, layer, cmap, vmin, vmax) in enumerate(panels):
 
     # 5. Place the panel in the grid: three columns, two rows, equal gutters
     row, col = divmod(i, 3)
-    left = 0.040 + col * 0.315
-    bottom = 0.505 if row == 0 else 0.075
-    ax = fig.add_axes((left, bottom, 0.235, 0.360))
+    x0 = pad_l + col * (box_w + gap_x)
+    y0 = pad_b + (1 - row) * (box_h + gap_y)
+    ax = fig.add_axes((x0 / fig_w, y0 / fig_h, box_w / fig_w, box_h / fig_h))
 
     # 6. Create the map frame of the Albers CRS, zoomed to the prefecture
     mf = plot.MapFrame(ax = ax, crs = proj, bounds = extent)
@@ -84,21 +92,24 @@ for i, (name, layer, cmap, vmin, vmax) in enumerate(panels):
                            linewidths = 0.7, ls = (6, (6, 6)))
     ol2 = gtl.set_outline(linewidths = 0.5)
     tk = gtl.set_ticks(lengths = 0.012, linewidths = 0.7, edgecolors = 'black')
-    lb = gtl.set_labels(size = 7, decimals = 1, hide = ['top', 'right'])
+    lb = gtl.set_labels(size = 7, decimals = 1)
 
     # 9. Name the panel and hang its colour scale beside the frame
-    fig.text(left + 0.118, bottom + 0.372, name, ha = 'center', fontsize = 9)
-    lgd = ml1.add_legend(loc = (1.03, 0.10), xsize = 0.030, ysize = 0.80,
+    fig.text((x0 + box_w / 2) / fig_w, (y0 + box_h + 0.10) / fig_h, name,
+             ha = 'center', fontsize = 9)
+    lgd = ml1.add_legend(loc = (1.09, 0.10), xsize = 0.028, ysize = 0.80,
                          title = '')
 
-    # 10. The two reference objects once, on the opening panel
+    # 10. The compass on the opening panel, the scale bar under the closing row
     if i == 0:
         arw = inres.Composs.Arrow()
-        scl = inres.ScaleBar.Alternating(divisions = 2, decimals = 0,
-                                         numbers = 'ends', unit = 'km', pad = 0.30)
         arw_ = mf.add_appearance(arw, loc = (0.07, 0.78), size = 0.045,
                                  text_prop_label = {'fontsize': 7})
-        scl_ = mf.add_appearance(scl, loc = (0.07, 0.07), size = 0.22,
+
+    if i == 3:
+        scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2, numbers = 'ends', decimals = 0,
+                                         unit = 'km', pad = (0.02, 0.16), height = 0.05)
+        scl_ = mf.add_appearance(scl, loc = (0.0, -0.18), size = 0.306,
                                  text_prop_label = {'fontsize': 7},
                                  text_prop_unit = {'fontsize': 7})
 

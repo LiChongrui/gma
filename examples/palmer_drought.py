@@ -15,14 +15,14 @@ import numpy as np
 raw = np.loadtxt('examples/data/luoyang_climate.csv', delimiter = ',', skiprows = 2)
 year, month = raw[:, 0].astype(int), raw[:, 1].astype(int)
 pre, tem = raw[:, 2], raw[:, 3]
-pet = np.asarray(climet.et0.Thornthwaite(tem, lat = 34.62, start_year = 1981))
+pet = climet.et0.Thornthwaite(tem, lat = 34.62, start_year = 1981)
 x = year + (month - 1) / 12.0
 
 # 1. The four Palmer fields of one water balance, and SPEI on the same rain
 palmer = climet.index.Palmers(pre, pet, awc = 100)
-spei12 = np.asarray(climet.index.SPEI(pre, pet, scale = 12))
+spei12 = climet.index.SPEI(pre, pet, scale = 12)
 both = np.isfinite(palmer.PDSI) & np.isfinite(spei12)
-corr = float(np.asarray(math.evaluation.corrcoef(palmer.PDSI[both], spei12[both])).ravel()[0])
+corr = math.evaluation.corrcoef(palmer.PDSI[both], spei12[both]).value
 
 # 2. Three stacked panels on one time axis
 plt.rcParams['font.size'] = 8

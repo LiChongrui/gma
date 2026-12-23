@@ -59,7 +59,7 @@ gtl = mf.add_graticule(lon_range = [111.5, 112, 112.5],
 ol2 = gtl.set_outline(linewidths = 0.5)
 tk = gtl.set_ticks(linewidths = 0.7, edgecolors = 'black')
 lb = gtl.set_labels(decimals = 1, size = 8)
-lgd = ml1.add_legend(loc = (1.06, 0.18), xsize = 0.028, ysize = 0.52,
+lgd = ml1.add_legend(loc = (1.09, 0.18), xsize = 0.028, ysize = 0.52,
                      title = 'Elevation (m)')
 arw = inres.Composs.Arrow()
 arw_ = mf.add_appearance(arw, loc = (0.10, 0.76), size = 0.05,

@@ -83,11 +83,11 @@ lgd = ax.legend(handles = handles, loc = 'upper left', bbox_to_anchor = (1.02, 0
 
 # 6. The compass and the scale bar
 arw = inres.Composs.Arrow()
-scl = inres.ScaleBar.Alternating(divisions = 1, numbers = 'divisions', decimals = 0,
-                               unit = 'km', pad = 0.30)
+scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2, numbers = 'ends', decimals = 0,
+                               unit = 'km', pad = (0.02, 0.06), height = 0.05)
 arw_ = mf.add_appearance(arw, loc = (0.09, 0.74), size = 0.05,
                          text_prop_label = {'fontsize': 8})
-scl_ = mf.add_appearance(scl, loc = (0.07, 0.065), size = 0.26,
+scl_ = mf.add_appearance(scl, loc = (0.0, -0.09), size = 0.273,
                          text_prop_label = {'fontsize': 8},
                          text_prop_unit = {'fontsize': 8})
 

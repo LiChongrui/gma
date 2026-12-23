@@ -35,18 +35,18 @@ tk = gtl.set_ticks(linewidths = 0.7, edgecolors = 'black')
 lb = gtl.set_labels()
 
 # 4. Add the legend of the band
-lgd = ml1.add_legend(loc = (1.05, 0.22), xsize = 0.036, ysize = 0.56,
+lgd = ml1.add_legend(loc = (1.09, 0.22), xsize = 0.036, ysize = 0.56,
                      title = 'Counts')
 
 # 5. Create the north arrow and the scale bar
 arw = inres.Composs.Arrow()
-scl = inres.ScaleBar.Alternating(divisions = 1, numbers = 'divisions', decimals = 0,
-                               unit = 'km', pad = 0.30)
+scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2, numbers = 'ends', decimals = 0,
+                               unit = 'km', pad = (0.02, 0.06), height = 0.05)
 
-# 5.1 Add them to the map frame
+# 5.1 Add them to the map frame, the bar hangs under the frame
 arw_ = mf.add_appearance(arw, loc = (0.10, 0.76), size = 0.05,
                          text_prop_label = {'fontsize': 8})
-scl_ = mf.add_appearance(scl, loc = (0.06, 0.08), size = 0.26,
+scl_ = mf.add_appearance(scl, loc = (0.0, -0.09), size = 0.241,
                          text_prop_label = {'fontsize': 8},
                          text_prop_unit = {'fontsize': 8})
 
