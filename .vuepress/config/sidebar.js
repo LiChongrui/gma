@@ -388,7 +388,9 @@ module.exports = {
             text: 'Cases',
             collapsable: false,
             children: [
+                'open_any',
                 'raster_frame',
+                'file_surgery',
                 'luoyang_terrain',
                 'terrain_derivatives',
                 'county_relief',

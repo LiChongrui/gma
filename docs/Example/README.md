@@ -3,7 +3,7 @@ title: Example
 date: 2026-12-23
 ---
 
-Each case is a complete script together with the figure it draws: run the file once and the same image comes back. Everything is drawn from Luoyang and Henan data in the author project folder, never from the bundled sample data.
+Each case is a complete script together with what one run puts out: the figure it draws, or for the two cases that only read and write, the numbers it prints. Run the file once and the same result comes back. Everything is drawn from Luoyang and Henan data in the author project folder, never from the bundled sample data.
 
 The cases follow the structure of the package: one group per module, and inside a module one group per submodule, so every submodule of the library carries a case of its own.
 
@@ -12,12 +12,22 @@ The compass, scale bar and marker shapes are not cases of their own: tune them i
 ## gio · reading and checking data
 
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin:14px 0 26px;">
+<a href="/docs/Example/open_any.html" style="display:block;align-self:start;border:1px solid #E3E6EC;border-radius:10px;overflow:hidden;text-decoration:none;"><span style="display:block;min-height:170px;box-sizing:border-box;padding:14px 14px 12px;background:#F6F8FA;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:1.7;color:#3B4252;white-space:pre;overflow:hidden;border-bottom:1px solid #E3E6EC;">luoyang.gpkg          GPKG - Vector     layers 1  datasets []
+modis_red_raw.tif     GTiff - Raster    layers 0  datasets ['modis_red_raw']
+luoyang_climate.csv   CSV - Vector      layers 1  datasets []
+boundary   1 feature, 5 fields, WGS 84
+red stack  (3, 197, 251), Float32, cell 0.0084 deg
+round trip same values True, corner drift 1.3e-12 m</span><span style="display:block;padding:10px 12px;font-size:14px;color:inherit;"><span style="display:inline-block;padding:1px 7px;border-radius:9px;background:#EEF2F7;color:#4A5568;font-size:11px;letter-spacing:.02em;">gio</span>&nbsp;&nbsp;One call for any file</span></a>
 <a href="/docs/Example/raster_frame.html" style="display:block;align-self:start;border:1px solid #E3E6EC;border-radius:10px;overflow:hidden;text-decoration:none;"><img src="/example/raster_frame.png" alt="A raster in a frame" style="display:block;width:100%;"><span style="display:block;padding:10px 12px;font-size:14px;color:inherit;"><span style="display:inline-block;padding:1px 7px;border-radius:9px;background:#EEF2F7;color:#4A5568;font-size:11px;letter-spacing:.02em;">gio</span>&nbsp;&nbsp;A raster in a frame</span></a>
 </div>
 
 ## etools · terrain and raster maths
 
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin:14px 0 26px;">
+<a href="/docs/Example/file_surgery.html" style="display:block;align-self:start;border:1px solid #E3E6EC;border-radius:10px;overflow:hidden;text-decoration:none;"><span style="display:block;min-height:170px;box-sizing:border-box;padding:14px 14px 12px;background:#F6F8FA;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:1.7;color:#3B4252;white-space:pre;overflow:hidden;border-bottom:1px solid #E3E6EC;">warped     (3, 732, 779), cell 250 m, sheet 195 x 183 km, Albers_Conic_Equal_Area
+merged     15 features, 34 fields, WGS 84
+features   1 + 14 = 15, same as the parts True
+square     250.0 x 250.0 m, difference 0.0e+00 m</span><span style="display:block;padding:10px 12px;font-size:14px;color:inherit;"><span style="display:inline-block;padding:1px 7px;border-radius:9px;background:#EEF2F7;color:#4A5568;font-size:11px;letter-spacing:.02em;">etools</span>&nbsp;&nbsp;Two layers rebuilt</span></a>
 <a href="/docs/Example/luoyang_terrain.html" style="display:block;align-self:start;border:1px solid #E3E6EC;border-radius:10px;overflow:hidden;text-decoration:none;"><img src="/example/luoyang_terrain.png" alt="Luoyang relief" style="display:block;width:100%;"><span style="display:block;padding:10px 12px;font-size:14px;color:inherit;"><span style="display:inline-block;padding:1px 7px;border-radius:9px;background:#EEF2F7;color:#4A5568;font-size:11px;letter-spacing:.02em;">etools</span>&nbsp;&nbsp;Luoyang relief</span></a>
 <a href="/docs/Example/terrain_derivatives.html" style="display:block;align-self:start;border:1px solid #E3E6EC;border-radius:10px;overflow:hidden;text-decoration:none;"><img src="/example/terrain_derivatives.png" alt="Terrain toolbox" style="display:block;width:100%;"><span style="display:block;padding:10px 12px;font-size:14px;color:inherit;"><span style="display:inline-block;padding:1px 7px;border-radius:9px;background:#EEF2F7;color:#4A5568;font-size:11px;letter-spacing:.02em;">etools</span>&nbsp;&nbsp;Terrain toolbox</span></a>
 <a href="/docs/Example/county_relief.html" style="display:block;align-self:start;border:1px solid #E3E6EC;border-radius:10px;overflow:hidden;text-decoration:none;"><img src="/example/county_relief.png" alt="Relief by county" style="display:block;width:100%;"><span style="display:block;padding:10px 12px;font-size:14px;color:inherit;"><span style="display:inline-block;padding:1px 7px;border-radius:9px;background:#EEF2F7;color:#4A5568;font-size:11px;letter-spacing:.02em;">etools</span>&nbsp;&nbsp;Relief by county</span></a>

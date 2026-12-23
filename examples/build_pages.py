@@ -2,7 +2,9 @@
 
 Every case is one row: the module, the submodule it demonstrates, the script
 that draws it. Each row gets a full page and a card image, so the gallery and
-the pages never drift apart from the scripts.
+the pages never drift apart from the scripts. Two cases open files and print
+what they found instead of drawing, and carry their terminal output in place of
+a figure.
 
 Run: python examples/build_pages.py
 Out: docs/Example/README.md
@@ -49,6 +51,15 @@ MODULES = [
 
 # module, submodule ('' when the module is flat), slug, title, blurb, data, script
 CASES = [
+    ('gio', '', 'open_any', 'One call for any file',
+     'The same call opens the vector file, the raster and the table, and the '
+     'driver it reports back says which one was read. Then the raster leaves as '
+     'xarray and returns with its corners still in place to 1e-12 m. Printed, '
+     'not drawn.',
+     'Luoyang prefecture outline, MYD09A1 2022 8-day reflectance stack, MERRA-2 '
+     'monthly temperature.',
+     'open_any.py'),
+
     ('gio', '', 'raster_frame', 'A raster in a frame',
      'Open one band of a reflectance stack and draw it: border, graticule with '
      'ticks and labels, a legend outside the frame, a compass and a scale bar of '
@@ -57,6 +68,14 @@ CASES = [
      'MYD09A1 2022 8-day reflectance stack over Luoyang, band 1.',
      'raster_frame.py'),
 
+    ('etools', '', 'file_surgery', 'Two layers rebuilt',
+     'The reflectance stack warped onto the local Albers grid at 250 m cells, '
+     'the fourteen counties appended under the prefecture outline, and both '
+     'results measured on the spot: 15 features out of 1 + 14, square cells to '
+     'the last digit. Nothing is written to disk.',
+     'MYD09A1 2022 8-day reflectance stack, Luoyang prefecture and county '
+     'outlines.',
+     'file_surgery.py'),
     ('etools', '', 'luoyang_terrain', 'Luoyang relief',
      'The prefecture DEM tinted by elevation in a projection built for Luoyang, '
      'with the boundary on top, a five-step graticule, and the compass, scale bar '
@@ -244,12 +263,36 @@ CARD_TEXT = 'display:block;padding:10px 12px;font-size:14px;color:inherit;'
 CHIP_STYLE = ('display:inline-block;padding:1px 7px;border-radius:9px;'
               'background:#EEF2F7;color:#4A5568;font-size:11px;'
               'letter-spacing:.02em;')
+TERM_STYLE = ('display:block;min-height:170px;box-sizing:border-box;'
+              'padding:14px 14px 12px;background:#F6F8FA;'
+              'font-family:ui-monospace,SFMono-Regular,Menlo,monospace;'
+              'font-size:11px;line-height:1.7;color:#3B4252;white-space:pre;'
+              'overflow:hidden;border-bottom:1px solid #E3E6EC;')
 GRID_STYLE = ('display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));'
               'gap:18px;margin:14px 0 26px;')
+
+# slug of a case that prints instead of drawing: what one run puts on screen
+OUTPUTS = {
+    'open_any': (
+        "luoyang.gpkg          GPKG - Vector     layers 1  datasets []\n"
+        "modis_red_raw.tif     GTiff - Raster    layers 0  datasets ['modis_red_raw']\n"
+        "luoyang_climate.csv   CSV - Vector      layers 1  datasets []\n"
+        "boundary   1 feature, 5 fields, WGS 84\n"
+        "red stack  (3, 197, 251), Float32, cell 0.0084 deg\n"
+        "round trip same values True, corner drift 1.3e-12 m"),
+    'file_surgery': (
+        "warped     (3, 732, 779), cell 250 m, sheet 195 x 183 km, "
+        "Albers_Conic_Equal_Area\n"
+        "merged     15 features, 34 fields, WGS 84\n"
+        "features   1 + 14 = 15, same as the parts True\n"
+        "square     250.0 x 250.0 m, difference 0.0e+00 m"),
+}
 
 
 def thumb(slug):
     """Copy one figure into the public folder as a 1200 px card image."""
+    if slug in OUTPUTS:
+        return
     source = os.path.join(FIGURES, f'{slug}.png')
     if not os.path.exists(source):
         raise SystemExit(f'missing figure: {source}')
@@ -260,11 +303,15 @@ def thumb(slug):
 
 
 def card(slug, title, chip):
-    """One gallery card: the figure, the chip and the title."""
+    """One gallery card: the figure or the terminal output, the chip, the title."""
     tag = f'<span style="{CHIP_STYLE}">{chip}</span>'
+    if slug in OUTPUTS:
+        head = f'<span style="{TERM_STYLE}">{OUTPUTS[slug]}</span>'
+    else:
+        head = (f'<img src="/example/{slug}.png" alt="{title}" '
+                'style="display:block;width:100%;">')
     return (f'<a href="/docs/Example/{slug}.html" style="{CARD_STYLE}">'
-            f'<img src="/example/{slug}.png" alt="{title}" '
-            f'style="display:block;width:100%;">'
+            f'{head}'
             f'<span style="{CARD_TEXT}">{tag}&nbsp;&nbsp;{title}</span></a>')
 
 
@@ -276,8 +323,10 @@ def write_index(entries):
         f'date: {TODAY}',
         '---',
         '',
-        'Each case is a complete script together with the figure it draws: run '
-        'the file once and the same image comes back. Everything is drawn from '
+        'Each case is a complete script together with what one run puts out: the '
+        'figure it draws, or for the two cases that only read and write, the '
+        'numbers it prints. Run the file once and the same result comes back. '
+        'Everything is drawn from ' 
         'Luoyang and Henan data in the author project folder, never from the '
         'bundled sample data.',
         '',
@@ -334,6 +383,12 @@ def write_page(case):
     guide = f'/docs/UserGuide/{case["module"]}/'
     if case['submodule']:
         guide = f'{guide}{case["submodule"]}/'
+    if case['slug'] in OUTPUTS:
+        head = ['## Output', '', '```text', OUTPUTS[case['slug']], '```', '']
+    else:
+        head = [f'<img src="/example/{case["slug"]}.png" alt="{case["title"]}"',
+                '     style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">',
+                '']
     lines = [
         '---',
         f'title: "{case["title"]}"',
@@ -342,9 +397,7 @@ def write_page(case):
         '',
         case['blurb'],
         '',
-        f'<img src="/example/{case["slug"]}.png" alt="{case["title"]}"',
-        '     style="width:100%;border:1px solid #E3E6EC;border-radius:8px;">',
-        '',
+        *head,
         '## Data',
         '',
         case['data'] + ' Prepared by `examples/prepare_data.py`; the script reads '
