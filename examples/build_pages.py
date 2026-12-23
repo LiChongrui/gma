@@ -118,12 +118,13 @@ CASES = [
      'spectral_extra.py'),
 
 
-    ('crs', '', 'luoyang_projections', 'Three projections',
-     'The same boundary in a geographic, a Web Mercator and a Tissot-corrected '
-     'Albers frame: what the choice does to area and shape, measured rather than '
-     'asserted.',
-     'Luoyang prefecture outline.',
-     'luoyang_projections.py'),
+    ('crs', '', 'world_projections', 'Three projections',
+     'One world in a geographic, a Web Mercator and a Robinson frame. Every panel '
+     'keeps the true shape of its frame, so the stretch Mercator puts on the high '
+     'latitudes shows in the panel itself, and the kilometres the same latitudes '
+     'cost are counted under the row.',
+     'Built-in natural earth layers of gma; no data of its own.',
+     'world_projections.py'),
     ('crs', '', 'distance_cost', 'Distance in a wrong frame',
      'The same station pairs measured in degrees, in Web Mercator and on the '
      'ellipsoid, with the Mercator error drawn against latitude: roughly a fifth '

@@ -405,7 +405,7 @@ module.exports = {
                 'luoyang_ndvi',
                 'spectral_suite',
                 'spectral_extra',
-                'luoyang_projections',
+                'world_projections',
                 'distance_cost',
                 'zonal_statistics',
                 'surface_interpolation',

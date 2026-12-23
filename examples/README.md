@@ -19,7 +19,7 @@ the file that draws the figure. Keep them runnable one by one, no shared state.
 | `county_relief.py` | `docs/Example/county_relief.md` |
 | `terrain_profile.py` | `docs/Example/terrain_profile.md` |
 | `luoyang_ndvi.py` | `docs/Example/luoyang_ndvi.md` |
-| `luoyang_projections.py` | `docs/Example/luoyang_projections.md` |
+| `world_projections.py` | `docs/Example/world_projections.md` |
 | `distance_cost.py` | `docs/Example/distance_cost.md` |
 | `surface_interpolation.py` | `docs/Example/surface_interpolation.md` |
 | `zonal_statistics.py` | `docs/Example/zonal_statistics.md` |
