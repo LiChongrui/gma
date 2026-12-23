@@ -4,9 +4,10 @@ The profile is one row of the prepared DEM, so it runs in the projected
 coordinates of the raster: every cell is a fixed step of the grid.
 """
 
-from gma import gio, smc
+from gma import gio
 from gma.carto import plot, inres
 
+import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -27,12 +28,8 @@ cellsize = dem.geo_transform[1] / 1000
 distance = np.arange(grid.shape[1]) * cellsize
 profile = grid[row]
 
-# 0.2 The latitude of that row, for the dashed line on the map
+# 0.2 The northing of that row, for the dashed line on the map
 row_y = dem.bounds[3] + (row + 0.5) * dem.geo_transform[5]
-lon0, lat0 = smc.query.coord_transform([(dem.bounds[0], row_y)], in_crs = dem.crs,
-                                       out_crs = 'EPSG:4326')[0]
-lon1, lat1 = smc.query.coord_transform([(dem.bounds[2], row_y)], in_crs = dem.crs,
-                                       out_crs = 'EPSG:4326')[0]
 
 # 1. The lowest point of the transect is the valley floor
 low = np.argmin(profile)
@@ -42,15 +39,16 @@ fig = plt.figure(figsize = (8.6, 7.2), dpi = 300)
 ax_map = fig.add_axes((0.05, 0.365, 0.62, 0.581))
 ax_prf = fig.add_axes((0.05, 0.060, 0.90, 0.240))
 
-# 2.1 The map panel
-mf = plot.MapFrame(ax = ax_map, bounds = bnd.bounds)
+# 2.1 The map panel, in the projected frame of the prepared DEM
+mf = plot.MapFrame(ax = ax_map, crs = dem.crs, bounds = bnd.bounds)
+xmin, xmax = mf.bounds[0], mf.bounds[2]
 ol1 = mf.set_border(linewidths = 0.9)
 ml1 = mf.add_raster(dem, cmap = 'YlOrBr')
 ml2 = mf.add_vector(bnd, facecolors = 'none',
                     edgecolors = '#2F3742', linewidths = 0.9)
 
-# 2.2 The transect itself, drawn at the latitude the row is taken from
-line = ax_map.plot([bnd.bounds[0], bnd.bounds[2]], [lat0, lat1], color = '#B03A2E',
+# 2.2 The transect itself, drawn across the frame at the northing of that row
+line = ax_map.plot([xmin, xmax], [row_y, row_y], color = '#B03A2E',
                    linewidth = 1.4, ls = (0, (7, 3)))
 
 gtl = mf.add_graticule(lon_range = [111.5, 112, 112.5],
@@ -61,9 +59,18 @@ tk = gtl.set_ticks(linewidths = 0.7, edgecolors = 'black')
 lb = gtl.set_labels(decimals = 1, size = 8)
 lgd = ml1.add_legend(loc = (1.09, 0.18), xsize = 0.028, ysize = 0.52,
                      title = 'Elevation (m)')
+# 2.2 The compass and the scale bar, inside the neatline
+halo = [pe.withStroke(linewidth = 1.6, foreground = 'white')]
 arw = inres.Composs.Arrow()
+scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2,
+                                 numbers = 'ends', decimals = 0,
+                                 unit = 'km', pad = (0.02, 0.06), height = 0.05)
+
 arw_ = mf.add_appearance(arw, loc = (0.10, 0.76), size = 0.05,
-                         text_prop_label = {'fontsize': 8})
+                         text_prop_label = {'fontsize': 8, 'path_effects': halo})
+scl_ = mf.add_appearance(scl, loc = (0.085, 0.09), size = 0.2702,
+                         text_prop_label = {'fontsize': 8, 'path_effects': halo},
+                         text_prop_unit = {'fontsize': 8, 'path_effects': halo})
 
 # 2.3 The profile panel
 ax_prf.fill_between(distance, profile.min() - 40, profile, color = '#E6C79C',

@@ -4,9 +4,10 @@ Every index in `rsvi.index` takes plain arrays, so the same red, green and near
 infrared bands drive all four panels.
 """
 
-from gma import gio, rsvi
+from gma import crs, gio, rsvi, smc
 from gma.carto import plot, inres
 
+import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 
 # 0. The three bands of the August composite, all in raw counts
@@ -15,6 +16,12 @@ red = ref.to_numpy()[0].astype('float32')
 green = gio.open_raster('examples/data/modis_green_raw.tif').to_numpy()[0].astype('float32')
 nir = gio.open_raster('examples/data/modis_nir_raw.tif').to_numpy()[0].astype('float32')
 bnd = gio.open_vector('examples/data/luoyang.gpkg')
+
+# 0.1 The local Albers projection of Luoyang, so that the scale bar reads in kilometres
+albers = crs.ProjMethods.AlbersConicEqualArea(longitude_of_center = 112,
+                                              standard_parallel_1 = 33,
+                                              standard_parallel_2 = 35)
+proj = crs.ProjectedCoordinateSystem(proj_method = albers)
 
 # 1. One call per index, no parameter beyond the bands it needs
 indices = [('NDVI', rsvi.index.NDVI(red, nir), 'RdYlGn', -0.2, 0.9),
@@ -27,12 +34,15 @@ plt.rcParams['font.size'] = 8
 plt.rcParams['xtick.labelsize'] = 7
 plt.rcParams['ytick.labelsize'] = 7
 
-fig_w, fig_h = 9.6, 6.2
+fig_w, fig_h = 9.6, 6.6
 xb0, yb0, xb1, yb1 = ref.bounds
 
 # 2.1 Panel, gaps and margins in inches: the boxes keep the shape of the window
-asp = (xb1 - xb0) / (yb1 - yb0)
-box_w, gap_x, gap_y, pad_l, pad_b = 2.95, 0.82, 0.46, 0.45, 0.50
+corners = smc.query.coord_transform([(xb0, yb0), (xb1, yb0), (xb1, yb1), (xb0, yb1)],
+                                    in_crs = 'EPSG:4326', out_crs = proj)
+east, north = corners[:, 0], corners[:, 1]
+asp = (east.max() - east.min()) / (north.max() - north.min())
+box_w, gap_x, gap_y, pad_l, pad_b = 2.95, 0.82, 0.38, 0.45, 0.50
 box_h = box_w / asp
 
 fig = plt.figure(figsize = (fig_w, fig_h), dpi = 300)
@@ -51,7 +61,7 @@ for i, (name, data, cmap, vmin, vmax) in enumerate(indices):
                         geo_transform = ref.geo_transform)
 
     # 5. Create the map frame of that grid
-    mf = plot.MapFrame(ax = ax, crs = ref.crs, bounds = ref.bounds)
+    mf = plot.MapFrame(ax = ax, crs = proj, bounds = ref.bounds)
     ol1 = mf.set_border(linewidths = 1.0)
     ml1 = mf.add_raster(layer, cmap = cmap, vmin = vmin, vmax = vmax)
 
@@ -73,10 +83,21 @@ for i, (name, data, cmap, vmin, vmax) in enumerate(indices):
                          title = '')
     frames.append(mf)
 
-# 9. The compass once, on the opening panel; a degree frame carries no km scale
+# 9. The compass and the scale bar once, on the opening panel
+halo = [pe.withStroke(linewidth = 1.6, foreground = 'white')]
 arw = inres.Composs.Arrow()
-arw_ = frames[0].add_appearance(arw, loc = (0.08, 0.78), size = 0.10,
-                                text_prop_label = {'fontsize': 7})
+scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2,
+                                 numbers = 'ends', decimals = 0,
+                                 unit = 'km', pad = (0.02, 0.06), height = 0.05)
+
+arw_ = frames[0].add_appearance(arw, loc = (0.09, 0.70), size = 0.081,
+                                text_prop_label = {'fontsize': 7,
+                                                   'path_effects': halo})
+scl_ = frames[0].add_appearance(scl, loc = (0.085, 0.09), size = 0.2415,
+                                text_prop_label = {'fontsize': 7,
+                                                   'path_effects': halo},
+                                text_prop_unit = {'fontsize': 7,
+                                                  'path_effects': halo})
 
 # 10. Save
 fig.savefig('examples/figures/spectral_suite.png', bbox_inches = 'tight')

@@ -4,15 +4,22 @@ The stations only give seven numbers, `smc.interp.idw` spreads them over the
 prefecture, and the result is compared with the satellite grid it came from.
 """
 
-from gma import gio, smc
+from gma import crs, gio, smc
 from gma.carto import plot, inres
 
+import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 import numpy as np
 
 # 0. The July composite and the station list
 lst = gio.open_raster('examples/data/luoyang_lst.tif')
 station = gio.open_vector('examples/data/luoyang_stations.gpkg')
+
+# 0.1 The local Albers projection of Luoyang, so that the scale bar reads in kilometres
+albers = crs.ProjMethods.AlbersConicEqualArea(longitude_of_center = 112,
+                                              standard_parallel_1 = 33,
+                                              standard_parallel_2 = 35)
+proj = crs.ProjectedCoordinateSystem(proj_method = albers)
 
 band = 9
 
@@ -43,11 +50,14 @@ plt.rcParams['axes.titlesize'] = 9.5
 plt.rcParams['xtick.labelsize'] = 8
 plt.rcParams['ytick.labelsize'] = 8
 
-fig_w, fig_h = 10.4, 4.0
+fig_w, fig_h = 10.4, 4.3
 xb0, yb0, xb1, yb1 = lst.bounds
 
 # 4.1 Panel, gap and margins in inches: the boxes keep the shape of the window
-asp = (xb1 - xb0) / (yb1 - yb0)
+corners = smc.query.coord_transform([(xb0, yb0), (xb1, yb0), (xb1, yb1), (xb0, yb1)],
+                                    in_crs = 'EPSG:4326', out_crs = proj)
+east, north = corners[:, 0], corners[:, 1]
+asp = (east.max() - east.min()) / (north.max() - north.min())
 box_w, gap_x, pad_l, pad_b = 3.40, 0.75, 0.45, 0.60
 box_h = box_w / asp
 
@@ -59,7 +69,7 @@ for i, (title, layer) in enumerate(panels):
     ax = fig.add_axes((x0 / fig_w, y0 / fig_h, box_w / fig_w, box_h / fig_h))
 
     # 4.2 The map frame of the raster grid
-    mf = plot.MapFrame(ax = ax, crs = july.crs, bounds = lst.bounds)
+    mf = plot.MapFrame(ax = ax, crs = proj, bounds = lst.bounds)
     ol1 = mf.set_border(linewidths = 1.0)
     ml1 = mf.add_raster(layer, cmap = 'YlOrRd', vmin = 25, vmax = 38)
     ml2 = mf.add_vector(bnd, facecolors = 'none', edgecolors = '#2F3742',
@@ -82,14 +92,23 @@ for i, (title, layer) in enumerate(panels):
     fig.text((x0 + box_w / 2) / fig_w, (y0 + box_h + 0.10) / fig_h, title,
              ha = 'center', fontsize = 9.5)
 
-# 5. Legend and the error of the interpolation
+# 5. Legend, the error of the interpolation, and the scale bar
 lgd = ml1.add_legend(loc = (1.09, 0.10), xsize = 0.032, ysize = 0.80,
                      title = 'LST (℃)')
 fig.text(0.5, (pad_b - 0.30) / fig_h, f'RMSE against the satellite grid: {rmse:.2f} K',
          ha = 'center', fontsize = 8.5, color = '#B03A2E')
+
+halo = [pe.withStroke(linewidth = 1.6, foreground = 'white')]
 arw = inres.Composs.Arrow()
-arw_ = mf.add_appearance(arw, loc = (0.09, 0.74), size = 0.055,
-                         text_prop_label = {'fontsize': 8})
+scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2,
+                                 numbers = 'ends', decimals = 0,
+                                 unit = 'km', pad = (0.02, 0.06), height = 0.05)
+
+arw_ = mf.add_appearance(arw, loc = (0.09, 0.72), size = 0.07,
+                         text_prop_label = {'fontsize': 8, 'path_effects': halo})
+scl_ = mf.add_appearance(scl, loc = (0.085, 0.09), size = 0.2685,
+                         text_prop_label = {'fontsize': 8, 'path_effects': halo},
+                         text_prop_unit = {'fontsize': 8, 'path_effects': halo})
 
 # 6. Save
 fig.savefig('examples/figures/surface_interpolation.png', bbox_inches = 'tight')

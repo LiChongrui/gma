@@ -15,9 +15,10 @@ MYD09A1 2022 8-day composite over Luoyang, StateQA layer. Prepared by `examples/
 ## Script
 
 ```python
-from gma import gio, rsvi
-from gma.carto import plot
+from gma import crs, gio, rsvi, smc
+from gma.carto import plot, inres
 
+import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -27,6 +28,12 @@ nir = gio.open_raster('examples/data/modis_nir_raw.tif')
 qa = gio.open_raster('examples/data/modis_qa_raw.tif')
 red_clr = gio.open_raster('examples/data/modis_red_clean.tif')
 nir_clr = gio.open_raster('examples/data/modis_nir_clean.tif')
+
+# 0.1 The local Albers projection of Luoyang, so that the scale bar reads in kilometres
+albers = crs.ProjMethods.AlbersConicEqualArea(longitude_of_center = 112,
+                                              standard_parallel_1 = 33,
+                                              standard_parallel_2 = 35)
+proj = crs.ProjectedCoordinateSystem(proj_method = albers)
 
 # 1. NDVI, before and after the screen
 ndvi_raw = rsvi.index.NDVI(red.to_numpy().astype('float32'),
@@ -60,15 +67,19 @@ plt.rcParams['font.size'] = 8
 plt.rcParams['xtick.labelsize'] = 7
 plt.rcParams['ytick.labelsize'] = 7
 
-fig_w, fig_h = 12.6, 4.2
+fig_w, fig_h = 12.6, 3.9
 xb0, yb0, xb1, yb1 = red.bounds
 
 # 5.1 Panel, gaps and margins in inches: the boxes keep the shape of the window
-asp = (xb1 - xb0) / (yb1 - yb0)
+corners = smc.query.coord_transform([(xb0, yb0), (xb1, yb0), (xb1, yb1), (xb0, yb1)],
+                                    in_crs = 'EPSG:4326', out_crs = proj)
+east, north = corners[:, 0], corners[:, 1]
+asp = (east.max() - east.min()) / (north.max() - north.min())
 box_w, gap_x, pad_l, pad_b = 3.00, 0.62, 0.45, 0.50
 box_h = box_w / asp
 
 fig = plt.figure(figsize = (fig_w, fig_h), dpi = 300)
+frames = []
 
 for i, (name, layer, cmap, vmin, vmax) in enumerate(panels):
 
@@ -77,7 +88,7 @@ for i, (name, layer, cmap, vmin, vmax) in enumerate(panels):
     ax = fig.add_axes((x0 / fig_w, y0 / fig_h, box_w / fig_w, box_h / fig_h))
 
     # 6.1 Create the map frame of the raster grid
-    mf = plot.MapFrame(ax = ax, crs = red.crs, bounds = red.bounds)
+    mf = plot.MapFrame(ax = ax, crs = proj, bounds = red.bounds)
     ol1 = mf.set_border(linewidths = 1.0)
 
     # 6.2 Add the layer
@@ -93,12 +104,29 @@ for i, (name, layer, cmap, vmin, vmax) in enumerate(panels):
     # 6.4 Name the panel, close over its frame
     fig.text((x0 + box_w / 2) / fig_w, (y0 + box_h + 0.10) / fig_h, name,
              ha = 'center', fontsize = 9)
+    frames.append(mf)
 
 # 7. Add the legend of the NDVI, once, on the screened panel
 lgd = ml1.add_legend(loc = (1.09, 0.10), xsize = 0.032, ysize = 0.80,
                      title = 'NDVI')
 
-# 8. Save
+# 8. The compass and the scale bar once, on the opening panel
+halo = [pe.withStroke(linewidth = 1.6, foreground = 'white')]
+arw = inres.Composs.Arrow()
+scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2,
+                                 numbers = 'ends', decimals = 0,
+                                 unit = 'km', pad = (0.02, 0.06), height = 0.05)
+
+arw_ = frames[0].add_appearance(arw, loc = (0.09, 0.70), size = 0.08,
+                                text_prop_label = {'fontsize': 7,
+                                                   'path_effects': halo})
+scl_ = frames[0].add_appearance(scl, loc = (0.085, 0.09), size = 0.2415,
+                                text_prop_label = {'fontsize': 7,
+                                                   'path_effects': halo},
+                                text_prop_unit = {'fontsize': 7,
+                                                  'path_effects': halo})
+
+# 9. Save
 fig.savefig('examples/figures/luoyang_ndvi.png', bbox_inches = 'tight')
 ```
 

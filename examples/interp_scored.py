@@ -120,11 +120,19 @@ for i, (name, layer) in enumerate(panels):
         lgd = ml1.add_legend(loc = (1.10, 0.10), xsize = 0.030, ysize = 0.80,
                              title = 'm')
 
-    # 10.1 The north arrow once, on the opening panel
+    # 10.1 The north arrow and the scale bar once, on the opening panel
     if i == 0:
         arw = inres.Composs.Arrow()
+        scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2,
+                                         numbers = 'ends', decimals = 0,
+                                         unit = 'km', pad = (0.02, 0.06),
+                                         height = 0.05)
+
         arw_ = mf.add_appearance(arw, loc = (0.09, 0.70), size = 0.06,
                                  text_prop_label = {'fontsize': 6.5})
+        scl_ = mf.add_appearance(scl, loc = (0.085, 0.09), size = 0.2717,
+                                 text_prop_label = {'fontsize': 6.5},
+                                 text_prop_unit = {'fontsize': 6.5})
 
 # 11. The last cell: what the seven methods cost, as a table
 tx, ty = left_of(2) + 0.20, bottom_of(2)

@@ -66,7 +66,7 @@ ax1 = fig.add_axes((0.030, 0.100, 0.400, 0.760))
 cmap = plt.get_cmap('YlGnBu')
 norm = PowerNorm(0.4, vmin = min(areas), vmax = max(areas))
 
-mf = plot.MapFrame(ax = ax1, crs = 'EPSG:4326', bounds = county.bounds)
+mf = plot.MapFrame(ax = ax1, crs = proj, bounds = county.bounds)
 ol1 = mf.set_border(linewidths = 1.0)
 ml1 = mf.add_vector(county, facecolors = [cmap(norm(a)) for a in areas],
                     edgecolors = '#2F3742', linewidths = 0.6)
@@ -80,8 +80,15 @@ tk = gtl.set_ticks(lengths = 0.012, linewidths = 0.7, edgecolors = 'black')
 lb = gtl.set_labels(size = 7, decimals = 1)
 
 arw = inres.Composs.Arrow()
+scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2,
+                                 numbers = 'ends', decimals = 0,
+                                 unit = 'km', pad = (0.02, 0.06), height = 0.05)
+
 arw_ = mf.add_appearance(arw, loc = (0.09, 0.72), size = 0.07,
                          text_prop_label = {'fontsize': 7})
+scl_ = mf.add_appearance(scl, loc = (0.085, 0.09), size = 0.2744,
+                         text_prop_label = {'fontsize': 7},
+                         text_prop_unit = {'fontsize': 7})
 ttl1 = ax1.set_title('Geodesic area of the counties, km\u00b2', fontsize = 9, pad = 14)
 
 sm = plt.cm.ScalarMappable(norm = norm, cmap = cmap)

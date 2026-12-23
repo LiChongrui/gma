@@ -33,8 +33,8 @@ frames = [('Geographic', 'EPSG:4326'),
           ('Web Mercator', 'EPSG:3857'),
           ('Robinson', robinson)]
 
-# 1. The world, cut at 84 N where Mercator still ends
-world = (-180, -60, 180, 84)
+# 1. The world, cut at 84 degrees where Mercator still ends
+world = (-180, -84, 180, 84)
 
 # 2. One typographic scale for the sheet
 plt.rcParams['font.size'] = 8
@@ -79,7 +79,7 @@ for i, (name, proj) in enumerate(frames):
 
     # 7. Graticules, ticks and labels every 60 degrees of longitude
     gtl = mf.add_graticule(lon_range = [-180, -120, -60, 0, 60, 120, 180],
-                           lat_range = [-30, 0, 30, 60],
+                           lat_range = [-60, -30, 0, 30, 60],
                            linewidths = 0.5, ls = (6, (6, 6)))
     ol2 = gtl.set_outline(linewidths = 0.5)
     tk = gtl.set_ticks(lengths = 0.008, linewidths = 0.5, edgecolors = 'black')
@@ -92,12 +92,12 @@ for i, (name, proj) in enumerate(frames):
     x0 = x0 + box_w + gap_x
 
 # 9. The numbers that tie the three boxes together: what the same latitudes cost
-_, merc_y = smc.query.coord_transform([(0, -60), (0, 84)],
+_, merc_y = smc.query.coord_transform([(0, -84), (0, 84)],
                                       in_crs = 'EPSG:4326',
                                       out_crs = 'EPSG:3857').T
-_, edge_y = smc.query.coord_transform([(0, -60), (0, 84)],
+_, edge_y = smc.query.coord_transform([(0, -84), (0, 84)],
                                       in_crs = 'EPSG:4326', out_crs = robinson).T
-note = (f'60 S to 84 N costs {abs(merc_y[1] - merc_y[0]) / 1e3:,.0f} km of height '
+note = (f'84 S to 84 N costs {abs(merc_y[1] - merc_y[0]) / 1e3:,.0f} km of height '
         f'in Mercator and {abs(edge_y[1] - edge_y[0]) / 1e3:,.0f} km in Robinson')
 fig.text(0.5, 0.14 / fig_h, note, ha = 'center', fontsize = 8.5, color = '#2F3742')
 
