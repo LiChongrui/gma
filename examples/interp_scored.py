@@ -77,7 +77,7 @@ xb0, yb0, xb1, yb1 = bnd.bounds
 
 # 5.1 Panel, gaps and margins in inches: the map fills its axes, nothing stretches
 asp = (xb1 - xb0) / (yb1 - yb0)
-box_w, gap_x, gap_y, pad_l, pad_b = 2.55, 0.55, 0.48, 0.35, 0.32
+box_w, gap_x, gap_y, pad_l, pad_b = 2.55, 0.46, 0.42, 0.35, 0.32
 box_h = box_w / asp
 left_of = lambda col: pad_l + col * (box_w + gap_x)
 bottom_of = lambda row: pad_b + (2 - row) * (box_h + gap_y)

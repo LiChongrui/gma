@@ -8,10 +8,11 @@ The reflectance stack warped onto the local Albers grid at 250 m cells, the four
 ## Output
 
 ```text
-warped     (3, 732, 779), cell 250 m, sheet 195 x 183 km, Albers_Conic_Equal_Area
-merged     15 features, 34 fields, WGS 84
-features   1 + 14 = 15, same as the parts True
-square     250.0 x 250.0 m, difference 0.0e+00 m
+warped    (3, 732, 779), 250 m
+sheet     195 x 183 km, Albers
+merged    15 features, 34 fields
+features  1 + 14 = 15, same True
+square    250.0 x 250.0 m, 0.0 m
 ```
 
 ## Data

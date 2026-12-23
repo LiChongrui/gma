@@ -8,12 +8,12 @@ The same call opens the vector file, the raster and the table, and the driver it
 ## Output
 
 ```text
-luoyang.gpkg          GPKG - Vector     layers 1  datasets []
-modis_red_raw.tif     GTiff - Raster    layers 0  datasets ['modis_red_raw']
-luoyang_climate.csv   CSV - Vector      layers 1  datasets []
-boundary   1 feature, 5 fields, WGS 84
-red stack  (3, 197, 251), Float32, cell 0.0084 deg
-round trip same values True, corner drift 1.3e-12 m
+luoyang.gpkg         GPKG   vector
+modis_red_raw.tif    GTiff  raster
+luoyang_climate.csv  CSV    vector
+boundary   1 feature, 5 fields
+red stack  (3, 197, 251), Float32
+round trip same values True
 ```
 
 ## Data

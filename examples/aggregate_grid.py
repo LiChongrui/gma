@@ -40,7 +40,7 @@ plt.rcParams['ytick.labelsize'] = 7
 xb0, yb0, xb1, yb1 = bnd.bounds
 asp = (xb1 - xb0) / (yb1 - yb0)
 fig_w, fig_h = 12.6, 4.0
-box_w, gap_x, pad_l, pad_b = 3.00, 0.85, 0.45, 0.50
+box_w, gap_x, pad_l, pad_b = 3.00, 0.68, 0.45, 0.50
 box_h = box_w / asp
 
 fig = plt.figure(figsize = (fig_w, fig_h), dpi = 300)

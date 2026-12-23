@@ -50,7 +50,7 @@ xb0, yb0, xb1, yb1 = ref.bounds
 
 # 2.1 Panel, gaps and margins in inches, so the labels of one panel clear the next
 asp = (xb1 - xb0) / (yb1 - yb0)
-box_w, gap_x, gap_y, pad_l, pad_b = 2.70, 0.75, 0.60, 0.40, 0.45
+box_w, gap_x, gap_y, pad_l, pad_b = 2.70, 0.64, 0.46, 0.40, 0.45
 box_h = box_w / asp
 
 fig = plt.figure(figsize = (fig_w, fig_h), dpi = 300)

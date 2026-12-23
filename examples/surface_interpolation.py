@@ -48,7 +48,7 @@ xb0, yb0, xb1, yb1 = lst.bounds
 
 # 4.1 Panel, gap and margins in inches: the boxes keep the shape of the window
 asp = (xb1 - xb0) / (yb1 - yb0)
-box_w, gap_x, pad_l, pad_b = 3.40, 1.05, 0.45, 0.60
+box_w, gap_x, pad_l, pad_b = 3.40, 0.75, 0.45, 0.60
 box_h = box_w / asp
 
 fig = plt.figure(figsize = (fig_w, fig_h), dpi = 300)

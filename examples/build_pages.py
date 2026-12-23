@@ -251,7 +251,8 @@ CASES = [
      'world_locator.py'),
 ]
 
-CARD_STYLE = ('display:block;align-self:start;border:1px solid #E3E6EC;'
+CARD_STYLE = ('display:block;align-self:start;min-width:0;'
+              'border:1px solid #E3E6EC;'
               'border-radius:10px;overflow:hidden;text-decoration:none;')
 CARD_TEXT = 'display:block;padding:10px 12px;font-size:14px;color:inherit;'
 CHIP_STYLE = ('display:inline-block;padding:1px 7px;border-radius:9px;'
@@ -260,7 +261,8 @@ CHIP_STYLE = ('display:inline-block;padding:1px 7px;border-radius:9px;'
 TERM_STYLE = ('display:block;min-height:170px;box-sizing:border-box;'
               'padding:14px 14px 12px;background:#F6F8FA;'
               'font-family:ui-monospace,SFMono-Regular,Menlo,monospace;'
-              'font-size:11px;line-height:1.7;color:#3B4252;white-space:pre;'
+              'font-size:11px;line-height:1.7;color:#3B4252;white-space:pre-wrap;'
+              'overflow-wrap:anywhere;'
               'overflow:hidden;border-bottom:1px solid #E3E6EC;')
 GRID_STYLE = ('display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));'
               'gap:18px;margin:14px 0 26px;')
@@ -268,18 +270,18 @@ GRID_STYLE = ('display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,
 # slug of a case that prints instead of drawing: what one run puts on screen
 OUTPUTS = {
     'open_any': (
-        "luoyang.gpkg          GPKG - Vector     layers 1  datasets []\n"
-        "modis_red_raw.tif     GTiff - Raster    layers 0  datasets ['modis_red_raw']\n"
-        "luoyang_climate.csv   CSV - Vector      layers 1  datasets []\n"
-        "boundary   1 feature, 5 fields, WGS 84\n"
-        "red stack  (3, 197, 251), Float32, cell 0.0084 deg\n"
-        "round trip same values True, corner drift 1.3e-12 m"),
+        "luoyang.gpkg         GPKG   vector\n"
+        "modis_red_raw.tif    GTiff  raster\n"
+        "luoyang_climate.csv  CSV    vector\n"
+        "boundary   1 feature, 5 fields\n"
+        "red stack  (3, 197, 251), Float32\n"
+        "round trip same values True"),
     'file_surgery': (
-        "warped     (3, 732, 779), cell 250 m, sheet 195 x 183 km, "
-        "Albers_Conic_Equal_Area\n"
-        "merged     15 features, 34 fields, WGS 84\n"
-        "features   1 + 14 = 15, same as the parts True\n"
-        "square     250.0 x 250.0 m, difference 0.0e+00 m"),
+        "warped    (3, 732, 779), 250 m\n"
+        "sheet     195 x 183 km, Albers\n"
+        "merged    15 features, 34 fields\n"
+        "features  1 + 14 = 15, same True\n"
+        "square    250.0 x 250.0 m, 0.0 m"),
 }
 
 
