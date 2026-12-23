@@ -25,6 +25,7 @@ result is drawn in the grid it now occupies.
 from gma import gio, crs, math as gm
 from gma.carto import plot, inres
 
+import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 
 # 0. The DEM and the local Albers frame
@@ -94,13 +95,19 @@ for i, (name, array) in enumerate(layers):
     # 10. The two reference objects once, on the opening panel
     if i == 0:
         arw = inres.Composs.Arrow()
-        scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2, numbers = 'ends', decimals = 0,
-                                         unit = 'km', pad = (0.02, 0.16), height = 0.05)
-        arw_ = mf.add_appearance(arw, loc = (0.07, 0.78), size = 0.045,
-                                 text_prop_label = {'fontsize': 7})
-        scl_ = mf.add_appearance(scl, loc = (0.0, -0.20), size = 0.306,
-                                 text_prop_label = {'fontsize': 7},
-                                 text_prop_unit = {'fontsize': 7})
+        scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2,
+                                         numbers = 'ends', decimals = 0,
+                                         unit = 'km', pad = (0.02, 0.14),
+                                         height = 0.05)
+        halo = [pe.withStroke(linewidth = 1.4, foreground = 'white')]
+        arw_ = mf.add_appearance(arw, loc = (0.09, 0.76), size = 0.045,
+                                 text_prop_label = {'fontsize': 7,
+                                                    'path_effects': halo})
+        scl_ = mf.add_appearance(scl, loc = (0.085, 0.10), size = 0.299,
+                                 text_prop_label = {'fontsize': 7,
+                                                    'path_effects': halo},
+                                 text_prop_unit = {'fontsize': 7,
+                                                   'path_effects': halo})
 
 # 11. Save
 fig.savefig('examples/figures/aggregate_grid.png', bbox_inches = 'tight')

@@ -45,8 +45,7 @@ MODULES = [
     ('driver', 'driver · drivers', []),
     ('carto', 'carto · maps and layout',
      [('plot', 'plot · map frames'),
-      ('inres', 'inres · built-in layers'),
-      ('appearance', 'appearance · compass and scale bar')]),
+      ('inres', 'inres · built-in layers')]),
 ]
 
 # module, submodule ('' when the module is flat), slug, title, blurb, data, script
@@ -250,11 +249,6 @@ CASES = [
      'beside it.',
      'Built-in natural earth layers of gma; county boundaries of Luoyang.',
      'world_locator.py'),
-    ('carto', 'appearance', 'furniture_gallery', 'Compass and scale bar',
-     'One county map repeated as a gallery: the eight compasses and the seven '
-     'scale bars that `add_appearance` accepts, each in its own panel.',
-     'County boundaries of Luoyang.',
-     'furniture_gallery.py'),
 ]
 
 CARD_STYLE = ('display:block;align-self:start;border:1px solid #E3E6EC;'

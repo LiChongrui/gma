@@ -25,6 +25,7 @@ workspace, so nothing touches the disk on the way to the figure.
 from gma import gio, crs, etools
 from gma.carto import plot, inres
 
+import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 
 # 0. An Albers projection fitted to Luoyang: 112E, standard parallels 33N/35N
@@ -100,18 +101,23 @@ for i, (name, layer, cmap, vmin, vmax) in enumerate(panels):
     lgd = ml1.add_legend(loc = (1.09, 0.10), xsize = 0.028, ysize = 0.80,
                          title = '')
 
-    # 10. The compass on the opening panel, the scale bar under the closing row
+    # 10. The compass on the opening panel, the scale bar on the fourth
     if i == 0:
         arw = inres.Composs.Arrow()
-        arw_ = mf.add_appearance(arw, loc = (0.07, 0.78), size = 0.045,
+        arw_ = mf.add_appearance(arw, loc = (0.09, 0.76), size = 0.045,
                                  text_prop_label = {'fontsize': 7})
 
     if i == 3:
-        scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2, numbers = 'ends', decimals = 0,
-                                         unit = 'km', pad = (0.02, 0.16), height = 0.05)
-        scl_ = mf.add_appearance(scl, loc = (0.0, -0.18), size = 0.306,
-                                 text_prop_label = {'fontsize': 7},
-                                 text_prop_unit = {'fontsize': 7})
+        scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2,
+                                         numbers = 'ends', decimals = 0,
+                                         unit = 'km', pad = (0.02, 0.14),
+                                         height = 0.05)
+        halo = [pe.withStroke(linewidth = 1.4, foreground = 'white')]
+        scl_ = mf.add_appearance(scl, loc = (0.085, 0.10), size = 0.299,
+                                 text_prop_label = {'fontsize': 7,
+                                                    'path_effects': halo},
+                                 text_prop_unit = {'fontsize': 7,
+                                                   'path_effects': halo})
 
 # 11. Save
 fig.savefig('examples/figures/terrain_derivatives.png', bbox_inches = 'tight')

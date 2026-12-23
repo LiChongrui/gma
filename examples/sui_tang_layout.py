@@ -7,6 +7,7 @@ zoomed to the city, with a key that names each reign.
 from gma import gio, smc
 from gma.carto import plot, inres
 
+import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -57,13 +58,17 @@ lgd = ml1.add_legend(loc = (1.09, 0.10), xsize = 0.030, ysize = 0.52,
 
 # 6. Compass and scale bar, inside the frame at a comparable weight
 arw = inres.Composs.Arrow()
-scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2, numbers = 'ends', decimals = 0,
+scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2,
+                                 numbers = 'ends', decimals = 0,
                                  unit = 'km', pad = (0.02, 0.06), height = 0.05)
+halo = [pe.withStroke(linewidth = 1.6, foreground = 'white')]
 arw_ = mf.add_appearance(arw, loc = (0.075, 0.66), size = 0.05,
-                         text_prop_label = {'fontsize': 8})
-scl_ = mf.add_appearance(scl, loc = (0.0, -0.09), size = 0.233,
-                         text_prop_label = {'fontsize': 8},
-                         text_prop_unit = {'fontsize': 8})
+                         text_prop_label = {'fontsize': 8, 'path_effects': halo})
+scl_ = mf.add_appearance(scl, loc = (0.085, 0.09), size = 0.233,
+                         text_prop_label = {'fontsize': 8,
+                                            'path_effects': halo},
+                         text_prop_unit = {'fontsize': 8,
+                                           'path_effects': halo})
 
 # 7. Title band
 fig.text(0.02, 0.945, 'Five capitals of Luoyang', fontsize = 14, fontweight = 'bold',

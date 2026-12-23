@@ -30,14 +30,17 @@ import matplotlib.pyplot as plt
 # 0. The three bands of the same August composite
 red = gio.open_raster('examples/data/modis_red_raw.tif')
 band = red.to_numpy(sel_bands = 1)[0].astype('float32')
-green = gio.open_raster('examples/data/modis_green_raw.tif').to_numpy(sel_bands = 1)[0].astype('float32')
-nir = gio.open_raster('examples/data/modis_nir_raw.tif').to_numpy(sel_bands = 1)[0].astype('float32')
+green = gio.open_raster('examples/data/modis_green_raw.tif')
+green = green.to_numpy(sel_bands = 1)[0].astype('float32')
+nir = gio.open_raster('examples/data/modis_nir_raw.tif')
+nir = nir.to_numpy(sel_bands = 1)[0].astype('float32')
 bnd = gio.open_vector('examples/data/luoyang.gpkg')
 
 # 1. One call per index, only the bands each one asks for
 indices = [('GI, greenness ratio', rsvi.index.GI(green, band), 'YlGn', 0.6, 2.0),
            ('BRI, brightness ratio', rsvi.index.BRI(nir, band), 'YlOrBr', 1.0, 20),
-           ('CIGreen, chlorophyll index', rsvi.index.CIGreen(green, band), 'RdYlGn', -0.15, 0.35)]
+           ('CIGreen, chlorophyll index',
+            rsvi.index.CIGreen(green, band), 'RdYlGn', -0.15, 0.35)]
 
 # 2. One typographic scale, and panel boxes that follow the shape of the window
 plt.rcParams['font.size'] = 8

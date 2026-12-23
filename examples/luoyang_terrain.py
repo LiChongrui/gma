@@ -1,6 +1,7 @@
 from gma import gio, crs
 from gma.carto import plot, inres
 
+import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 
 # Typographic scale of the sheet
@@ -55,15 +56,19 @@ lgd = ml1.add_legend(loc = (1.09, 0.22), xsize = 0.032, ysize = 0.56,
 
 # 6. Create the north arrow and the scale bar
 arw = inres.Composs.Arrow()
-scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2, numbers = 'ends', decimals = 0,
-                               unit = 'km', pad = (0.02, 0.06), height = 0.05)
+scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2,
+                                 numbers = 'ends', decimals = 0,
+                                 unit = 'km', pad = (0.02, 0.06), height = 0.05)
+halo = [pe.withStroke(linewidth = 1.6, foreground = 'white')]
 
-# 6.1 Add them to the map frame, the bar hangs under the frame and reads 50 km
+# 6.1 Add them inside the frame, the bar reads 50 km
 arw_ = mf.add_appearance(arw, loc = (0.10, 0.76), size = 0.05,
-                         text_prop_label = {'fontsize': 8})
-scl_ = mf.add_appearance(scl, loc = (0.0, -0.09), size = 0.269,
-                         text_prop_label = {'fontsize': 8},
-                         text_prop_unit = {'fontsize': 8})
+                         text_prop_label = {'fontsize': 8, 'path_effects': halo})
+scl_ = mf.add_appearance(scl, loc = (0.085, 0.09), size = 0.269,
+                         text_prop_label = {'fontsize': 8,
+                                            'path_effects': halo},
+                         text_prop_unit = {'fontsize': 8,
+                                           'path_effects': halo})
 
 # 7. Save
 fig.savefig('examples/figures/luoyang_terrain.png', bbox_inches = 'tight')

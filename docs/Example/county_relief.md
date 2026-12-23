@@ -50,7 +50,8 @@ labels = [names[i] for i in order]
 
 # 3. One bar per county, colours follow the elevation itself
 fig, ax = plt.subplots(figsize = (7.6, 5.8), dpi = 300)
-colors = plt.get_cmap('YlOrBr')((ranked - ranked.min()) / (ranked.max() - ranked.min()) * 0.75 + 0.2)
+span = (ranked - ranked.min()) / (ranked.max() - ranked.min()) * 0.75 + 0.2
+colors = plt.get_cmap('YlOrBr')(span)
 ax.barh(np.arange(len(ranked)), ranked, color = colors,
         edgecolor = '#6B4A22', linewidth = 0.6, height = 0.68)
 

@@ -24,6 +24,7 @@ the boundary as the frame outline, and the five-level river network on top.
 from gma import gio
 from gma.carto import plot, inres
 
+import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 
 # Typographic scale of the sheet
@@ -60,13 +61,17 @@ lb = gtl.set_labels(decimals = 1)
 lgd = ml1.add_legend(loc = (1.09, 0.22), xsize = 0.032, ysize = 0.56,
                      title = 'Elevation (m)')
 arw = inres.Composs.Arrow()
-scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2, numbers = 'ends', decimals = 0,
-                               unit = 'km', pad = (0.02, 0.06), height = 0.05)
+scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2,
+                                 numbers = 'ends', decimals = 0,
+                                 unit = 'km', pad = (0.02, 0.06), height = 0.05)
+halo = [pe.withStroke(linewidth = 1.6, foreground = 'white')]
 arw_ = mf.add_appearance(arw, loc = (0.10, 0.78), size = 0.05,
-                         text_prop_label = {'fontsize': 8})
-scl_ = mf.add_appearance(scl, loc = (0.0, -0.09), size = 0.269,
-                         text_prop_label = {'fontsize': 8},
-                         text_prop_unit = {'fontsize': 8})
+                         text_prop_label = {'fontsize': 8, 'path_effects': halo})
+scl_ = mf.add_appearance(scl, loc = (0.085, 0.09), size = 0.269,
+                         text_prop_label = {'fontsize': 8,
+                                            'path_effects': halo},
+                         text_prop_unit = {'fontsize': 8,
+                                           'path_effects': halo})
 
 # 5. Save
 fig.savefig('examples/figures/rivers_over_relief.png', bbox_inches = 'tight')

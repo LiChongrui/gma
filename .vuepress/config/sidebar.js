@@ -385,6 +385,13 @@ module.exports = {
             ]
         },
         {
+            text: 'Style lab',
+            collapsable: false,
+            children: [
+                'style_lab',
+            ]
+        },
+        {
             text: 'Cases',
             collapsable: false,
             children: [
@@ -419,14 +426,6 @@ module.exports = {
                 'sui_tang_layout',
                 'rivers_over_relief',
                 'world_locator',
-                'furniture_gallery',
-            ]
-        },
-        {
-            text: 'Style lab',
-            collapsable: false,
-            children: [
-                'style_lab',
             ]
         },
     ],

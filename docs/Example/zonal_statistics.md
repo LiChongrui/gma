@@ -25,6 +25,7 @@ from gma import gio, smc
 from gma.carto import plot, inres
 
 import matplotlib.patches as mpatches
+import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -46,7 +47,8 @@ mean_layer = gio.Dataset(data = mean[np.newaxis], crs = lst.crs,
                          geo_transform = lst.geo_transform, nodata = lst.nodata)
 
 # 1. The annual mean of every county
-values = np.asarray(smc.extraction.zonal_statistics(county, mean_layer, agg_fun = np.mean))[:, 0]
+table = smc.extraction.zonal_statistics(county, mean_layer, agg_fun = np.mean)
+values = np.asarray(table)[:, 0]
 
 # 2. Five classes from the coldest to the warmest county
 bounds = np.linspace(values.min(), values.max(), 6)
@@ -83,13 +85,17 @@ lgd = ax.legend(handles = handles, loc = 'upper left', bbox_to_anchor = (1.02, 0
 
 # 6. The compass and the scale bar
 arw = inres.Composs.Arrow()
-scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2, numbers = 'ends', decimals = 0,
-                               unit = 'km', pad = (0.02, 0.06), height = 0.05)
+scl = inres.ScaleBar.Alternating(divisions = 4, subdivisions = 2,
+                                 numbers = 'ends', decimals = 0,
+                                 unit = 'km', pad = (0.02, 0.06), height = 0.05)
+halo = [pe.withStroke(linewidth = 1.6, foreground = 'white')]
 arw_ = mf.add_appearance(arw, loc = (0.09, 0.74), size = 0.05,
-                         text_prop_label = {'fontsize': 8})
-scl_ = mf.add_appearance(scl, loc = (0.0, -0.09), size = 0.273,
-                         text_prop_label = {'fontsize': 8},
-                         text_prop_unit = {'fontsize': 8})
+                         text_prop_label = {'fontsize': 8, 'path_effects': halo})
+scl_ = mf.add_appearance(scl, loc = (0.085, 0.09), size = 0.273,
+                         text_prop_label = {'fontsize': 8,
+                                            'path_effects': halo},
+                         text_prop_unit = {'fontsize': 8,
+                                           'path_effects': halo})
 
 # 7. Save
 fig.savefig('examples/figures/zonal_statistics.png', bbox_inches = 'tight')

@@ -61,7 +61,8 @@ ax.plot(x, spei12, color = '#B03A2E', linewidth = 1.1, ls = '--',
         label = 'SPEI, 12 months')
 ax.set_xlabel('Year')
 ax.set_ylabel('Index')
-ax.set_title('Long memory: twelve-month SPI and SPEI, thresholds at the +1 and -1 lines', loc = 'left')
+ax.set_title('Long memory: twelve-month SPI and SPEI, thresholds at the +1 '
+             'and -1 lines', loc = 'left')
 ax.legend(frameon = True, edgecolor = '#C9CED6', facecolor = 'white', loc = 'lower right')
 
 # 6. The driest twelve months of the record, marked on the lower panel

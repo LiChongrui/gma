@@ -156,12 +156,6 @@ square     250.0 x 250.0 m, difference 0.0e+00 m</span><span style="display:bloc
 <a href="/docs/Example/world_locator.html" style="display:block;align-self:start;border:1px solid #E3E6EC;border-radius:10px;overflow:hidden;text-decoration:none;"><img src="/example/world_locator.png" alt="Built-in layers" style="display:block;width:100%;"><span style="display:block;padding:10px 12px;font-size:14px;color:inherit;"><span style="display:inline-block;padding:1px 7px;border-radius:9px;background:#EEF2F7;color:#4A5568;font-size:11px;letter-spacing:.02em;">inres</span>&nbsp;&nbsp;Built-in layers</span></a>
 </div>
 
-<p style="margin:20px 0 4px;font-size:13px;letter-spacing:.04em;color:#6B7280;">appearance · compass and scale bar</p>
-
-<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin:14px 0 26px;">
-<a href="/docs/Example/furniture_gallery.html" style="display:block;align-self:start;border:1px solid #E3E6EC;border-radius:10px;overflow:hidden;text-decoration:none;"><img src="/example/furniture_gallery.png" alt="Compass and scale bar" style="display:block;width:100%;"><span style="display:block;padding:10px 12px;font-size:14px;color:inherit;"><span style="display:inline-block;padding:1px 7px;border-radius:9px;background:#EEF2F7;color:#4A5568;font-size:11px;letter-spacing:.02em;">appearance</span>&nbsp;&nbsp;Compass and scale bar</span></a>
-</div>
-
 ---
 
 Scripts live in `examples/`, figures in `examples/figures/`. Rebuild this page and the card images with `python examples/build_pages.py`.
