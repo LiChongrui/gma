@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compass · ScaleBar · MarkerPath · style lab</title>
+<style>
+  :root{
+    --ink:#16181d; --ink2:#3d434e; --ink3:#6b7280;
+    --line:#e3e6ec; --bg:#fbfbfc; --card:#ffffff;
+    --accent:#2f5bd7; --accent-soft:#eef2fe; --fig:#ffffff;
+  }
+  /* 嵌入宿主深色主题时跟随，不再强制白底 */
+  body.dark{--ink:#e6e9f0; --ink2:#c2c7d2; --ink3:#8d94a3;
+    --line:#2c313c; --bg:transparent; --card:transparent;
+    --fig:transparent; --accent:#7d9cf5; --accent-soft:#1a2340;}
+  body.dark code{background:#242a34; color:#d7dbe4;}
+  body.dark pre{background:#0b0d12;}
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Serif SC","Songti SC","Source Han Serif SC",serif;
+    line-height:1.8; font-size:15.5px;}
+  .wrap{max-width:1120px; margin:0 auto; padding:56px 26px 110px;}
+  header{border-bottom:2px solid var(--ink); padding-bottom:24px; margin-bottom:18px;}
+  .kicker{font-family:ui-monospace,"Cascadia Mono",monospace; font-size:12px;
+    letter-spacing:.18em; text-transform:uppercase; color:var(--accent); margin-bottom:12px;}
+  h1{font-size:32px; line-height:1.35; margin:0 0 12px; font-weight:700;}
+  .sub{color:var(--ink3); font-size:14.5px; max-width:66ch;}
+  h2{font-size:19px; margin:52px 0 8px; padding-top:20px; border-top:1px solid var(--line);}
+  h2 .num{font-family:ui-monospace,monospace; font-size:12px; color:var(--accent);
+    letter-spacing:.1em; margin-right:12px; vertical-align:2px;}
+  p{margin:9px 0; color:var(--ink2);}
+  code{font-family:ui-monospace,"Cascadia Mono",monospace; font-size:.9em;
+    background:#f1f3f7; padding:1px 5px; border-radius:4px; color:#1f2937;}
+  table{width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; background:var(--card);}
+  th,td{text-align:left; padding:8px 11px; border-bottom:1px solid var(--line); vertical-align:top;}
+  th{background:#f6f7f9; font-weight:600; font-size:13px; color:var(--ink2);}
+  .note{background:var(--accent-soft); border-left:3px solid var(--accent);
+    padding:11px 15px; margin:16px 0; font-size:14px; color:#22306b;}
+  .note b{color:#111c4a;}
+  pre{background:#0f1116; color:#d4d4d4; padding:11px 13px; border-radius:9px;
+    font-family:ui-monospace,"Cascadia Mono",monospace; white-space:pre;
+    font-size:12.2px; line-height:1.62; margin:8px 0 0; overflow:hidden;}
+  pre i{font-style:normal;}
+  pre .ln{white-space:pre;}
+  pre .c{color:#dcdcaa;} pre .k{color:#9cdcfe;}
+  pre .s{color:#ce9178;} pre .n{color:#b5cea8;}
+
+  /* 嵌入站点（?embed=1）：去掉标题、说明与口径表，只留样式卡片 */
+  body.embed header, body.embed .kicker, body.embed h1, body.embed .sub,
+  body.embed .panel,
+  body.embed footer, body.embed .desc, body.embed .cls, body.embed .tag, body.embed .note,
+  body.embed table, body.embed h2:nth-of-type(n+4){display:none;}
+  body.embed h2 + p{display:none;}
+  body.embed .wrap{padding-top:0; padding-bottom:0;}
+  body.embed h2:first-of-type{margin-top:0; padding-top:0; border-top:0;}
+  body.embed{background:transparent;}
+  body.embed .card{box-shadow:none;}
+  body.embed .zh{display:none;}
+  body:not(.embed) .en{display:none;}
+  ul{margin:8px 0 8px 20px; padding:0;} li{margin:4px 0; color:var(--ink2); font-size:14.5px;}
+
+  /* ===== 控制台 ===== */
+  .panel{position:sticky; top:0; z-index:9; background:rgba(251,251,252,.95);
+    backdrop-filter:blur(6px); border-bottom:1px solid var(--line);
+    padding:10px 0 12px; margin:24px 0 4px;}
+  .rowset{display:flex; flex-wrap:wrap; gap:12px 20px; align-items:flex-end;}
+  .ctl{display:flex; flex-direction:column; gap:3px; font-size:12.5px; color:var(--ink3);}
+  .ctl .v{font-family:ui-monospace,monospace; color:var(--ink); font-size:12px;}
+  .ctl input[type=range]{width:116px; accent-color:var(--accent);}
+  .ctl select{font-family:ui-monospace,monospace; font-size:12.5px; padding:3px 6px;
+    border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink);}
+  .ctl.chk{flex-direction:row; align-items:center; gap:6px; padding-bottom:5px;}
+  .ctl.chk input{accent-color:var(--accent);}
+  .divider{height:1px; background:var(--line); margin:10px 0 12px;}
+
+  /* ===== 卡片 ===== */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px; margin:18px 0;}
+  .grid.bars{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:11px;
+    padding:12px 12px 10px; display:flex; flex-direction:column;}
+  .card .fig{background:var(--fig); border-radius:8px; overflow:hidden;}
+  .card canvas{display:block; width:100%;}
+  .card .meta{display:flex; align-items:baseline; gap:8px; margin-top:8px; flex-wrap:wrap;}
+  .card .name{font-family:ui-monospace,monospace; font-size:13px; font-weight:700;}
+  .card .cls{font-family:ui-monospace,monospace; font-size:11.5px; color:var(--ink3);}
+  .tag{font-family:ui-monospace,monospace; font-size:10.5px; padding:1px 7px; border-radius:999px;
+    background:var(--accent-soft); color:var(--accent);}
+  .tag.old{background:#f1f3f7; color:var(--ink3);}
+  .card .desc{font-size:13px; color:var(--ink2); margin-top:5px; line-height:1.65;}
+  .card .bar{display:flex; gap:8px; margin-top:8px; align-items:center;}
+  .card .mctl{display:flex; flex-direction:column; gap:1px; margin-top:8px;}
+  .card .mctl label{display:flex; align-items:center; gap:7px; font-size:11.5px;
+    color:var(--ink3); font-family:ui-monospace,monospace; line-height:1.5;}
+  .card .mctl input[type=range]{flex:1; min-width:0; height:13px; accent-color:var(--accent);}
+  .card .mctl .v{width:34px; text-align:right; color:var(--ink);}
+  .card .mctl .k{width:92px; flex:none; white-space:nowrap; font-size:11px;}
+  .card .mctl .tx{display:flex; gap:4px;}
+  .card .mctl input[type=text]{width:34px; text-align:center; padding:1px 2px;
+    font-family:ui-monospace,monospace; font-size:11.5px; color:var(--ink);
+    border:1px solid var(--line); border-radius:5px; background:var(--fig);}
+  .card .mctl select{font-family:ui-monospace,monospace; font-size:11.5px;
+    padding:1px 4px; border:1px solid var(--line); border-radius:5px;
+    background:var(--fig); color:var(--ink);}
+  .btn{font-family:ui-monospace,monospace; font-size:11.5px; padding:3px 9px;
+    border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; color:var(--ink2);}
+  .btn:hover{border-color:var(--accent); color:var(--accent);}
+  details{margin-top:6px;}
+  details summary{font-size:12.5px; color:var(--ink3); cursor:pointer; font-family:ui-monospace,monospace;}
+  details[open] summary{color:var(--accent);}
+  footer{margin-top:56px; padding-top:16px; border-top:1px solid var(--line);
+    font-size:12.5px; color:var(--ink3); font-family:ui-monospace,monospace;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">gma · carto · appearance / inres</div>
+  <h1>指北针、比例尺与标记形状 · 样式实验室</h1>
+  <div class="sub">
+    三种东西都是样式：指北针与比例尺是 <code>add_appearance</code> 的成员，标记形状是
+    <code>pointmarkers</code> 的取值，现在同属「一个形状一个类」。页面自带绘图引擎，下面
+    8 个指北针、7 个比例尺、7 种标记全部由这一页里的 JS 按 gma 的几何规则实时绘制。
+    <b>每张卡片下面就是它自己那套参数</b>，一项一个滑杆、名字与代码一致；
+    改完即时重绘，卡片底部的 <code>code</code> 跟着变——参数一行一个、带语法着色，
+    选中的就是可直接运行的 Python。
+  </div>
+</header>
+
+<div class="panel">
+  <div class="rowset">
+    <label class="ctl chk"><input type="checkbox" id="cGRID"> 参考网格</label>
+    <span class="ctl" style="color:var(--ink3)">参数都在各自的卡片里，一张卡片一套，互不牵连</span>
+  </div>
+</div>
+
+<h2><span class="num">01</span><span class="zh">指北针 · 8 个</span><span class="en">Composs · 8</span></h2>
+<p>前三个是现有成员，后五个是本次新增。每张卡片列的就是该成员的构造参数：<code>texts</code>、
+<code>poly_size</code>、<code>pad</code>、<code>size</code>，一对一，不多不少。</p>
+<div class="grid" id="compassGrid"></div>
+
+<h2><span class="num">02</span><span class="zh">比例尺 · 7 个</span><span class="en">ScaleBar · 7</span></h2>
+<p>控制项按类分开：<code>ScaleBarTicks</code> 的特征参数只有 <code>spindle</code>，<code>_SegmentBar</code> 一族才有
+<code>divisions</code>、<code>subdivisions</code>、<code>numbers</code>、<code>labels</code>。<code>Stepped</code> 另多一个 <code>step</code>。分段规则沿用 <code>_SegmentBar</code>：
+首格按 <code>subdivisions</code> 等分，其余格不细分；<code>Hollow</code>、<code>Stepped</code>、<code>DoubleDivision</code> 的默认值就是 0。</p>
+<div class="grid bars" id="barGrid"></div>
+
+<h2><span class="num">03</span><span class="zh">标记形状 · 7 种</span><span class="en">MarkerPath · 7</span></h2>
+<p>每张卡片列的是该类的构造参数：<code>size</code>、<code>rotate</code> 来自 <code>MarkerPathBase</code>，其余归各类自己；
+填充与描边走 <code>GeometryStyles</code>，不是这个类的参数，因此不进控制项。</p>
+<div class="grid" id="markerGrid"></div>
+
+<h2><span class="num">04</span>标记口径（与代码同源）</h2>
+<table>
+  <thead><tr><th style="width:150px">量</th><th style="width:230px">定义</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>裸路径</td><td><code>_build_()</code> 返回的顶点</td>
+        <td>各形状按自己的公式算出，单位任意，只要求外接盒居中在原点附近</td></tr>
+    <tr><td>归一化</td><td><code>v / max|v| × size</code></td>
+        <td>成员之间才有同一尺度；<code>size</code> 只改顶点数值，见下条</td></tr>
+    <tr><td><code>size</code></td><td>顶点数值的整体倍数</td>
+        <td>matplotlib 把自定义标记缩放进 marker 框，纸上点径由 <code>pointsizes</code>
+            决定；本页给固定窗口 ±1.8，所以 <code>size</code> 在这里看得见</td></tr>
+    <tr><td><code>rotate</code></td><td><code>Affine2D().rotate_deg</code></td>
+        <td>逆时针，旋在归一化之后；本页直接算旋转矩阵，同一顺序</td></tr>
+    <tr><td>名字</td><td><code>__str__</code> 返回成员名</td>
+        <td>mpl 的 <code>get_marker()</code> 对路径标记返回 <code>Path</code> 本身，
+            照抄父类会撞 <code>TypeError: __str__ returned non-string</code></td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">05</span>几何口径（页面与代码同源）</h2>
+<table>
+  <thead><tr><th style="width:150px">量</th><th style="width:230px">定义</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td><code>tw</code> / <code>th</code></td><td>方位文字外框的宽 / 高</td>
+        <td>锚点：文字基线中点为原点，图形挂在文字下方，<code>c = -th × pad</code></td></tr>
+    <tr><td><code>s</code></td><td><code>tw × poly_size</code></td>
+        <td>图形宽度；总高再按各形状自己的比例取（箭头为 <code>s / 0.6</code>）</td></tr>
+    <tr><td><code>mlength</code></td><td><code>图框宽 × length × (1 - pads[-1])</code></td>
+        <td>比例尺可用长度；<code>height</code> 与各偏移都按它取比例</td></tr>
+    <tr><td><code>cells</code></td><td>首格细分格 + 其余整格</td>
+        <td>决定色块与数字位置；<code>subdivisions = 0</code> 时首格退化为整格</td></tr>
+    <tr><td><code>marks</code></td><td>主分割高 <code>1.0</code>、细分高 <code>0.6</code></td>
+        <td>按 1e-9 容差判定是否落在主分割上，不用浮点相等</td></tr>
+    <tr><td>闭合路径</td><td>首点重复 + <code>[1, 2, 2, 2, 79]</code></td>
+        <td>四顶点配 <code>[1, 2, 2, 79]</code> 会退化成三角形，这是比例尺那轮踩过的坑</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <b>为什么文字仍烘成路径。</b>gma 里 <code>N</code> 由 <code>TextPath</code> 转成填充路径，与图形一起
+  归一化，所以 <code>size</code> 一动整套指北针等比缩放。本页因此不借浏览器字体：它把 matplotlib
+  默认字体 DejaVu Sans 的同一套字形轮廓内嵌成顶点数组，按路径填充，字宽、字高与代码里的
+  <code>get_paths_bounds</code> 逐点一致；<code>size</code> 另按 <code>size / 16</code> 缩放整卡，
+  否则图形永远填满画布，滑块看着没反应。
+</div>
+
+<h2><span class="num">06</span>指北针新增五个的几何要点</h2>
+<table>
+  <thead><tr><th style="width:180px">名表成员</th><th style="width:190px">类</th><th>要点</th></tr></thead>
+  <tbody>
+    <tr><td><code>Composs.Cross</code></td><td><code>CompassCross</code></td>
+        <td>四个箭头离中心留白；5 条路径（1 文字 + 4 臂），中心留一块白色空隙，不用另画</td></tr>
+    <tr><td><code>Composs.Needle</code></td><td><code>CompassNeedle</code></td>
+        <td>上下三角 + 横杆；4 条路径，<code>facecolors = 黑,黑,白,黑</code></td></tr>
+    <tr><td><code>Composs.Bullseye</code></td><td><code>CompassBullseye</code></td>
+        <td>两个 <code>mpath.Path.circle</code> 环，逐路径 <code>facecolors='none'</code>、<code>edgecolors='black'</code></td></tr>
+    <tr><td><code>Composs.Dial</code></td><td><code>CompassDial</code></td>
+        <td>两组：<code>base</code> = 文字 + 细环 + 箭头；<code>mark</code> = <code>ticks</code> 根刻线（<code>LineCollection</code>）</td></tr>
+    <tr><td><code>Composs.Chevron</code></td><td><code>CompassChevron</code></td>
+        <td>燕尾镖形：单一闭合路径，底边带 V 形缺口</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">07</span>落地清单</h2>
+<table>
+  <thead><tr><th style="width:300px">位置</th><th>改动</th></tr></thead>
+  <tbody>
+    <tr><td><code>_algos/carto/appearance.py</code></td><td>新增 5 个指北针类，<code>Composs</code> 名表补 5 个成员，base docstring 扩到 8 个</td></tr>
+    <tr><td><code>_algos/carto/resources.py</code></td><td><code>MarkerPathBase</code> + 7 个标记形状类 + <code>MarkerPath</code> 名表 + <code>MARKERS</code> + <code>register_marker</code></td></tr>
+    <tr><td><code>_algos/carto/utils.py</code></td><td><code>to_marker_obj</code> 收到字符串先查 <code>MARKERS</code>，未命中才落回 matplotlib</td></tr>
+    <tr><td><code>gma/carto/inres.py</code></td><td>导出名表本体与 <code>MarkerPathBase</code> / <code>MARKERS</code> / <code>register_marker</code></td></tr>
+    <tr><td><code>tests/test_smoke.py</code>、<code>tests/test_carto_marker.py</code></td><td>指北针成员名与分组；标记形状的路径合法性、归一化、旋转、同名合并、登记表拒绝路径、doc-style 检查</td></tr>
+    <tr><td>站点 <code>carto/inres/Composs.md</code></td><td>3 成员扩到 8 成员，分组参数，示例改用两组样式的 <code>Dial</code></td></tr>
+    <tr><td>站点 <code>carto/inres/MarkerPath.md</code> + 7 个成员页</td><td>名表页放共用参数与自建形状，成员页各放自己的参数与真实渲染图</td></tr>
+    <tr><td><code>CHANGELOG.md</code> / <code>change-summary.md</code></td><td><code>[Unreleased]</code> 增条目，变更记录加第二十七节</td></tr>
+  </tbody>
+</table>
+
+<footer>gma 3.0.x · carto.inres.Composs / ScaleBar / MarkerPath · 样式实验室 · 2026-12-21</footer>
+</div>
+
+<script>
+/* ==================================================================
+   度量与通用图元
+   ================================================================== */
+/* 字形不用 canvas 文本：gma 把 N/W/S/E 与数字烘成 TextPath，
+   这里内嵌 matplotlib 默认字体 DejaVu Sans 的同一套轮廓（size 10 的点单位），
+   于是字形、字宽、字高与代码里逐点一致。 */
+/* DejaVu Sans outlines baked by matplotlib, size 10 */
+const GLYPH_ASC = 7.2906, GLYPH_DESC = 2.0797;
+const GLYPHS = {
+  "0": {adv: 6.3625, rings: [[[3.1781,6.6406],[2.9938,6.6289],[2.6604,6.5352],[2.374,6.3477],[2.1348,6.0664],[2.0328,5.8906],[1.9431,5.6917],[1.7995,5.2229],[1.7038,4.6597],[1.656,4.0019],[1.65,3.6375],[1.656,3.2746],[1.7038,2.6189],[1.7995,2.0568],[1.9431,1.5883],[2.0328,1.3891],[2.1348,1.2133],[2.374,0.932],[2.6604,0.7445],[2.9938,0.6508],[3.1781,0.6391],[3.3639,0.6508],[3.6995,0.7445],[3.987,0.932],[4.2264,1.2133],[4.3281,1.3891],[4.4182,1.5883],[4.5624,2.0568],[4.6584,2.6189],[4.7065,3.2746],[4.7125,3.6375],[4.7065,4.0019],[4.6584,4.6597],[4.5624,5.2229],[4.4182,5.6917],[4.3281,5.8906],[4.2264,6.0664],[3.987,6.3477],[3.6995,6.5352],[3.3639,6.6289],[3.1781,6.6406]],[[3.1781,7.4219],[3.4757,7.4067],[4.0165,7.2854],[4.4849,7.0428],[4.8808,6.679],[5.0516,6.4516],[5.2032,6.1957],[5.4458,5.6017],[5.6075,4.8982],[5.6883,4.0851],[5.6984,3.6375],[5.6883,3.1909],[5.6075,2.3794],[5.4458,1.6767],[5.2032,1.0827],[5.0516,0.8266],[4.8808,0.5995],[4.4849,0.2362],[4.0165,-0.006],[3.4757,-0.1271],[3.1781,-0.1422],[2.8809,-0.1271],[2.3407,-0.006],[1.8727,0.2362],[1.477,0.5995],[1.3062,0.8266],[1.1546,1.0827],[0.9121,1.6767],[0.7503,2.3794],[0.6695,3.1909],[0.6594,3.6375],[0.6695,4.0851],[0.7503,4.8982],[0.9121,5.6017],[1.1546,6.1957],[1.3062,6.4516],[1.477,6.679],[1.8727,7.0428],[2.3407,7.2854],[2.8809,7.4067],[3.1781,7.4219]]]},
+  "1": {adv: 6.3625, rings: [[[1.2406,0.8297],[2.8516,0.8297],[2.8516,6.3922],[1.0984,6.0406],[1.0984,6.9391],[2.8422,7.2906],[3.8281,7.2906],[3.8281,0.8297],[5.4391,0.8297],[5.4391,0.0],[1.2406,0.0],[1.2406,0.8297]]]},
+  "2": {adv: 6.3625, rings: [[[1.9188,0.8297],[5.3609,0.8297],[5.3609,0.0],[0.7328,0.0],[0.7328,0.8297],[1.3957,1.5102],[2.2625,2.3891],[3.0523,3.1949],[3.4812,3.6531],[3.7001,3.9086],[4.0306,4.3586],[4.1422,4.5531],[4.2249,4.7367],[4.3194,5.0992],[4.3312,5.2781],[4.3249,5.4201],[4.2739,5.6837],[4.1719,5.9205],[4.019,6.1302],[3.9234,6.225],[3.8176,6.3111],[3.5829,6.4488],[3.3172,6.5406],[3.0208,6.5865],[2.8609,6.5922],[2.6257,6.5821],[2.1358,6.5017],[1.8812,6.4312],[1.6197,6.3403],[1.0697,6.0958],[0.7812,5.9422],[0.7812,6.9391],[1.357,7.1488],[1.8938,7.3],[2.1476,7.3533],[2.6218,7.4143],[2.8422,7.4219],[3.1182,7.413],[3.6272,7.3421],[4.0788,7.2003],[4.4729,6.9876],[4.6484,6.8547],[4.8063,6.7073],[5.0588,6.3769],[5.2272,5.9987],[5.3114,5.5729],[5.3219,5.3422],[5.3113,5.1201],[5.227,4.6936],[5.1531,4.4891],[5.0521,4.2792],[4.7459,3.805],[4.5406,3.5406],[4.2855,3.2648],[3.7641,2.7219],[2.9762,1.9105],[1.9188,0.8297]]]},
+  "3": {adv: 6.3625, rings: [[[4.0578,3.9312],[4.2299,3.8882],[4.5449,3.7714],[4.8211,3.6136],[5.0584,3.4148],[5.1625,3.3],[5.2559,3.177],[5.4053,2.9098],[5.5049,2.6145],[5.5547,2.291],[5.5609,2.1188],[5.5493,1.8568],[5.4566,1.3785],[5.271,0.9609],[4.9927,0.6041],[4.8188,0.4484],[4.6234,0.31],[4.1742,0.0885],[3.6469,-0.0591],[3.0414,-0.133],[2.7094,-0.1422],[2.2445,-0.1195],[1.7656,-0.0516],[1.2719,0.0617],[0.7625,0.2203],[0.7625,1.1719],[0.9721,1.0597],[1.4205,0.8792],[1.6594,0.8109],[1.9066,0.7576],[2.4176,0.6967],[2.6812,0.6891],[2.906,0.6948],[3.3142,0.7405],[3.6673,0.8319],[3.9654,0.969],[4.0938,1.0547],[4.2076,1.1513],[4.3899,1.3757],[4.5114,1.6417],[4.5721,1.9493],[4.5797,2.1188],[4.5726,2.2757],[4.5162,2.563],[4.4033,2.8149],[4.234,3.0315],[4.1281,3.1266],[4.0097,3.2119],[3.7398,3.3484],[3.4257,3.4394],[3.0675,3.4849],[2.8719,3.4906],[2.0219,3.4906],[2.0219,4.3016],[2.9109,4.3016],[3.2529,4.3197],[3.6861,4.4151],[3.9216,4.5241],[4.0234,4.5922],[4.1139,4.6688],[4.2586,4.8462],[4.3551,5.0556],[4.4033,5.297],[4.4094,5.4297],[4.4031,5.5658],[4.3533,5.8137],[4.2537,6.0289],[4.1043,6.2115],[4.0109,6.2906],[3.9063,6.3613],[3.6647,6.4744],[3.2214,6.5733],[2.8719,6.5922],[2.4512,6.5699],[2.0016,6.5031],[1.5145,6.3914],[0.9812,6.2312],[0.9812,7.1094],[1.5258,7.2461],[2.0344,7.3438],[2.5109,7.4023],[2.9594,7.4219],[3.2329,7.4139],[3.7358,7.35],[4.18,7.2223],[4.5653,7.0307],[4.7359,6.9109],[4.8894,6.778],[5.1349,6.4784],[5.2986,6.1338],[5.3804,5.7444],[5.3906,5.5328],[5.3689,5.2415],[5.1955,4.7298],[5.0438,4.5094],[4.8521,4.3168],[4.3591,4.0277],[4.0578,3.9312]]]},
+  "4": {adv: 6.3625, rings: [[[3.7797,6.4312],[1.2891,2.5391],[3.7797,2.5391],[3.7797,6.4312]],[[3.5203,7.2906],[4.7609,7.2906],[4.7609,2.5391],[5.8016,2.5391],[5.8016,1.7188],[4.7609,1.7188],[4.7609,0.0],[3.7797,0.0],[3.7797,1.7188],[0.4891,1.7188],[0.4891,2.6703],[3.5203,7.2906]]]},
+  "5": {adv: 6.3625, rings: [[[1.0797,7.2906],[4.9516,7.2906],[4.9516,6.4594],[1.9828,6.4594],[1.9828,4.6734],[2.1969,4.7375],[2.4109,4.7828],[2.6266,4.8098],[2.8422,4.8188],[3.1393,4.8083],[3.686,4.7247],[4.1692,4.5575],[4.5889,4.3067],[4.775,4.15],[4.9424,3.9754],[5.2101,3.5819],[5.3886,3.1291],[5.4779,2.6172],[5.4891,2.3391],[5.4776,2.0531],[5.386,1.5302],[5.2028,1.0728],[4.928,0.6808],[4.7562,0.5094],[4.5637,0.3567],[4.1223,0.1123],[3.6059,-0.0506],[3.0145,-0.132],[2.6906,-0.1422],[2.227,-0.1227],[1.7547,-0.0641],[1.2715,0.0336],[0.7719,0.1703],[0.7719,1.1625],[0.9933,1.0506],[1.4472,0.8725],[1.6797,0.8062],[1.9174,0.755],[2.4127,0.6964],[2.6703,0.6891],[2.8761,0.696],[3.2546,0.7515],[3.589,0.8624],[3.8792,1.0288],[4.0078,1.1328],[4.1235,1.2487],[4.3087,1.5104],[4.4321,1.812],[4.4938,2.1534],[4.5016,2.3391],[4.4938,2.5243],[4.4321,2.8652],[4.3087,3.1663],[4.1235,3.4279],[4.0078,3.5438],[3.8792,3.6481],[3.589,3.8151],[3.2546,3.9264],[2.8761,3.9821],[2.6703,3.9891],[2.2754,3.9672],[1.8812,3.9016],[1.4848,3.7895],[1.0797,3.6281],[1.0797,7.2906]]]},
+  "6": {adv: 6.3625, rings: [[[3.3016,4.0375],[3.1398,4.0304],[2.8422,3.9736],[2.5789,3.8599],[2.35,3.6894],[2.2484,3.5828],[2.1576,3.4643],[2.0123,3.1955],[1.9154,2.8846],[1.867,2.5314],[1.8609,2.3391],[1.867,2.1477],[1.9154,1.7958],[2.0123,1.4848],[2.1576,1.2149],[2.2484,1.0953],[2.35,0.9884],[2.5789,0.8173],[2.8422,0.7032],[3.1398,0.6462],[3.3016,0.6391],[3.4633,0.6462],[3.7607,0.7032],[4.0236,0.8173],[4.2519,0.9884],[4.3531,1.0953],[4.4439,1.2149],[4.5893,1.4848],[4.6861,1.7958],[4.7346,2.1477],[4.7406,2.3391],[4.7346,2.5314],[4.6861,2.8846],[4.5893,3.1955],[4.4439,3.4643],[4.3531,3.5828],[4.2519,3.6894],[4.0236,3.8599],[3.7607,3.9736],[3.4633,4.0304],[3.3016,4.0375]],[[5.2594,7.1297],[5.2594,6.2312],[4.8859,6.3855],[4.5094,6.4984],[4.1328,6.5688],[3.7594,6.5922],[3.5224,6.5819],[3.0918,6.4995],[2.7187,6.3346],[2.4033,6.0874],[2.2672,5.9328],[2.1456,5.7574],[1.9436,5.3436],[1.7967,4.8455],[1.7049,4.2633],[1.6797,3.9406],[1.8326,4.1407],[2.1936,4.4665],[2.4016,4.5922],[2.6249,4.6913],[3.1038,4.8046],[3.3594,4.8188],[3.6268,4.8083],[4.1184,4.7249],[4.5524,4.5581],[4.9287,4.3079],[5.0953,4.1516],[5.2447,3.9776],[5.4838,3.5847],[5.6432,3.1315],[5.7229,2.6183],[5.7328,2.3391],[5.7224,2.0651],[5.6394,1.5589],[5.4734,1.1081],[5.2244,0.7128],[5.0688,0.5359],[4.8959,0.377],[4.509,0.1227],[4.0672,-0.0468],[3.5705,-0.1316],[3.3016,-0.1422],[2.9945,-0.1271],[2.4363,-0.006],[1.9527,0.2362],[1.5437,0.5995],[1.3672,0.8266],[1.2104,1.0827],[0.9597,1.6767],[0.7925,2.3794],[0.7089,3.1909],[0.6984,3.6375],[0.7113,4.0586],[0.8138,4.8352],[1.0189,5.5242],[1.3265,6.1258],[1.5188,6.3938],[1.7326,6.6347],[2.2129,7.0203],[2.7633,7.2773],[3.3838,7.4058],[3.7203,7.4219],[4.0938,7.4035],[4.4703,7.3484],[4.8566,7.257],[5.2594,7.1297]]]},
+  "7": {adv: 6.3625, rings: [[[0.8203,7.2906],[5.5078,7.2906],[5.5078,6.8703],[2.8609,0.0],[1.8312,0.0],[4.3219,6.4594],[0.8203,6.4594],[0.8203,7.2906]]]},
+  "8": {adv: 6.3625, rings: [[[3.1781,3.4625],[3.007,3.4566],[2.693,3.4095],[2.4164,3.3154],[2.1773,3.1742],[2.0719,3.0859],[1.9778,2.9874],[1.8272,2.764],[1.7268,2.5054],[1.6766,2.2116],[1.6703,2.0516],[1.6766,1.8911],[1.7268,1.5968],[1.8272,1.3378],[1.9778,1.1142],[2.0719,1.0156],[2.1773,0.9274],[2.4164,0.7862],[2.693,0.692],[3.007,0.6449],[3.1781,0.6391],[3.3492,0.645],[3.6635,0.6922],[3.9405,0.7868],[4.1801,0.9286],[4.2859,1.0172],[4.3812,1.1164],[4.5335,1.3406],[4.6351,1.5992],[4.6858,1.8922],[4.6922,2.0516],[4.6859,2.2116],[4.6355,2.5054],[4.5347,2.764],[4.3835,2.9874],[4.2891,3.0859],[4.1839,3.1742],[3.9446,3.3154],[3.6669,3.4095],[3.3507,3.4566],[3.1781,3.4625]],[[2.1922,3.8812],[1.8925,3.9768],[1.3979,4.2721],[1.2031,4.4719],[1.1204,4.5838],[0.9879,4.8254],[0.8721,5.2321],[0.85,5.5328],[0.8597,5.7455],[0.9375,6.1365],[1.0929,6.4818],[1.3261,6.7814],[1.4719,6.9141],[1.6349,7.0331],[2.0041,7.2235],[2.4306,7.3505],[2.9146,7.4139],[3.1781,7.4219],[3.4431,7.4139],[3.929,7.3505],[4.3563,7.2235],[4.7251,7.0331],[4.8875,6.9141],[5.0329,6.7814],[5.2655,6.4818],[5.4206,6.1365],[5.4981,5.7455],[5.5078,5.5328],[5.4856,5.2321],[5.3693,4.8254],[5.2363,4.5838],[5.1531,4.4719],[4.9593,4.2721],[4.4679,3.9768],[4.1703,3.8812],[4.3435,3.8349],[4.6603,3.7122],[4.9376,3.5497],[5.1755,3.3474],[5.2797,3.2312],[5.3731,3.1072],[5.5225,2.839],[5.6221,2.5441],[5.6719,2.2224],[5.6781,2.0516],[5.668,1.794],[5.5872,1.3253],[5.4254,0.9183],[5.1829,0.5729],[5.0312,0.4234],[4.8608,0.2909],[4.4674,0.0788],[4.0042,-0.0626],[3.4709,-0.1333],[3.1781,-0.1422],[2.8856,-0.1333],[2.3528,-0.0626],[1.8896,0.0788],[1.4958,0.2909],[1.325,0.4234],[1.1734,0.5729],[0.9308,0.9183],[0.7691,1.3253],[0.6882,1.794],[0.6781,2.0516],[0.6844,2.2224],[0.7344,2.5441],[0.8344,2.839],[0.9844,3.1072],[1.0781,3.2312],[1.1834,3.3474],[1.423,3.5497],[1.7015,3.7122],[2.0189,3.8349],[2.1922,3.8812]],[[1.8312,5.4391],[1.8533,5.1718],[1.9692,4.8291],[2.1016,4.6394],[2.1844,4.5562],[2.2775,4.4819],[2.4904,4.363],[2.8764,4.2589],[3.1781,4.2391],[3.4787,4.2589],[3.8644,4.363],[4.0781,4.4819],[4.1719,4.5562],[4.2561,4.6394],[4.3909,4.8291],[4.5088,5.1718],[4.5312,5.4391],[4.5088,5.707],[4.3909,6.0504],[4.2561,6.2402],[4.1719,6.3234],[4.0781,6.3978],[3.8644,6.5167],[3.4787,6.6208],[3.1781,6.6406],[2.8764,6.6208],[2.4904,6.5167],[2.2775,6.3978],[2.1844,6.3234],[2.1016,6.2402],[1.9692,6.0504],[1.8533,5.707],[1.8312,5.4391]]]},
+  "9": {adv: 6.3625, rings: [[[1.0984,0.1516],[1.0984,1.05],[1.4723,0.8945],[1.85,0.7812],[2.2277,0.7121],[2.5984,0.6891],[2.8354,0.6993],[3.2658,0.7813],[3.6385,0.9454],[3.9533,1.1915],[4.0891,1.3453],[4.2111,1.52],[4.4136,1.9335],[4.5609,2.4323],[4.6529,3.0165],[4.6781,3.3406],[4.5271,3.1427],[4.1678,2.82],[3.9594,2.6953],[3.7364,2.5969],[3.256,2.4844],[2.9984,2.4703],[2.7321,2.4806],[2.2423,2.5633],[1.8095,2.7285],[1.4337,2.9763],[1.2672,3.1312],[1.1178,3.3045],[0.8787,3.6965],[0.7193,4.1492],[0.6396,4.6627],[0.6297,4.9422],[0.6401,5.2157],[0.7231,5.7212],[0.8891,6.1712],[1.1381,6.5657],[1.2938,6.7422],[1.4666,6.9015],[1.8535,7.1564],[2.2953,7.3263],[2.792,7.4113],[3.0609,7.4219],[3.368,7.4067],[3.9258,7.2854],[4.4086,7.0428],[4.8164,6.679],[4.9922,6.4516],[5.1486,6.1957],[5.3988,5.6017],[5.5656,4.8982],[5.649,4.0851],[5.6594,3.6375],[5.6466,3.2175],[5.5442,2.4427],[5.3396,1.7548],[5.0325,1.1538],[4.8406,0.8859],[4.6275,0.645],[4.1484,0.2594],[3.5988,0.0024],[2.9787,-0.1261],[2.6422,-0.1422],[2.268,-0.1238],[1.8891,-0.0688],[1.5016,0.023],[1.0984,0.1516]],[[3.0609,3.2422],[3.2226,3.2493],[3.5201,3.3059],[3.783,3.4192],[4.0113,3.5891],[4.1125,3.6953],[4.2037,3.8143],[4.3496,4.0838],[4.4469,4.3955],[4.4955,4.7494],[4.5016,4.9422],[4.4955,5.1335],[4.4469,5.4853],[4.3496,5.7958],[4.2037,6.0652],[4.1125,6.1844],[4.0113,6.2913],[3.783,6.4624],[3.5201,6.5765],[3.2226,6.6335],[3.0609,6.6406],[2.8992,6.6335],[2.6018,6.5765],[2.3389,6.4624],[2.1106,6.2913],[2.0094,6.1844],[1.9186,6.0652],[1.7732,5.7958],[1.6764,5.4853],[1.6279,5.1335],[1.6219,4.9422],[1.6279,4.7494],[1.6764,4.3955],[1.7732,4.0838],[1.9186,3.8143],[2.0094,3.6953],[2.1106,3.5891],[2.3389,3.4192],[2.6018,3.3059],[2.8992,3.2493],[3.0609,3.2422]]]},
+  ".": {adv: 3.1781, rings: [[[1.0688,1.2406],[2.1,1.2406],[2.1,0.0],[1.0688,0.0],[1.0688,1.2406]]]},
+  "k": {adv: 5.7906, rings: [[[0.9078,7.5984],[1.8109,7.5984],[1.8109,3.1109],[4.4922,5.4688],[5.6391,5.4688],[2.7391,2.9109],[5.7625,0.0],[4.5906,0.0],[1.8109,2.6703],[1.8109,0.0],[0.9078,0.0],[0.9078,7.5984]]]},
+  "m": {adv: 9.7406, rings: [[[5.2,4.4188],[5.377,4.702],[5.7801,5.1488],[6.0062,5.3125],[6.251,5.4383],[6.8025,5.582],[7.1094,5.6],[7.3169,5.5906],[7.6955,5.5158],[8.0251,5.3662],[8.306,5.1418],[8.4281,5.0016],[8.5369,4.8444],[8.7109,4.4827],[8.8269,4.0577],[8.8849,3.5694],[8.8922,3.3016],[8.8922,0.0],[7.9891,0.0],[7.9891,3.2719],[7.9716,3.6395],[7.8798,4.0956],[7.7749,4.3362],[7.7094,4.4375],[7.6353,4.5269],[7.4597,4.6698],[7.2476,4.7651],[6.999,4.8128],[6.8609,4.8188],[6.6909,4.8115],[6.3782,4.7535],[6.102,4.6375],[5.8624,4.4635],[5.7562,4.3547],[5.6614,4.2338],[5.5096,3.9601],[5.4085,3.6441],[5.3579,3.2857],[5.3516,3.0906],[5.3516,0.0],[4.4484,0.0],[4.4484,3.2719],[4.4311,3.6414],[4.3398,4.099],[4.2355,4.3396],[4.1703,4.4406],[4.096,4.5292],[3.9191,4.671],[3.7042,4.7656],[3.4515,4.8128],[3.3109,4.8188],[3.1431,4.8115],[2.8339,4.7533],[2.5601,4.6369],[2.3216,4.4623],[2.2156,4.3531],[2.1208,4.2315],[1.969,3.9573],[1.8678,3.6417],[1.8173,3.2847],[1.8109,3.0906],[1.8109,0.0],[0.9078,0.0],[0.9078,5.4688],[1.8109,5.4688],[1.8109,4.6188],[1.9725,4.8538],[2.3412,5.2249],[2.5484,5.3609],[2.7733,5.4655],[3.2835,5.5851],[3.5688,5.6],[3.856,5.5811],[4.363,5.4295],[4.5828,5.2969],[4.7778,5.1289],[5.0864,4.6898],[5.2,4.4188]]]},
+  " ": {adv: 3.1781, rings: []},
+  "-": {adv: 3.6078, rings: [[[0.4891,3.1391],[3.1203,3.1391],[3.1203,2.3391],[0.4891,2.3391],[0.4891,3.1391]]]},
+  "N": {adv: 7.4813, rings: [[[0.9812,7.2906],[2.3094,7.2906],[5.5422,1.1922],[5.5422,7.2906],[6.4984,7.2906],[6.4984,0.0],[5.1703,0.0],[1.9391,6.0984],[1.9391,0.0],[0.9812,0.0],[0.9812,7.2906]]]},
+  "S": {adv: 6.3484, rings: [[[5.3516,7.0516],[5.3516,6.0891],[5.075,6.2148],[4.5453,6.4148],[4.2922,6.4891],[4.0451,6.5472],[3.5639,6.6136],[3.3297,6.6219],[2.9503,6.6023],[2.4673,6.4998],[2.2026,6.3826],[2.0875,6.3094],[1.985,6.2271],[1.8209,6.0379],[1.7115,5.8156],[1.6568,5.5603],[1.65,5.4203],[1.6682,5.193],[1.8135,4.8273],[1.9406,4.6891],[2.1185,4.5723],[2.6692,4.3738],[3.0422,4.2922],[3.6375,4.1703],[3.9042,4.1126],[4.3835,3.9673],[4.7906,3.7821],[5.1253,3.5571],[5.2656,3.4297],[5.3887,3.2917],[5.5855,2.9821],[5.7168,2.6278],[5.7824,2.2288],[5.7906,2.0125],[5.7795,1.7553],[5.6906,1.2891],[5.5129,0.8871],[5.2463,0.5494],[5.0797,0.4047],[4.892,0.2765],[4.4545,0.0714],[3.9342,-0.0653],[3.3311,-0.1336],[2.9984,-0.1422],[2.7356,-0.1349],[2.1849,-0.0763],[1.8969,-0.025],[1.3035,0.1203],[0.6891,0.3219],[0.6891,1.3375],[0.9876,1.1798],[1.5759,0.9259],[1.8656,0.8297],[2.1526,0.7552],[2.719,0.67],[2.9984,0.6594],[3.3963,0.6801],[3.903,0.7888],[4.1807,0.913],[4.3016,0.9906],[4.4092,1.0782],[4.5815,1.28],[4.6963,1.5171],[4.7538,1.7896],[4.7609,1.9391],[4.7403,2.1925],[4.6322,2.518],[4.5085,2.6987],[4.4312,2.7781],[4.24,2.9202],[3.6994,3.1476],[3.35,3.2328],[2.7484,3.35],[2.4822,3.4086],[2.0068,3.5492],[1.6076,3.7211],[1.2845,3.9242],[1.1516,4.0375],[1.0362,4.1604],[0.8516,4.4407],[0.7286,4.7669],[0.6671,5.1389],[0.6594,5.3422],[0.67,5.5776],[0.7552,6.0098],[0.9255,6.3906],[1.181,6.7201],[1.3406,6.8656],[1.519,6.996],[1.9239,7.2046],[2.393,7.3437],[2.9264,7.4132],[3.2172,7.4219],[3.7355,7.3984],[4.2625,7.3281],[4.8012,7.2129],[5.3516,7.0516]]]},
+  "E": {adv: 6.3188, rings: [[[0.9812,7.2906],[5.5906,7.2906],[5.5906,6.4594],[1.9672,6.4594],[1.9672,4.3016],[5.4391,4.3016],[5.4391,3.4719],[1.9672,3.4719],[1.9672,0.8297],[5.6781,0.8297],[5.6781,0.0],[0.9812,0.0],[0.9812,7.2906]]]},
+  "W": {adv: 9.8875, rings: [[[0.3328,7.2906],[1.3281,7.2906],[2.8609,1.1281],[4.3891,7.2906],[5.4984,7.2906],[7.0312,1.1281],[8.5594,7.2906],[9.5609,7.2906],[7.7297,0.0],[6.4891,0.0],[4.9516,6.3281],[3.3984,0.0],[2.1578,0.0],[0.3328,7.2906]]]},
+};
+
+function glyphBounds(s, size){
+  const k = size / 10;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, pen = 0;
+  for (const ch of s){
+    const g = GLYPHS[ch];
+    if (!g){ pen += 6.36; continue; }
+    g.rings.forEach(function(ring){
+      ring.forEach(function(p){
+        const px = (pen + p[0]) * k, py = p[1] * k;
+        if (px < x0) x0 = px;
+        if (px > x1) x1 = px;
+        if (py < y0) y0 = py;
+        if (py > y1) y1 = py;
+      });
+    });
+    pen += g.adv;
+  }
+  return {x0:x0, y0:y0, x1:x1, y1:y1, adv:pen * k};
+}
+
+function measure(s, size){
+  const b = glyphBounds(s, size);
+  return {w:b.x1 - b.x0, h:b.y1 - b.y0, asc:b.y1, desc:-b.y0};
+}
+
+/* byInk：指北针按字形墨迹居中（gma 的 _get_text_patch_），
+   比例尺按字宽居中（matplotlib 文本 ha = 'center'）。 */
+function glyphRun(s, x, y, size, ha, va, byInk){
+  const k = size / 10, b = glyphBounds(s, size), rings = [];
+  let dx = 0, dy = 0, pen = 0;
+  if (ha === 'center') dx = byInk ? -(b.x0 + b.x1) / 2 : -b.adv / 2;
+  else if (ha === 'right') dx = byInk ? -b.x1 : -b.adv;
+  else dx = byInk ? -b.x0 : 0;
+  if (va === 'middle') dy = -(b.y0 + b.y1) / 2;
+  else if (va === 'top') dy = -b.y1;
+  else if (va === 'bottom') dy = -b.y0;
+  for (const ch of s){
+    const g = GLYPHS[ch];
+    if (!g){ pen += 6.36; continue; }
+    g.rings.forEach(function(ring){
+      rings.push(ring.map(function(p){
+        return [x + dx + (pen + p[0]) * k, y + dy + p[1] * k];
+      }));
+    });
+    pen += g.adv;
+  }
+  return rings;
+}
+
+/* 一段文字的轮廓整体交给画布，用 even-odd 让字腔留白 */
+function glyphItem(rings, fill){
+  return {t:'rings', rings:rings, fill:(fill || PAL.ink)};
+}
+
+function pushRun(out, s, x, y, size, ha, va, fill){
+  out.push(glyphItem(glyphRun(s, x, y, size, ha, va, true), fill));
+  return out;
+}
+
+function pushAdvRun(out, s, x, y, size, ha, va){
+  out.push(glyphItem(glyphRun(s, x, y, size, ha, va, false)));
+}
+
+/* 画布调色板：跟随宿主深浅色，不写死白底 */
+const PAL = {ink:'#111111', guide:'#eef1f6', paper:'#ffffff',
+             block:'#ffffff', fill:'#BED2FF', edge:'#3D4E8A'};
+function setPalette(dark){
+  if (dark){
+    PAL.ink = '#e6e9f0'; PAL.guide = '#2b3038'; PAL.paper = '';
+    PAL.block = '#0f1218';
+    PAL.edge = '#93A9E8';
+  } else {
+    PAL.ink = '#111111'; PAL.guide = '#eef1f6'; PAL.paper = '#ffffff';
+    PAL.block = '#ffffff';
+    PAL.edge = '#3D4E8A';
+  }
+  M_FILL = PAL.fill; M_EDGE = PAL.edge;
+}
+
+function poly(pts, fill, stroke, lw){
+  return {t:'poly', pts:pts, fill:(fill || PAL.ink),
+          stroke:(stroke === undefined ? PAL.ink : stroke), lw:(lw === undefined ? 0.9 : lw)};
+}
+function line(pts, lw, stroke){
+  return {t:'line', pts:pts, stroke:(stroke || PAL.ink), lw:(lw || 1.3)};
+}
+function circ(c, r, fill, lw){
+  return {t:'circle', c:c, r:r, fill:(fill || 'none'), stroke:PAL.ink,
+          lw:(lw === undefined ? 1.3 : lw)};
+}
+/* 文字不交给浏览器画，只记成一枚待展开的标记，由 expand() 换成字形路径 */
+function text(s, x, y, size, align, base, fill){
+  return {t:'gtext', s:s, x:x, y:y, size:size, align:(align || 'center'),
+          base:(base || 'alphabetic'), fill:(fill || PAL.ink), byInk:true};
+}
+
+function expand(items){
+  const out = [];
+  items.forEach(function(it){
+    if (it.t === 'gtext'){
+      out.push(glyphItem(
+        glyphRun(it.s, it.x, it.y, it.size, it.align, it.base, it.byInk),
+        it.fill));
+    } else {
+      out.push(it);
+    }
+  });
+  return out;
+}
+
+/* ==================================================================
+   指北针几何：数学坐标（y 向上），原点为方位文字的基线中点
+   ================================================================== */
+function anchorOf(o){
+  const m = measure(o.texts[0] || 'N', o.size);
+  return {tw:m.w, th:m.h, c:-m.h * o.pad, s:m.w * o.poly_size};
+}
+
+const COMPASS = {
+
+  /* 现有：黑白两半的箭头，顶点与 gma 的 _get_style_points_ 一致 */
+  arrow(o){
+    const a = anchorOf(o), H = a.s / 0.6;
+    const p0 = [0, a.c], p1 = [-a.s/2, a.c - H],
+          p2 = [0, a.c - 2*H/3], p3 = [a.s/2, a.c - H];
+    const out = [];
+    if (o.texts[0]) out.push(text(o.texts[0], 0, 0, o.size, 'center'));
+    out.push(poly([p0, p1, p2]));
+    out.push(poly([p0, p2, p3], PAL.block));
+    return out;
+  },
+
+  /* 现有：四角星，每角一半黑一半白 */
+  star(o){
+    const a = anchorOf(o), sx = a.tw * o.poly_size * 2, sy = sx, c = a.c, out = [];
+    const p0 = [0, c];
+    const p1 = [ sx/12, c - sy*5/12], p2 = [ sx/2, c - sy*6/12], p3 = [ sx/12, c - sy*7/12];
+    const p4 = [0, c - sy];
+    const p5 = [-sx/12, c - sy*7/12], p6 = [-sx/2, c - sy*6/12], p7 = [-sx/12, c - sy*5/12];
+    if (o.texts[0]) out.push(text(o.texts[0], 0, 0, o.size, 'center'));
+    out.push(poly([p0, p1, p4, p5]));
+    out.push(poly([p2, p3, p6, p7]));
+    out.push(poly([p0, p7, p3, p4], PAL.block));
+    out.push(poly([p2, p6, p5, p1], PAL.block));
+    return out;
+  },
+
+  /* 现有：八角玫瑰 + N/W/S/E */
+  rose(o){
+    const a = anchorOf(o), X = a.tw * o.poly_size * 2, Y = X, c = a.c, out = [];
+    const p0  = [0, c];
+    const p1  = [ X/12, c - Y*4/12],  p2  = [ X*3/12, c - Y*3/12];
+    const p3  = [ X*2/12, c - Y*5/12], p4  = [ X*6/12, c - Y*6/12];
+    const p5  = [ X*2/12, c - Y*7/12], p6  = [ X*3/12, c - Y*9/12];
+    const p7  = [ X/12, c - Y*8/12],  p8  = [0, c - Y];
+    const p9  = [-X/12, c - Y*8/12],  p10 = [-X*3/12, c - Y*9/12];
+    const p11 = [-X*2/12, c - Y*7/12], p12 = [-X*6/12, c - Y*6/12];
+    const p13 = [-X*2/12, c - Y*5/12], p14 = [-X*3/12, c - Y*3/12];
+    const p15 = [-X/12, c - Y*4/12];
+
+    out.push(poly([p0, p1, p9, p8]));
+    out.push(poly([p2, p3, p11, p10]));
+    out.push(poly([p4, p5, p13, p12]));
+    out.push(poly([p6, p7, p15, p14]));
+    out.push(poly([p0, p15, p7, p8], PAL.block));
+    out.push(poly([p14, p13, p5, p6], PAL.block));
+    out.push(poly([p12, p11, p3, p4], PAL.block));
+    out.push(poly([p10, p9, p1, p2], PAL.block));
+
+    if (o.texts[0]){
+      const tx = o.texts, gap = a.tw * o.pad;
+      out.push(text(tx[0] || 'N', 0, 0, o.size, 'center', 'alphabetic'));
+      out.push(text(tx[1] || 'W', p12[0] - gap, p12[1], o.size, 'right', 'middle'));
+      out.push(text(tx[2] || 'S', p8[0], p8[1] - a.th * o.pad, o.size, 'center', 'top'));
+      out.push(text(tx[3] || 'E', p4[0] + gap, p4[1], o.size, 'left', 'middle'));
+    }
+    return out;
+  },
+
+  /* 新增：四向十字，四个箭头离开中心，中间留一块白色空隙 */
+  cross(o){
+    const a = anchorOf(o), s = a.s, c = a.c, half = s/2;
+    const H = s * 1.5, y0 = c - H/2;
+    const w = s * 0.16, gap = s * 0.06;
+    const out = [];
+    if (o.texts[0]) out.push(text(o.texts[0], 0, 0, o.size, 'center'));
+    out.push(poly([[half, y0], [gap, y0 + w], [gap, y0 - w]]));
+    out.push(poly([[-half, y0], [-gap, y0 + w], [-gap, y0 - w]]));
+    out.push(poly([[0, c], [w, c - H*0.42], [-w, c - H*0.42]]));
+    out.push(poly([[0, c - H], [w, c - H*0.58], [-w, c - H*0.58]]));
+    return out;
+  },
+
+  /* 新增：磁针，上黑下白 + 中心横杆 */
+  needle(o){
+    const a = anchorOf(o), s = a.s, c = a.c, H = s * 1.62, y0 = c - H/2;
+    const w = s * 0.075, bw = s * 0.34, bh = H * 0.045;
+    const out = [];
+    if (o.texts[0]) out.push(text(o.texts[0], 0, 0, o.size, 'center'));
+    out.push(poly([[0, c], [w, y0], [-w, y0]]));
+    out.push(poly([[0, c - H], [w, y0], [-w, y0]], PAL.block));
+    out.push(poly([[-bw, y0 + bh/2], [bw, y0 + bh/2], [bw, y0 - bh/2], [-bw, y0 - bh/2]]));
+    return out;
+  },
+
+  /* 新增：同心双环 + 实心箭头 */
+  bullseye(o){
+    const a = anchorOf(o), s = a.s, R = s * 0.62, cx = 0, cy = a.c - R;
+    const out = [];
+    if (o.texts[0]) out.push(text(o.texts[0], 0, 0, o.size, 'center'));
+    const rr = (o.ringRatio === undefined) ? 0.72 : o.ringRatio;
+    out.push(circ([cx, cy], R, 'none', 1.8));
+    out.push(circ([cx, cy], R * rr, 'none', 1.1));
+    out.push(poly([[cx, cy + R*0.56], [cx - R*0.17, cy - R*0.44], [cx + R*0.17, cy - R*0.44]]));
+    return out;
+  },
+
+  /* 新增：刻度盘：细环 + 内向刻线 + 实心箭头 */
+  dial(o){
+    const a = anchorOf(o), s = a.s, R = s * 0.60, cx = 0, cy = a.c - R;
+    const out = [];
+    if (o.texts[0]) out.push(text(o.texts[0], 0, 0, o.size, 'center'));
+    out.push(circ([cx, cy], R, 'none', 1.0));
+    out.push(poly([[cx, cy + R*0.54], [cx - R*0.16, cy - R*0.42], [cx + R*0.16, cy - R*0.42]]));
+    const n = (o.ticks === undefined) ? 12 : o.ticks;
+    const len = R * (o.tick_size === undefined ? 0.18 : o.tick_size);
+    for (let k = 0; k < n; k++){
+      const ang = Math.PI/2 - k * 2 * Math.PI / n;
+      const x1 = cx + Math.cos(ang) * R, y1 = cy + Math.sin(ang) * R;
+      const x2 = cx + Math.cos(ang) * (R - len), y2 = cy + Math.sin(ang) * (R - len);
+      out.push(line([[x1, y1], [x2, y2]], (k * 4) % n === 0 ? 1.8 : 1.0));
+    }
+    return out;
+  },
+
+  /* 新增：燕尾镖形，外黑内白的 V 形缺口 */
+  chevron(o){
+    const a = anchorOf(o), s = a.s, c = a.c, H = s * 1.32;
+    const half = s/2, yL = c - H, nw = s * 0.28, ny = yL + H * 0.50;
+    const out = [];
+    if (o.texts[0]) out.push(text(o.texts[0], 0, 0, o.size, 'center'));
+    out.push(poly([[0, c], [half, yL], [nw, yL], [0, ny], [-nw, yL], [-half, yL]]));
+    return out;
+  }
+};
+
+/* ==================================================================
+   比例尺几何：画布宽视作图框，长度按 _frame_span_ 折算，
+   实画长 = 图框宽 * length * (1 - pad)，与源码同一口径
+   ================================================================== */
+const BAR_FRAME = 1000;  /* 画布宽 = 图框宽 */
+const BAR_FS = 1.4;      /* 字号换成画布单位的比例 */
+
+function barSpan(o){
+  const nominal = BAR_FRAME * o.length;
+  const gap = nominal * o.pad;
+  const L = nominal - gap;
+  /* 演示口径：整条比例尺越长，代表的距离越远，默认长度下正好 100 km */
+  return {L:L, gap:gap, H:L * o.height, dis:L * 0.34};
+}
+
+/* 数字按 f'{round(v, d):g}' 的口径格式化，整数不带小数点 */
+function fmtNum(v, d){
+  return String(Number(v.toFixed(d)));
+}
+
+function barTexts(o, g, ss){
+  const out = [], fs = o.size * BAR_FS;
+  const above = (o.labels !== 'below');
+  const y = above ? g.H + g.gap : -g.gap;
+  const va = above ? 'bottom' : 'top';
+  ss.forEach(function(s){
+    pushAdvRun(out, fmtNum(s * g.dis, o.decimals), g.L * s, y, fs, 'center',
+               va);
+  });
+  pushAdvRun(out, o.unit || 'km', g.L + g.gap, 0, fs, 'left', va);
+  return out;
+}
+
+function barCells(o){
+  const d = o.divisions, sb = o.subdivisions, cells = [];
+  if (sb > 0){
+    for (let i = 0; i < sb; i++) cells.push([i / (d * sb), (i + 1) / (d * sb)]);
+  } else {
+    cells.push([0, 1 / d]);
+  }
+  for (let k = 1; k < d; k++) cells.push([k / d, (k + 1) / d]);
+  return cells;
+}
+
+/* 数字标在哪：divisions 标每个分段起点，ends 只标两端，none 不标 */
+function barNumbers(o, cells){
+  if (o.numbers === 'divisions'){
+    return Array.from(new Set([0, 1].concat(cells.map(c => c[0]))))
+      .sort((x, y) => x - y);
+  }
+  if (o.numbers === 'ends') return [0, 1];
+  return [];
+}
+
+/* 主分割：落在 k / divisions 上的刻线用主高，其余用细分高 */
+function barMarks(cells, d, hMain, hSub){
+  const starts = Array.from(new Set(cells.map(c => c[0]).concat([1])))
+    .sort((x, y) => x - y);
+  return starts.map(function(s){
+    const k = s * d, near = Math.abs(k - Math.round(k)) < 1e-9;
+    return [s, near ? hMain : hSub];
+  });
+}
+
+const BAR = {
+
+  /* ScaleBarTicks：一条基线，spindle 与两端主刻，0.25 / 0.75 处细刻 */
+  ticks(o){
+    const g = barSpan(o), out = [];
+    const spindle = Math.min(Math.max(o.spindle, 0), 1);
+    const mains = Array.from(new Set([0, spindle, 1])).sort((a, b) => a - b);
+    out.push(line([[0, 0], [g.L, 0]], 1.4));
+    mains.forEach(function(s){
+      out.push(line([[g.L * s, 0], [g.L * s, g.H]], 1.4));
+    });
+    [0.25, 0.75].forEach(function(s){
+      if (mains.indexOf(s) >= 0) return;
+      out.push(line([[g.L * s, 0], [g.L * s, g.L * 0.08]], 1.0));
+    });
+    return out.concat(barTexts(o, g, mains));
+  },
+
+  alternating(o){
+    const g = barSpan(o), out = [], cells = barCells(o);
+    cells.forEach(function(c, i){
+      out.push(poly([[g.L*c[0], 0], [g.L*c[0], g.H], [g.L*c[1], g.H],
+                     [g.L*c[1], 0]], (i % 2) ? PAL.block : PAL.ink, PAL.ink, 0.7));
+    });
+    return out.concat(barTexts(o, g, barNumbers(o, cells)));
+  },
+
+  doubleAlternating(o){
+    const g = barSpan(o), out = [], row = g.H / 2, cells = barCells(o);
+    cells.forEach(function(c, i){
+      out.push(poly([[g.L*c[0], row], [g.L*c[0], g.H], [g.L*c[1], g.H],
+                     [g.L*c[1], row]], (i % 2) ? PAL.block : PAL.ink, PAL.ink, 0.7));
+      out.push(poly([[g.L*c[0], 0], [g.L*c[0], row], [g.L*c[1], row],
+                     [g.L*c[1], 0]], (i % 2) ? PAL.ink : PAL.block, PAL.ink, 0.7));
+    });
+    return out.concat(barTexts(o, g, barNumbers(o, cells)));
+  },
+
+  hollow(o){
+    const g = barSpan(o), out = [], cells = barCells(o);
+    out.push(poly([[0, 0], [0, g.H], [g.L, g.H], [g.L, 0]], PAL.block, PAL.ink, 1.0));
+    cells.forEach(function(c){
+      out.push(line([[g.L * c[0], 0], [g.L * c[0], g.H]], 1.2));
+    });
+    return out.concat(barTexts(o, g, barNumbers(o, cells)));
+  },
+
+  stepped(o){
+    const g = barSpan(o), out = [], cells = barCells(o);
+    const step = (o.step === undefined) ? 0.5 : o.step;
+    const half = g.H * step, pts = [[0, 0], [0, g.H]];
+    let top = g.H;
+    cells.forEach(function(c, i){
+      const now = (i % 2 === 0) ? g.H : half;
+      if (now !== top) pts.push([g.L * c[0], now]);
+      pts.push([g.L * c[1], now]);
+      top = now;
+    });
+    pts.push([g.L, 0]);
+    out.push(line(pts, 1.4));
+    out.push(line([[0, 0], [g.L, 0]], 1.4));
+    return out.concat(barTexts(o, g, barNumbers(o, cells)));
+  },
+
+  division(o){
+    const g = barSpan(o), out = [], cells = barCells(o);
+    out.push(line([[0, 0], [g.L, 0]], 1.4));
+    barMarks(cells, o.divisions, g.H, g.H * 0.6).forEach(function(m){
+      out.push(line([[g.L*m[0], 0], [g.L*m[0], m[1]]],
+                    (m[1] === g.H) ? 1.4 : 1.0));
+    });
+    return out.concat(barTexts(o, g, barNumbers(o, cells)));
+  },
+
+  doubleDivision(o){
+    const g = barSpan(o), out = [], cells = barCells(o);
+    out.push(line([[0, 0], [g.L, 0]], 1.4));
+    out.push(line([[0, g.H], [g.L, g.H]], 1.4));
+    barMarks(cells, o.divisions, g.H, g.H * 0.5).forEach(function(m){
+      out.push(line([[g.L*m[0], 0], [g.L*m[0], m[1]]],
+                    (m[1] === g.H) ? 1.4 : 1.0));
+    });
+    return out.concat(barTexts(o, g, barNumbers(o, cells)));
+  }
+};
+
+/* ==================================================================
+   标记形状几何：数学坐标，中心在原点，先归一化再逆时针旋转
+   ================================================================== */
+let M_FILL = PAL.fill, M_EDGE = PAL.edge;
+
+function shapePts(key, o){
+  const pts = [];
+  let t, r, i;
+  if (key === 'flower'){
+    const n = o.points;
+    for (i = 0; i < n; i++){
+      t = i / (n - 1) * 2 * Math.PI;
+      r = o.waist + (1 - o.waist) * (1 + Math.cos(o.petals * t)) / 2;
+      pts.push([r * Math.cos(t), r * Math.sin(t)]);
+    }
+  } else if (key === 'gear'){
+    const step = 2 * Math.PI / o.teeth, root = o.inner, tip = 1 + o.depth;
+    for (i = 0; i < o.teeth; i++){
+      [[i, root], [i + 0.25, tip], [i + 0.5, root]].forEach(function(pair){
+        const a = pair[0] * step;
+        pts.push([pair[1] * Math.cos(a), pair[1] * Math.sin(a)]);
+      });
+    }
+  } else if (key === 'heart'){
+    const n = o.points;
+    for (i = 0; i < n; i++){
+      t = i / (n - 1) * 2 * Math.PI;
+      pts.push([16 * Math.pow(Math.sin(t), 3),
+                13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t)
+                - Math.cos(4*t)]);
+    }
+  } else if (key === 'infinity'){
+    const n = o.points;
+    for (i = 0; i < n; i++){
+      t = i / (n - 1) * 2 * Math.PI;
+      pts.push([Math.sin(t), 0.5 * o.height * Math.sin(2*t)]);
+    }
+  } else if (key === 'pin'){
+    const head = o.head, cy = 1 - head, n = o.points;
+    for (i = 0; i < n; i++){
+      t = (-60 + 300 * i / (n - 1)) * Math.PI / 180;
+      pts.push([head * Math.cos(t), cy + head * Math.sin(t)]);
+    }
+    const tip = [0, -1], left = pts[pts.length - 1], right = pts[0];
+    function bez(p0, c, p1){
+      const out = [];
+      for (let j = 1; j <= 5; j++){
+        const s = j / 5, u = 1 - s;
+        out.push([u*u*p0[0] + 2*u*s*c[0] + s*s*p1[0],
+                  u*u*p0[1] + 2*u*s*c[1] + s*s*p1[1]]);
+      }
+      return out;
+    }
+    return pts.concat(bez(left, [left[0] * 0.35, 0.5 * (left[1] - 1)], tip),
+                      bez(tip, [right[0] * 0.35, 0.5 * (right[1] - 1)], right));
+  } else if (key === 'spiral'){
+    const n = o.points, tmax = 2 * Math.PI * o.turns;
+    for (i = 0; i < n; i++){
+      t = tmax * i / (n - 1);
+      r = o.start + (1 - o.start) * (t / tmax);
+      pts.push([r * Math.cos(t), r * Math.sin(t)]);
+    }
+  } else if (key === 'star'){
+    for (i = 0; i < 2 * o.points; i++){
+      t = i * Math.PI / o.points + Math.PI / 2;
+      r = (i % 2 === 0) ? 1 : o.inner;
+      pts.push([r * Math.cos(t), r * Math.sin(t)]);
+    }
+  }
+  return pts;
+}
+
+function markerItems(key, o){
+  const raw = shapePts(key, o);
+  let m = 0;
+  raw.forEach(function(p){ m = Math.max(m, Math.abs(p[0]), Math.abs(p[1])); });
+  const k = (m ? 1 / m : 1) * o.size;
+  const th = o.rotate * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
+  const pts = raw.map(function(p){
+    const x = p[0] * k, y = p[1] * k;
+    return [x * cs - y * sn, x * sn + y * cs];
+  });
+  return [poly(pts, M_FILL, M_EDGE, 0.9)];
+}
+
+/* ==================================================================
+   渲染：包围盒 → 等比缩放居中 → 画
+   ================================================================== */
+function bboxOf(items){
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  function add(x, y){
+    if (x < x0) x0 = x; if (x > x1) x1 = x;
+    if (y < y0) y0 = y; if (y > y1) y1 = y;
+  }
+  items.forEach(function(it){
+    if (it.t === 'poly' || it.t === 'line'){
+      it.pts.forEach(function(p){ add(p[0], p[1]); });
+    } else if (it.t === 'rings'){
+      it.rings.forEach(function(ring){
+        ring.forEach(function(p){ add(p[0], p[1]); });
+      });
+    } else if (it.t === 'circle'){
+      add(it.c[0] - it.r, it.c[1] - it.r); add(it.c[0] + it.r, it.c[1] + it.r);
+    } else if (it.t === 'text'){
+      const m = measure(it.s, it.size);
+      let lx = it.x, ty = it.y;
+      if (it.align === 'center') lx = it.x - m.w/2;
+      else if (it.align === 'right') lx = it.x - m.w;
+      if (it.base === 'middle') ty = it.y + m.h/2;
+      else if (it.base === 'bottom') ty = it.y + m.h;
+      add(lx, ty); add(lx + m.w, ty - m.h);
+    }
+  });
+  return {x0:x0, y0:y0, x1:x1, y1:y1, w:x1 - x0, h:y1 - y0};
+}
+
+function render(canvas, items, opts){
+  opts = opts || {};
+  items = expand(items);
+  const dpr = window.devicePixelRatio || 1;
+  const cw = canvas.clientWidth || 260;
+  const ch = canvas.clientHeight || 190;
+  canvas.width = Math.round(cw * dpr);
+  canvas.height = Math.round(ch * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cw, ch);
+  if (PAL.paper){ ctx.fillStyle = PAL.paper; ctx.fillRect(0, 0, cw, ch); }
+
+  const b = opts.box ? opts.box : bboxOf(items);
+  b.w = b.x1 - b.x0; b.h = b.y1 - b.y0;
+  const pad = (opts.pad === undefined) ? 18 : opts.pad;
+  const availW = Math.max(1, cw - 2*pad), availH = Math.max(1, ch - 2*pad);
+  let k = Math.min(availW / Math.max(b.w, 1e-6), availH / Math.max(b.h, 1e-6));
+  if (opts.zoom) k *= opts.zoom;
+  const ox = pad + (availW - b.w * k) / 2 - b.x0 * k;
+  const oy = pad + (availH - b.h * k) / 2 + b.y1 * k;
+  const X = function(x){ return ox + x * k; };
+  const Y = function(y){ return oy - y * k; };
+  const LW = function(w){
+    return opts.fine ? Math.max(0.9, w * k * 0.13) : w;
+  };
+
+  if (opts.grid){
+    ctx.strokeStyle = PAL.guide; ctx.lineWidth = 1;
+    for (let x = (ox % 22); x < cw; x += 22){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ch); ctx.stroke(); }
+    for (let y = (oy % 22); y < ch; y += 22){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke(); }
+  }
+
+  items.forEach(function(it){
+    if (it.t === 'poly'){
+      ctx.beginPath();
+      it.pts.forEach(function(p, i){
+        if (i) ctx.lineTo(X(p[0]), Y(p[1])); else ctx.moveTo(X(p[0]), Y(p[1]));
+      });
+      ctx.closePath();
+      ctx.fillStyle = it.fill; ctx.fill();
+      if (it.stroke && it.stroke !== 'none'){
+        ctx.strokeStyle = it.stroke; ctx.lineWidth = LW(it.lw); ctx.stroke();
+      }
+    } else if (it.t === 'rings'){
+      ctx.beginPath();
+      it.rings.forEach(function(ring){
+        ring.forEach(function(p, i){
+          if (i) ctx.lineTo(X(p[0]), Y(p[1]));
+          else ctx.moveTo(X(p[0]), Y(p[1]));
+        });
+        ctx.closePath();
+      });
+      ctx.fillStyle = it.fill; ctx.fill('evenodd');
+    } else if (it.t === 'line'){
+      ctx.beginPath();
+      it.pts.forEach(function(p, i){
+        if (i) ctx.lineTo(X(p[0]), Y(p[1])); else ctx.moveTo(X(p[0]), Y(p[1]));
+      });
+      ctx.strokeStyle = it.stroke; ctx.lineWidth = LW(it.lw); ctx.lineCap = 'butt'; ctx.stroke();
+    } else if (it.t === 'circle'){
+      ctx.beginPath(); ctx.arc(X(it.c[0]), Y(it.c[1]), Math.max(it.r * k, 0.4), 0, Math.PI * 2);
+      if (it.fill !== 'none'){ ctx.fillStyle = it.fill; ctx.fill(); }
+      ctx.strokeStyle = it.stroke; ctx.lineWidth = LW(it.lw); ctx.stroke();
+    } else if (it.t === 'text'){
+      ctx.font = '600 ' + (it.size * k) + 'px ' + FONT;
+      ctx.textAlign = (it.align === 'right') ? 'right' : ((it.align === 'left') ? 'left' : 'center');
+      ctx.textBaseline = (it.base === 'middle') ? 'middle'
+        : ((it.base === 'top') ? 'top' : ((it.base === 'bottom') ? 'bottom' : 'alphabetic'));
+      ctx.fillStyle = it.fill;
+      ctx.fillText(it.s, X(it.x), Y(it.y));
+    }
+  });
+}
+
+/* ==================================================================
+   Python 代码片段
+   ================================================================== */
+const CODE_ARROW = `class CompassArrow(CompassBase):
+    \'\'\'A two-tone north arrow: black on one side, white on the other.\'\'\'
+
+    _def_geom_style = {'base': dict(edgecolors='black', linewidths=0.2,
+                                    facecolors=['black', 'black', 'white'])}
+
+    def build(self):
+        t_paths, (p0, p1, p2, p3, p4) = self._get_style_points_()
+        codes = np.array([1, 2, 2, 79])
+        paths = build_paths(t_paths, [np.array([p0, p1, p2, p4]),
+                                      np.array([p0, p2, p3, p4])], [codes, codes])
+        norths = PolyCollection()
+        norths._paths = paths
+        return norths`;
+
+const CODE_STAR = `class CompassStar(CompassBase):
+    \'\'\'A four point star, one half of every point black and the other white.\'\'\'
+
+    _def_geom_style = {'base': dict(edgecolors='black', linewidths=0.2,
+                                    facecolors=['black', 'black', 'white'])}
+
+    def build(self):
+        t_paths, (p0, p1, p2, p3, p4, p5, p6, p7) = self._get_style_points_()
+        v0 = np.array([p0, p1, p4, p5, p0, p2, p3, p6, p7, p2])
+        v1 = np.array([p0, p7, p3, p4, p0, p2, p6, p5, p1, p2])
+        codes = np.array([1, 2, 2, 2, 79, 1, 2, 2, 2, 79])
+        paths = build_paths(t_paths, [v0, v1], [codes, codes])
+        norths = PolyCollection()
+        norths._paths = paths
+        return norths`;
+
+const CODE_ROSE = `class CompassRose(CompassBase):
+    \'\'\'An eight point rose labelled N, W, S and E.\'\'\'
+
+    _def_geom_style = {'base': dict(edgecolors='black', linewidths=0.2,
+                                    facecolors=['black'] * 4 + ['black', 'white'])}
+
+    def build(self):
+        t_paths, pts = self._get_style_points_()
+        v0 = np.array([pts[0], pts[1], pts[9], pts[8],
+                       pts[0], pts[2], pts[3], pts[11], pts[10], pts[2],
+                       pts[4], pts[5], pts[13], pts[12], pts[4],
+                       pts[6], pts[7], pts[15], pts[14], pts[6]])
+        v1 = np.array([pts[0], pts[15], pts[7], pts[8],
+                       pts[0], pts[14], pts[13], pts[5], pts[6], pts[14],
+                       pts[12], pts[11], pts[3], pts[4], pts[12],
+                       pts[10], pts[9], pts[1], pts[2], pts[10]])
+        codes = np.array([1, 2, 2, 2, 79] * 4)
+        paths = build_paths(t_paths, [v0, v1], [codes, codes])
+        norths = PolyCollection()
+        norths._paths = paths
+        return norths`;
+
+const CODE_CROSS = `class CompassCross(CompassBase):
+    \'\'\'Four arrowheads pointing outward, kept apart from the centre by a gap.\'\'\'
+
+    _def_geom_style = {'base': dict(edgecolors = 'black', linewidths = 0.2,
+                                    facecolors = 'black')}
+
+    def build(self):
+        t_paths, (c, y0, ysize, w, gap, half) = self._get_style_points_()
+        e_arm = np.array([[half, y0], [gap, y0 + w], [gap, y0 - w], [half, y0]])
+        w_arm = np.array([[-half, y0], [-gap, y0 + w], [-gap, y0 - w], [-half, y0]])
+        n_arm = np.array([[0, c], [w, c - ysize * 0.42], [-w, c - ysize * 0.42],
+                          [0, c]])
+        s_arm = np.array([[0, c - ysize], [w, c - ysize * 0.58],
+                          [-w, c - ysize * 0.58], [0, c - ysize]])
+        p_codes = np.array([1, 2, 2, 79])
+        norths = PolyCollection()
+        norths._paths = build_paths(t_paths, [e_arm, w_arm, n_arm, s_arm],
+                                   [p_codes] * 4)
+        return norths`;
+
+const CODE_NEEDLE = `class CompassNeedle(CompassBase):
+    \'\'\'A magnetic needle: black north half, white south half, a cross bar.\'\'\'
+
+    _def_geom_style = {'base': dict(edgecolors='black', linewidths=0.2,
+                                    facecolors=['black', 'black', 'white', 'black'])}
+
+    def build(self):
+        t_paths, (c, y0, H, w, bw, bh) = self._get_style_points_()
+        north = np.array([[0, c], [w, y0], [-w, y0]])
+        south = np.array([[0, c - H], [w, y0], [-w, y0]])
+        bar = np.array([[-bw, y0 + bh / 2], [bw, y0 + bh / 2],
+                        [bw, y0 - bh / 2], [-bw, y0 - bh / 2], [-bw, y0 + bh / 2]])
+        codes = [np.array([1, 2, 79]), np.array([1, 2, 79]), np.array([1, 2, 2, 2, 79])]
+        norths = PolyCollection()
+        norths._paths = build_paths(t_paths, [north, south, bar], codes)
+        return norths`;
+
+const CODE_BULLSEYE = `class CompassBullseye(CompassBase):
+    \'\'\'Two concentric rings around a solid arrow.\'\'\'
+
+    _def_geom_style = {'base': dict(edgecolors=['none', 'black', 'black', 'none'],
+                                    linewidths=[0.2, 1.8, 1.1, 0.2],
+                                    facecolors=['black', 'none', 'none', 'black'])}
+
+    def __init__(self, rings = (1.0, 0.72), **kwargs):
+        super().__init__(**kwargs)
+        self._rings = tools.resize_items(rings, 2)
+
+    def build(self):
+        t_paths, (cx, cy, R) = self._get_style_points_()
+        outer = mpath.Path.circle((cx, cy), R * self._rings[0])
+        inner = mpath.Path.circle((cx, cy), R * self._rings[1])
+        arrow = np.array([[cx, cy + R * 0.56], [cx - R * 0.17, cy - R * 0.44],
+                          [cx + R * 0.17, cy - R * 0.44]])
+        norths = PolyCollection()
+        norths._paths = build_paths(t_paths, [outer, inner, arrow],
+                                    [None, None, np.array([1, 2, 79])])
+        return norths`;
+
+const CODE_DIAL = `class CompassDial(CompassBase):
+    \'\'\'A thin rim with inward ticks around a solid arrow, two style groups.\'\'\'
+
+    _def_geom_style = {'base': dict(edgecolors=['none', 'black', 'black'],
+                                    linewidths=[0.2, 1.0, 0.2],
+                                    facecolors=['black', 'none', 'black']),
+                       'mark': dict(edgecolors='black', linewidths=[1.8, 1.0])}
+
+    def __init__(self, ticks = 12, tick_size = 0.18, **kwargs):
+        super().__init__(**kwargs)
+        if ticks % 4:
+            raise error.ParameterError(f'ticks needs a multiple of 4, got {ticks}.')
+        self._ticks = ticks
+        self._tick_size = tick_size
+
+    def build(self):
+        t_paths, (cx, cy, R) = self._get_style_points_()
+        rim = mpath.Path.circle((cx, cy), R)
+        arrow = np.array([[cx, cy + R * 0.54], [cx - R * 0.16, cy - R * 0.42],
+                          [cx + R * 0.16, cy - R * 0.42]])
+        base = PolyCollection()
+        base._paths = build_paths(t_paths, [rim, arrow], [None, np.array([1, 2, 79])])
+
+        marks = LineCollection()
+        marks._paths = self._tick_paths_(cx, cy, R)
+        return {'base': base, 'mark': marks}`;
+
+const CODE_CHEVRON = `class CompassChevron(CompassBase):
+    \'\'\'A dart shaped arrow with a V notch cut into its base.\'\'\'
+
+    _def_geom_style = {'base': dict(edgecolors='black', linewidths=0.2,
+                                    facecolors='black')}
+
+    def build(self):
+        t_paths, (c, yL, half, nw, ny) = self._get_style_points_()
+        v = np.array([[0, c], [half, yL], [nw, yL], [0, ny], [-nw, yL], [-half, yL],
+                      [0, c]])
+        codes = np.array([1, 2, 2, 2, 2, 2, 79])
+        norths = PolyCollection()
+        norths._paths = build_paths(t_paths, [v], [codes])
+        return norths`;
+
+const CODE_FLOWER = `class MarkerFlower(MarkerPathBase):
+    \'\'\'A flower, a ring of petals around a shared centre.\'\'\'
+
+    def __init__(self, petals = 6, waist = 0.7, points = 120, **kwargs):
+        ...
+        if petals < 3:
+            raise error.ParameterError(f'A flower needs at least 3 petals, got '
+                                       f'{petals!r}.')
+        self._petals = petals
+        self._waist = waist
+        self._points = points
+        super().__init__(**kwargs)
+
+    def _build_(self):
+        theta = np.linspace(0, 2 * np.pi, self._points)
+        swell = (1 + np.cos(self._petals * theta)) / 2
+        radius = self._waist + (1 - self._waist) * swell
+
+        vertices = np.column_stack([radius * np.cos(theta),
+                                    radius * np.sin(theta)])
+        codes = [mpath.Path.MOVETO] + [mpath.Path.LINETO] * (len(vertices) - 1)
+
+        route = mpath.Path(vertices, codes)
+
+        return route`;
+
+const CODE_GEAR = `class MarkerGear(MarkerPathBase):
+    \'\'\'A gear wheel, teeth of a given count around a ring.\'\'\'
+
+    def __init__(self, teeth = 8, inner = 0.7, depth = 0.2, **kwargs):
+        ...
+        if teeth < 3:
+            raise error.ParameterError(f'A gear needs at least 3 teeth, got '
+                                       f'{teeth!r}.')
+        self._teeth = teeth
+        self._inner = inner
+        self._depth = depth
+        super().__init__(**kwargs)
+
+    def _build_(self):
+        root = self._inner
+        tip = 1 + self._depth
+        step = 2 * np.pi / self._teeth
+        vertices = []
+
+        for i in range(self._teeth):
+            angles = ((i, root), (i + 0.25, tip), (i + 0.5, root))
+            for angle, radius in angles:
+                theta = angle * step
+                vertices.append([radius * np.cos(theta),
+                                 radius * np.sin(theta)])
+
+        vertices.append(vertices[0])
+        codes = [mpath.Path.MOVETO] + [mpath.Path.LINETO] * (len(vertices) - 1)
+
+        route = mpath.Path(vertices, codes)
+
+        return route`;
+
+const CODE_HEART = `class MarkerHeart(MarkerPathBase):
+    \'\'\'A heart, two lobes at the top and a point at the bottom.\'\'\'
+
+    def __init__(self, points = 100, **kwargs):
+        ...
+        self._points = points
+        super().__init__(**kwargs)
+
+    def _build_(self):
+        theta = np.linspace(0, 2 * np.pi, self._points)
+        x = 16 * np.sin(theta) ** 3
+        y = (13 * np.cos(theta) - 5 * np.cos(2 * theta)
+             - 2 * np.cos(3 * theta) - np.cos(4 * theta))
+
+        vertices = np.column_stack([x, y])
+        codes = [mpath.Path.MOVETO] + [mpath.Path.LINETO] * (len(vertices) - 1)
+
+        route = mpath.Path(vertices, codes)
+
+        return route`;
+
+const CODE_INFINITY = `class MarkerInfinity(MarkerPathBase):
+    \'\'\'An infinity sign, the lemniscate of Gerono.\'\'\'
+
+    def __init__(self, height = 0.8, points = 50, **kwargs):
+        ...
+        self._height = height
+        self._points = points
+        super().__init__(**kwargs)
+
+    def _build_(self):
+        theta = np.linspace(0, 2 * np.pi, self._points)
+        x = np.sin(theta)
+        y = 0.5 * self._height * np.sin(2 * theta)
+
+        vertices = np.column_stack([x, y])
+        codes = [mpath.Path.MOVETO] + [mpath.Path.LINETO] * (len(vertices) - 1)
+
+        route = mpath.Path(vertices, codes)
+
+        return route`;
+
+const CODE_PIN = `class MarkerPin(MarkerPathBase):
+    \'\'\'A map pin, a round head over a tapering tail that ends in a tip.\'\'\'
+
+    def __init__(self, head = 0.6, points = 24, **kwargs):
+        ...
+        if not 0 < head < 1:
+            raise error.ParameterError('A pin needs a head above 0 and below 1, '
+                                       f'got {head!r}.')
+        self._head = head
+        self._points = points
+        super().__init__(**kwargs)
+
+    def _build_(self):
+        head = self._head
+        centre = np.array([0, 1 - head])
+        theta = np.linspace(np.radians(-60), np.radians(240), self._points)
+        arc = np.column_stack([centre[0] + head * np.cos(theta),
+                               centre[1] + head * np.sin(theta)])
+
+        tail = np.linspace(0, 1, 6)[:, None]
+        taper = (1 - tail) ** 2, 2 * (1 - tail) * tail, tail ** 2
+        tip = np.array([0.0, -1.0])
+
+        left = np.array([arc[-1][0] * 0.35, 0.5 * (arc[-1][1] + tip[1])])
+        left_tail = (taper[0] * arc[-1] + taper[1] * left + taper[2] * tip)
+
+        right = np.array([arc[0][0] * 0.35, 0.5 * (arc[0][1] + tip[1])])
+        right_tail = (taper[0] * tip + taper[1] * right + taper[2] * arc[0])
+
+        vertices = np.vstack([arc, left_tail[1:], right_tail[1:]])
+        codes = [mpath.Path.MOVETO] + [mpath.Path.LINETO] * (len(vertices) - 1)
+
+        route = mpath.Path(vertices, codes)
+
+        return route`;
+
+const CODE_SPIRAL = `class MarkerSpiral(MarkerPathBase):
+    \'\'\'A spiral, the radius grows with the angle.\'\'\'
+
+    def __init__(self, turns = 2, points = 50, start = 0.1, **kwargs):
+        ...
+        self._turns = turns
+        self._points = points
+        self._start = start
+        super().__init__(**kwargs)
+
+    def _build_(self):
+        theta = np.linspace(0, 2 * np.pi * self._turns, self._points)
+        ratio = theta / theta[-1]
+        radius = self._start + (1 - self._start) * ratio
+
+        vertices = np.column_stack([radius * np.cos(theta),
+                                    radius * np.sin(theta)])
+        codes = [mpath.Path.MOVETO] + [mpath.Path.LINETO] * (len(vertices) - 1)
+
+        route = mpath.Path(vertices, codes)
+
+        return route`;
+
+const CODE_MSTAR = `class MarkerStar(MarkerPathBase):
+    \'\'\'A star, the points alternate between an outer and an inner radius.\'\'\'
+
+    def __init__(self, points = 5, inner = 0.38, **kwargs):
+        ...
+        self._points = points
+        self._inner = inner
+        super().__init__(**kwargs)
+
+    def _build_(self):
+        index = np.arange(2 * self._points)
+        theta = index * np.pi / self._points + np.pi / 2
+        radius = np.where(index % 2 == 0, 1.0, self._inner)
+
+        vertices = np.column_stack([radius * np.cos(theta),
+                                    radius * np.sin(theta)])
+        vertices = np.vstack([vertices, vertices[:1]])
+        codes = [mpath.Path.MOVETO] + [mpath.Path.LINETO] * (len(vertices) - 1)
+
+        route = mpath.Path(vertices, codes)
+
+        return route`;
+
+/* ==================================================================
+   卡片定义：控制项就是该成员自己的构造参数，一项一张卡
+   ================================================================== */
+const COMPASS_PARAMS = [
+  {k:'size',      label:'size',      min:6,   max:16,  step:1,    v:10, int:true},
+  {k:'poly_size', label:'poly_size', min:1.2, max:4,   step:0.1,  v:2.5},
+  {k:'pad',       label:'pad',       min:0,   max:0.6, step:0.02, v:0.2}
+];
+
+
+function compassCard(key, name, cls, old, desc, texts, extra){
+  return {kind:'compass', key:key, name:name, cls:cls, old:old, desc:desc,
+          params:COMPASS_PARAMS.concat(extra || []),
+          texts:texts, textsDefault:texts};
+}
+
+const COMPASS_CARDS = [
+  compassCard('arrow', 'Composs.Arrow', 'CompassArrow', true,
+    '黑白两半的指北箭头 + N，图框默认用这个。', ['N'], []),
+  compassCard('star', 'Composs.Star', 'CompassStar', true,
+    '四角星，每角沿轴线一半黑一半白，只标 N。', ['N'], []),
+  compassCard('rose', 'Composs.Rose', 'CompassRose', true,
+    '八角玫瑰，四臂黑四臂白，标 N/W/S/E。', ['N', 'W', 'S', 'E'], []),
+  compassCard('cross', 'Composs.Cross', 'CompassCross', false,
+    '四向十字：四个箭头指向外，中心留出一块白色空隙。', ['N'], []),
+  compassCard('needle', 'Composs.Needle', 'CompassNeedle', false,
+    '磁针：上黑下白 + 中心横杆，小尺寸下最像真指北针。', ['N'], []),
+  compassCard('bullseye', 'Composs.Bullseye', 'CompassBullseye', false,
+    '同心双环（只描边）套实心箭头，环给出定位感。', ['N'],
+    [{k:'ringRatio', label:'rings', min:0.4, max:0.95, step:0.01, v:0.72}]),
+  compassCard('dial', 'Composs.Dial', 'CompassDial', false,
+    '刻度盘：细环 + 内向刻线 + 箭头，第一个用到两组样式的成员。', ['N'],
+    [{k:'ticks', label:'ticks', min:4, max:24, step:1, v:12, int:true},
+     {k:'tick_size', label:'tick_size', min:0.06, max:0.4, step:0.02, v:0.18}]),
+  compassCard('chevron', 'Composs.Chevron', 'CompassChevron', false,
+    '燕尾镖：实心镖形，底边切一个 V 形缺口。', ['N'], [])
+];
+
+/* ==================================================================
+   比例尺卡片：Ticks 与 _SegmentBar 的参数不同，各列各的
+   ================================================================== */
+function barBaseParams(h){
+  return [
+    {k:'size',     label:'size',     min:6,    max:16,  step:1,    v:10, int:true},
+    {k:'length',   label:'length',   min:0.15, max:0.6, step:0.01, v:0.3},
+    {k:'height',   label:'height',   min:0.04, max:0.26, step:0.01, v:h},
+    {k:'pad',      label:'pad',      min:0,    max:0.1, step:0.005, v:0.02},
+    {k:'decimals', label:'decimals', min:0,    max:2,   step:1,    v:1, int:true}
+  ];
+}
+
+function barCard(key, name, cls, desc, extra, selects, h){
+  return {kind:'bar', key:key, name:name, cls:cls, desc:desc,
+          params:barBaseParams(h || 0.12).concat(extra || []),
+          selects:selects || []};
+}
+
+const SEGMENT_SELECTS = [
+  {k:'numbers', label:'numbers', v:'divisions',
+   options:['divisions', 'ends', 'none']},
+  {k:'labels', label:'labels', v:'above', options:['above', 'below']}
+];
+
+function segmentParams(subV){
+  return [
+    {k:'divisions', label:'divisions', min:2, max:8, step:1, v:4, int:true},
+    {k:'subdivisions', label:'subdivisions', min:0, max:4, step:1, v:subV,
+     int:true}
+  ];
+}
+
+const BAR_CARDS = [
+  barCard('ticks', 'ScaleBar.Ticks', 'ScaleBarTicks',
+    '一条基线，spindle 与两端三处主刻，另有 0.25 / 0.75 的细刻；数字只标在主刻上。',
+    [{k:'spindle', label:'spindle', min:0.2, max:0.8, step:0.05, v:0.5}], []),
+  barCard('alternating', 'ScaleBar.Alternating', 'ScaleBarAlternating',
+    '交替色块，首格按 subdivisions 细分。', segmentParams(2), SEGMENT_SELECTS),
+  barCard('doubleAlternating', 'ScaleBar.DoubleAlternating',
+    'ScaleBarDoubleAlternating', '上下两行交替色块，下行反色。',
+    segmentParams(2), SEGMENT_SELECTS),
+  barCard('hollow', 'ScaleBar.Hollow', 'ScaleBarHollow',
+    '白底黑框，只在主分割处断开，默认不细分。',
+    segmentParams(0), SEGMENT_SELECTS),
+  barCard('stepped', 'ScaleBar.Stepped', 'ScaleBarStepped',
+    '一条折线，顶边在全高与半高之间来回，默认不细分。',
+    [{k:'step', label:'step', min:0.2, max:1, step:0.05, v:0.5}]
+      .concat(segmentParams(0)), SEGMENT_SELECTS),
+  barCard('division', 'ScaleBar.Division', 'ScaleBarDivision',
+    '一条基线加刻线，首格细分处是短刻。', segmentParams(2), SEGMENT_SELECTS),
+  barCard('doubleDivision', 'ScaleBar.DoubleDivision',
+    'ScaleBarDoubleDivision', '两条平行线，刻线画在中间，默认不细分。',
+    segmentParams(0), SEGMENT_SELECTS, 0.08)
+];
+
+/* ==================================================================
+   标记形状卡片：size / rotate 归基类，其余归各类，样式走 GeometryStyles
+   ================================================================== */
+function markerParams(own){
+  return [
+    {k:'size',   label:'size',   min:0.3, max:1.3, step:0.05, v:1},
+    {k:'rotate', label:'rotate', min:0,   max:360, step:5,    v:0, int:true}
+  ].concat(own);
+}
+
+function markerCard(key, name, cls, desc, own){
+  return {kind:'marker', key:key, name:name, cls:cls, desc:desc,
+          params:markerParams(own)};
+}
+
+const MARKER_CARDS = [
+  markerCard('flower', 'MarkerPath.Flower', 'MarkerFlower',
+    '余弦玫瑰线：花瓣半径随角度起伏，峰为花瓣尖、谷为花瓣之间的凹口。',
+    [{k:'petals', label:'petals', min:3, max:12, step:1, v:6, int:true},
+     {k:'waist', label:'waist', min:0.2, max:1, step:0.02, v:0.7},
+     {k:'points', label:'points', min:40, max:200, step:4, v:120, int:true}]),
+  markerCard('gear', 'MarkerPath.Gear', 'MarkerGear',
+    '齿轮：每齿三点在齿根圆与齿尖圆之间往返，环半径固定为 1。',
+    [{k:'teeth', label:'teeth', min:3, max:16, step:1, v:8, int:true},
+     {k:'inner', label:'inner', min:0.4, max:0.95, step:0.01, v:0.7},
+     {k:'depth', label:'depth', min:0.05, max:0.5, step:0.01, v:0.2}]),
+  markerCard('heart', 'MarkerPath.Heart', 'MarkerHeart',
+    '心形参数曲线，顶点数决定转折是否圆滑。',
+    [{k:'points', label:'points', min:20, max:200, step:4, v:100, int:true}]),
+  markerCard('infinity', 'MarkerPath.Infinity', 'MarkerInfinity',
+    'Gerono 双纽线，height 是两瓣的竖向幅度，宽度固定两个单位。',
+    [{k:'height', label:'height', min:0.2, max:1.2, step:0.05, v:0.8},
+     {k:'points', label:'points', min:12, max:100, step:2, v:50, int:true}]),
+  markerCard('pin', 'MarkerPath.Pin', 'MarkerPin',
+    '定位针：头部 300° 圆弧，尾部两段二次贝塞尔收向针尖。',
+    [{k:'head', label:'head', min:0.3, max:0.9, step:0.01, v:0.6},
+     {k:'points', label:'points', min:12, max:60, step:2, v:24, int:true}]),
+  markerCard('spiral', 'MarkerPath.Spiral', 'MarkerSpiral',
+    '螺旋线：半径从内圈 start 线性增到外圈，圈数可带小数。',
+    [{k:'turns', label:'turns', min:0.5, max:4, step:0.1, v:2},
+     {k:'points', label:'points', min:12, max:120, step:2, v:50, int:true},
+     {k:'start', label:'start', min:0.02, max:0.5, step:0.01, v:0.1}]),
+  markerCard('star', 'MarkerPath.Star', 'MarkerStar',
+    '外顶点与内顶点交替，第一点在正上方；points 是角数。',
+    [{k:'points', label:'points', min:3, max:12, step:1, v:5, int:true},
+     {k:'inner', label:'inner', min:0.1, max:0.7, step:0.01, v:0.38}])
+];
+
+/* ==================================================================
+   状态：唯一的全局状态是参考网格
+   ================================================================== */
+const state = {grid:false};
+const views = [];
+
+function cardState(card){
+  const st = {};
+  (card.params || []).forEach(function(p){ st[p.k] = p.v; });
+  (card.selects || []).forEach(function(s){ st[s.k] = s.v; });
+  (card.flags || []).forEach(function(f){ st[f.k] = f.v; });
+  if (card.texts) st.texts = card.texts.slice();
+  return st;
+}
+
+function buildItems(view, o){
+  if (view.kind === 'compass') return COMPASS[view.key](o);
+  if (view.kind === 'bar') return BAR[view.key](o);
+  return markerItems(view.key, o);
+}
+
+function drawView(v){
+  const opts = {grid:state.grid, pad:v.pad, fine:v.kind !== 'marker'};
+  if (v.kind === 'compass') opts.zoom = v.st.size / 16;
+  if (v.box) opts.box = v.box;
+  render(v.canvas, buildItems(v, v.st), opts);
+}
+
+function renderAll(){
+  views.forEach(drawView);
+}
+
+/* ==================================================================
+   代码：一行构造式，参数就是卡片上这几个控制项
+   ================================================================== */
+function num(v){
+  return String(Number(Number(v).toFixed(4)));
+}
+
+function quote(v){
+  return "'" + String(v) + "'";
+}
+
+function kwPairs(pairs){
+  return pairs.map(function(p){ return p[0] + ' = ' + p[1]; });
+}
+
+function classCode(head, pairs){
+  return head + '(' + kwPairs(pairs).join(', ') + ')';
+}
+
+function codeFor(card, st){
+  if (card.kind === 'compass'){
+    const texts = st.texts.length > 1
+      ? '[' + st.texts.map(quote).join(', ') + ']'
+      : quote(st.texts[0] || 'N');
+    const pairs = [['texts', texts], ['poly_size', num(st.poly_size)],
+                   ['pad', num(st.pad)]];
+    if (card.key === 'bullseye'){
+      pairs.push(['rings', '(1.0, ' + num(st.ringRatio) + ')']);
+    }
+    if (card.key === 'dial'){
+      pairs.push(['ticks', num(st.ticks)]);
+      pairs.push(['tick_size', num(st.tick_size)]);
+    }
+    pairs.push(['size', num(st.size)]);
+    return classCode('inres.Composs.' + card.cls.replace('Compass', ''),
+                     pairs);
+  }
+
+  if (card.kind === 'bar'){
+    const pairs = [['length', num(st.length)], ['height', num(st.height)],
+                   ['pad', num(st.pad)], ['decimals', num(st.decimals)]];
+    if (card.key === 'ticks'){
+      pairs.push(['spindle', num(st.spindle)]);
+    } else {
+      if (card.key === 'stepped') pairs.push(['step', num(st.step)]);
+      pairs.push(['divisions', num(st.divisions)]);
+      pairs.push(['subdivisions', num(st.subdivisions)]);
+      pairs.push(['numbers', quote(st.numbers)]);
+      pairs.push(['labels', quote(st.labels)]);
+    }
+    pairs.push(['size', num(st.size)]);
+    return classCode('inres.ScaleBar.' + card.cls.replace('ScaleBar', ''),
+                     pairs);
+  }
+
+  const own = [];
+  (card.params || []).forEach(function(p){
+    if (p.k === 'size' || p.k === 'rotate') return;
+    own.push([p.k, num(st[p.k])]);
+  });
+  own.push(['size', num(st.size)]);
+  own.push(['rotate', num(st.rotate)]);
+  return classCode('inres.MarkerPath.' + card.cls.replace('Marker', ''), own);
+}
+
+/* ==================================================================
+   控件：label 就是参数名，值与代码一致
+   ================================================================== */
+function fmtVal(p, v){
+  return p.int ? String(v) : String(Number(v.toFixed(2)));
+}
+
+function escHtml(s){
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/* 一行 Python 上色：字符串、数字、参数名、类名各一色 */
+function hl(src){
+  const re = /('[^']*')|(\d+(?:\.\d+)?)|([A-Za-z_][A-Za-z0-9_.]*)|(.)/gs;
+  let out = '', m;
+  while ((m = re.exec(src)) !== null){
+    if (m[1]) out += '<i class="s">' + escHtml(m[1]) + '</i>';
+    else if (m[2]) out += '<i class="n">' + escHtml(m[2]) + '</i>';
+    else if (m[3]){
+      const kw = /^\s*=/.test(src.slice(re.lastIndex));
+      out += '<i class="' + (kw ? 'k' : 'c') + '">' + escHtml(m[3]) + '</i>';
+    }
+    else out += escHtml(m[0]);
+  }
+  return out;
+}
+
+/* 只在最外层逗号处切分，括号内的逗号不拆 */
+function splitArgs(body){
+  const parts = [];
+  let depth = 0, cur = '', q = false, i, ch;
+  for (i = 0; i < body.length; i += 1){
+    ch = body.charAt(i);
+    if (q){
+      cur += ch;
+      if (ch === "'") q = false;
+      continue;
+    }
+    if (ch === "'"){ q = true; cur += ch; continue; }
+    if (ch === '(' || ch === '[') depth += 1;
+    else if (ch === ')' || ch === ']') depth -= 1;
+    if (ch === ',' && depth === 0){ parts.push(cur); cur = ''; continue; }
+    cur += ch;
+  }
+  if (cur.trim()) parts.push(cur);
+  return parts.map(function(s){ return s.trim(); });
+}
+
+/* 量文字宽度用：字体与可用宽度在 refreshCode 里先设好 */
+const codeCv = document.createElement('canvas').getContext('2d');
+let codeFont = '', codeBox = 0;
+function tw(str){
+  codeCv.font = codeFont;
+  return codeCv.measureText(str).width;
+}
+
+/* 一行放不下就在逗号处断开，续行对齐到最内层括号之后 */
+function wrapArg(body, soon){
+  const lines = [];
+  let pad = '    ', rest = body;
+  while (codeBox > 0 && tw(pad + rest) > codeBox){
+    let cut = -1, i, k;
+    for (i = rest.length - 1; i > 1; i -= 1){
+      if (rest.charAt(i) === ' ' && rest.charAt(i - 1) === ',' &&
+          tw(pad + rest.slice(0, i)) <= codeBox){
+        cut = i;
+        break;
+      }
+    }
+    if (cut < 0) break;
+    lines.push({pad: pad, text: rest.slice(0, cut)});
+    let depth = 0, open = -1;
+    for (k = 0; k < cut; k += 1){
+      const ch = rest.charAt(k);
+      if (ch === '[' || ch === '('){ depth += 1; open = k + 1; }
+      else if (ch === ']' || ch === ')') depth -= 1;
+    }
+    rest = rest.slice(cut + 1);
+    pad = ' '.repeat(4 + (depth > 0 && open > 0 ? open : 4));
+  }
+  lines.push({pad: pad, text: rest});
+  return lines;
+}
+
+/* 调用头一行，参数一行一个；超宽的那一行再按括号对齐续行 */
+function pyHtml(src){
+  const at = src.indexOf('(');
+  if (at < 0) return '<span class="ln">' + hl(src) + '</span>';
+  const tail = src.charAt(src.length - 1) === ')' ? ')' : '';
+  const args = splitArgs(src.slice(at + 1, src.length - tail.length));
+  const lines = [{pad: '', text: src.slice(0, at + 1)}];
+  args.forEach(function(a){
+    wrapArg(a + ',', tail).forEach(function(l){ lines.push(l); });
+  });
+  if (tail) lines.push({pad: '', text: tail});
+  return lines.map(function(l){
+    return '<span class="ln">' + hl(l.pad + l.text) + '</span>';
+  }).join('\n');
+}
+
+/* 兜底：无逗号可断的超长行才收字号 */
+function fitCode(pre){
+  const box = pre.clientWidth - 26;
+  if (!box) return;
+  Array.prototype.forEach.call(pre.querySelectorAll('.ln'), function(el){
+    el.style.fontSize = '';
+    const w = el.getBoundingClientRect().width;
+    if (w <= box + 1) return;
+    const fs = parseFloat(getComputedStyle(el).fontSize);
+    el.style.fontSize = (fs * box / w * 0.99).toFixed(2) + 'px';
+  });
+}
+
+function refreshCode(view){
+  if (!view.pre) return;
+  const cs = getComputedStyle(view.pre);
+  codeFont = cs.fontSize + ' ' + cs.fontFamily;
+  codeBox = view.pre.clientWidth - 26;
+  view.pre.innerHTML = pyHtml(codeFor(view.card, view.st));
+  fitCode(view.pre);
+}
+
+function afterChange(view){
+  drawView(view);
+  refreshCode(view);
+}
+
+function addControls(host, view){
+  const st = view.st;
+
+  if (view.card.texts){
+    const lab = document.createElement('label');
+    let html = '<span class="k">texts</span><span class="tx">';
+    st.texts.forEach(function(t){
+      html += '<input type="text" maxlength="2" value="' + t + '">';
+    });
+    lab.innerHTML = html + '</span>';
+    const inputs = lab.querySelectorAll('input');
+    inputs.forEach(function(input, i){
+      input.addEventListener('input', function(){
+        st.texts[i] = input.value;
+        afterChange(view);
+      });
+    });
+    host.appendChild(lab);
+  }
+
+  (view.card.params || []).forEach(function(p){
+    const lab = document.createElement('label');
+    lab.innerHTML = '<span class="k">' + p.label + '</span>' +
+      '<input type="range" min="' + p.min + '" max="' + p.max +
+      '" step="' + p.step + '" value="' + p.v + '">' +
+      '<span class="v">' + fmtVal(p, p.v) + '</span>';
+    const input = lab.querySelector('input'), out = lab.querySelector('.v');
+    input.addEventListener('input', function(){
+      st[p.k] = p.int ? parseInt(input.value, 10) : parseFloat(input.value);
+      out.textContent = fmtVal(p, st[p.k]);
+      afterChange(view);
+    });
+    host.appendChild(lab);
+  });
+
+  (view.card.selects || []).forEach(function(s){
+    const lab = document.createElement('label');
+    let html = '<span class="k">' + s.label + '</span><select>';
+    s.options.forEach(function(op){
+      html += '<option' + (op === s.v ? ' selected' : '') + '>' + op + '</option>';
+    });
+    lab.innerHTML = html + '</select>';
+    const sel = lab.querySelector('select');
+    sel.addEventListener('change', function(){
+      st[s.k] = sel.value;
+      afterChange(view);
+    });
+    host.appendChild(lab);
+  });
+
+  (view.card.flags || []).forEach(function(f){
+    const lab = document.createElement('label');
+    lab.innerHTML = '<span class="k">' + f.label + '</span>' +
+      '<input type="checkbox"' + (f.v ? ' checked' : '') + '>';
+    const box = lab.querySelector('input');
+    box.addEventListener('change', function(){
+      st[f.k] = box.checked;
+      afterChange(view);
+    });
+    host.appendChild(lab);
+  });
+}
+
+function makeCards(hostId, cards, figHeight, pad, box){
+  const host = document.getElementById(hostId);
+  cards.forEach(function(card){
+    let meta = '<span class="name">' + card.name + '</span>' +
+               '<span class="cls">' + card.cls + '</span>';
+    if (card.old !== undefined){
+      meta += '<span class="tag ' + (card.old ? 'old' : '') + '">' +
+        (card.old ? '已有' : '新增') + '</span>';
+    }
+
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = '<div class="fig"><canvas></canvas></div>' +
+      '<div class="meta">' + meta + '</div>' +
+      '<div class="desc">' + card.desc + '</div>' +
+      '<div class="mctl"></div>' +
+      '<details><summary>code · Python</summary><pre></pre></details>';
+    host.appendChild(el);
+
+    const canvas = el.querySelector('canvas');
+    el.querySelector('details').addEventListener('toggle', function(e){
+      if (e.target.open) refreshCode(view);
+    });
+    canvas.style.height = figHeight + 'px';
+
+    const view = {kind:card.kind, key:card.key, card:card, canvas:canvas,
+                  st:cardState(card), pad:pad, box:box,
+                  pre:el.querySelector('pre')};
+    views.push(view);
+    addControls(el.querySelector('.mctl'), view);
+    refreshCode(view);
+  });
+}
+
+document.getElementById('cGRID').addEventListener('change', function(e){
+  state.grid = e.target.checked;
+  renderAll();
+});
+window.addEventListener('resize', function(){
+  renderAll();
+  views.forEach(refreshCode);
+});
+
+const EMBED = /(?:^|[?&])embed=1(?:&|$)/.test(location.search);
+
+function hostDark(){
+  try{
+    const d = window.frameElement && window.frameElement.ownerDocument;
+    if (!d) return false;
+    const el = d.documentElement;
+    return el.classList.contains('dark') || el.getAttribute('data-theme') === 'dark';
+  }catch(e){ return false; }
+}
+
+function applyTheme(redraw){
+  const dark = EMBED && hostDark();
+  document.body.classList.toggle('dark', dark);
+  setPalette(dark);
+  if (redraw) renderAll();
+}
+
+if (EMBED){
+  document.body.classList.add('embed');
+  applyTheme(false);
+  try{
+    const hd = window.frameElement.ownerDocument.documentElement;
+    new MutationObserver(function(){ applyTheme(true); })
+      .observe(hd, {attributes:true, attributeFilter:['class', 'data-theme']});
+  }catch(e){}
+}
+
+makeCards('compassGrid', COMPASS_CARDS, 186, 14, null);
+makeCards('barGrid', BAR_CARDS, 132, 22, null);
+makeCards('markerGrid', MARKER_CARDS, 186, 20,
+          {x0:-1.5, y0:-1.5, x1:1.5, y1:1.5});
+renderAll();
+
+/* 嵌进站点 iframe 时，按内容高度把外框撑开（同源才拿得到 frameElement） */
+(function(){
+  let frame = null;
+  try { frame = window.frameElement; } catch (e) { frame = null; }
+  if (!frame) return;
+  const fit = function(){
+    const h = document.documentElement.scrollHeight;
+    if (Math.abs(parseFloat(frame.style.height || '0') - h) > 2){
+      frame.style.height = h + 'px';
+    }
+  };
+  window.addEventListener('load', fit);
+  window.addEventListener('resize', fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(document.body);
+  fit();
+})();
+
+</script>
+</body>
+</html>
